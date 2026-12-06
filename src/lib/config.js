@@ -1,0 +1,6 @@
+export const SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbw-TYEPnv9mA5gNCNfMWEgjWAi4IgukT8_mzp4MjMSizyaFExMj099X8u6YJn1XKVAZxA/exec";
+
+export const CACHE_KEY = "rcuet-portal-cache-v1";
+
+export const THEME_KEY = "rcuet-theme";

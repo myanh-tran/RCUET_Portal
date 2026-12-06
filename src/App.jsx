@@ -1,0 +1,214 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Breadcrumb } from "./components/Breadcrumb.jsx";
+import { ErrorScreen } from "./components/ErrorScreen.jsx";
+import { FolderBrowser } from "./components/FolderBrowser.jsx";
+import { Header } from "./components/Header.jsx";
+import { PreviewModal } from "./components/PreviewModal.jsx";
+import { SearchResults } from "./components/SearchResults.jsx";
+import { Sidebar } from "./components/Sidebar.jsx";
+import { Skeleton } from "./components/Skeleton.jsx";
+import { SyncBanner } from "./components/SyncBanner.jsx";
+import { useCatalog } from "./hooks/useCatalog.js";
+import { useMediaQuery } from "./hooks/useMediaQuery.js";
+import { useTheme } from "./hooks/useTheme.js";
+import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
+import { readLocationState, writeLocationState } from "./lib/location.js";
+
+export default function App() {
+  const { theme, toggleTheme } = useTheme();
+  const catalog = useCatalog();
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const searchRef = useRef(null);
+  const [folderId, setFolderId] = useState(() => readLocationState().folderId);
+  const [query, setQuery] = useState(() => readLocationState().query);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [expanded, setExpanded] = useState(() => new Set());
+
+  const index = useMemo(() => (catalog.tree ? indexCatalog(catalog.tree) : null), [catalog.tree]);
+  const current = useMemo(() => {
+    if (!catalog.tree) return null;
+    return findFolder(catalog.tree, folderId) || catalog.tree;
+  }, [catalog.tree, folderId]);
+  const path = useMemo(
+    () => (catalog.tree && current ? findPath(catalog.tree, current.id) : []),
+    [catalog.tree, current],
+  );
+  const searching = query.trim().length > 0;
+  const results = useMemo(
+    () => (index && searching ? searchCatalog(index, query) : null),
+    [index, searching, query],
+  );
+
+  useEffect(() => {
+    if (!catalog.tree) return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("folder");
+    if (requested && !findFolder(catalog.tree, requested)) {
+      setFolderId(catalog.tree.id);
+      writeLocationState({ folderId: catalog.tree.id, query: params.get("q") || "" }, "replace");
+    }
+  }, [catalog.tree]);
+
+  useEffect(() => {
+    if (!current || !catalog.tree) return;
+    const trail = findPath(catalog.tree, current.id);
+    setExpanded((previous) => {
+      let changed = false;
+      const next = new Set(previous);
+      for (const node of trail) {
+        if (!next.has(node.id)) {
+          next.add(node.id);
+          changed = true;
+        }
+      }
+      return changed ? next : previous;
+    });
+  }, [catalog.tree, current]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const next = readLocationState();
+      setFolderId(next.folderId);
+      setQuery(next.query);
+      setPreview(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    if (desktop) setMobileOpen(false);
+  }, [desktop]);
+
+  useEffect(() => {
+    const label = searching ? `Tìm “${query.trim()}”` : current?.name;
+    document.title = label ? `${label} · RCUET Portal` : "RCUET Portal";
+  }, [searching, query, current]);
+
+  const changeQuery = useCallback(
+    (value) => {
+      setQuery(value);
+      writeLocationState({ folderId, query: value }, "replace");
+    },
+    [folderId],
+  );
+
+  useEffect(() => {
+    const onKey = (event) => {
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !typing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Escape") return;
+      if (preview) {
+        setPreview(null);
+        return;
+      }
+      if (mobileOpen) {
+        setMobileOpen(false);
+        return;
+      }
+      if (query) changeQuery("");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview, mobileOpen, query, changeQuery]);
+
+  const selectFolder = useCallback((id) => {
+    setFolderId(id);
+    setQuery("");
+    setMobileOpen(false);
+    setPreview(null);
+    writeLocationState({ folderId: id, query: "" }, "push");
+  }, []);
+
+  const toggleExpanded = useCallback((id) => {
+    setExpanded((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const showBrowser = Boolean(catalog.tree && current && index);
+  const summaryFor = useCallback((id) => index?.summaryById.get(id), [index]);
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <Header
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        query={query}
+        onQuery={changeQuery}
+        savedAt={catalog.savedAt}
+        sourceUpdatedAt={catalog.sourceUpdatedAt}
+        refreshing={catalog.refreshing}
+        onRefresh={catalog.refresh}
+        onMenu={() => setMobileOpen(true)}
+        mobileOpen={mobileOpen}
+        searchDisabled={!catalog.tree}
+        inputRef={searchRef}
+      />
+
+      {!showBrowser && catalog.phase === "error" && (
+        <ErrorScreen message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
+      )}
+      {!showBrowser && catalog.phase !== "error" && <Skeleton />}
+
+      {showBrowser && (
+        <div className="flex min-h-0 flex-1">
+          <Sidebar
+            tree={catalog.tree}
+            currentId={current.id}
+            expanded={expanded}
+            onToggle={toggleExpanded}
+            onSelect={selectFolder}
+            mobileOpen={mobileOpen}
+            onClose={() => setMobileOpen(false)}
+            desktop={desktop}
+            summaryFor={summaryFor}
+            fileCount={index.files.length}
+            folderCount={Math.max(index.folders.length - 1, 0)}
+          />
+          <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="sticky top-0 z-10 border-b border-slate-200/80 bg-[#f4f6f5]/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#0c1210]/95 sm:px-6">
+              {searching && results ? (
+                <div>
+                  <h1 className="truncate text-sm font-semibold">Kết quả cho “{results.query}”</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {results.folders.length} thư mục · {results.files.length} tài liệu
+                  </p>
+                </div>
+              ) : (
+                <Breadcrumb path={path} onSelect={selectFolder} />
+              )}
+            </div>
+            <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
+              <SyncBanner message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
+              {searching && results ? (
+                <SearchResults results={results} onOpenFile={setPreview} onOpenFolder={selectFolder} />
+              ) : (
+                <FolderBrowser
+                  folder={current}
+                  summary={index.summaryById.get(current.id)}
+                  summaryFor={summaryFor}
+                  onSelect={selectFolder}
+                  onOpenFile={setPreview}
+                />
+              )}
+            </div>
+          </main>
+        </div>
+      )}
+
+      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+    </div>
+  );
+}
