@@ -3,24 +3,29 @@ import { Breadcrumb } from "./components/Breadcrumb.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
+import { MarkedList } from "./components/MarkedList.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
 import { SearchResults } from "./components/SearchResults.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { Skeleton } from "./components/Skeleton.jsx";
 import { SyncBanner } from "./components/SyncBanner.jsx";
+import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
 import { useTheme } from "./hooks/useTheme.js";
+import { resolveBookmarks } from "./lib/bookmarks.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
 import { readLocationState, writeLocationState } from "./lib/location.js";
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const catalog = useCatalog();
+  const bookmarks = useBookmarks();
   const desktop = useMediaQuery("(min-width: 1024px)");
   const searchRef = useRef(null);
   const [folderId, setFolderId] = useState(() => readLocationState().folderId);
   const [query, setQuery] = useState(() => readLocationState().query);
+  const [marksView, setMarksView] = useState(() => readLocationState().marks);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
@@ -35,10 +40,12 @@ export default function App() {
     [catalog.tree, current],
   );
   const searching = query.trim().length > 0;
+  const showingMarks = marksView && !searching;
   const results = useMemo(
     () => (index && searching ? searchCatalog(index, query) : null),
     [index, searching, query],
   );
+  const markedItems = useMemo(() => resolveBookmarks(bookmarks.items, index), [bookmarks.items, index]);
 
   useEffect(() => {
     if (!catalog.tree) return;
@@ -46,7 +53,7 @@ export default function App() {
     const requested = params.get("folder");
     if (requested && !findFolder(catalog.tree, requested)) {
       setFolderId(catalog.tree.id);
-      writeLocationState({ folderId: catalog.tree.id, query: params.get("q") || "" }, "replace");
+      writeLocationState({ folderId: catalog.tree.id, query: params.get("q") || "", marks: params.get("marks") === "1" }, "replace");
     }
   }, [catalog.tree]);
 
@@ -71,6 +78,7 @@ export default function App() {
       const next = readLocationState();
       setFolderId(next.folderId);
       setQuery(next.query);
+      setMarksView(next.marks);
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -82,14 +90,15 @@ export default function App() {
   }, [desktop]);
 
   useEffect(() => {
-    const label = searching ? `Tìm “${query.trim()}”` : current?.name;
+    const label = searching ? `Tìm “${query.trim()}”` : showingMarks ? "Đã đánh dấu" : current?.name;
     document.title = label ? `${label} · RCUET Portal` : "RCUET Portal";
-  }, [searching, query, current]);
+  }, [searching, showingMarks, query, current]);
 
   const changeQuery = useCallback(
     (value) => {
       setQuery(value);
-      writeLocationState({ folderId, query: value }, "replace");
+      setMarksView(false);
+      writeLocationState({ folderId, query: value, marks: false }, "replace");
     },
     [folderId],
   );
@@ -123,10 +132,19 @@ export default function App() {
   const selectFolder = useCallback((id) => {
     setFolderId(id);
     setQuery("");
+    setMarksView(false);
     setMobileOpen(false);
     setPreview(null);
-    writeLocationState({ folderId: id, query: "" }, "push");
+    writeLocationState({ folderId: id, query: "", marks: false }, "push");
   }, []);
+
+  const openMarks = useCallback(() => {
+    setQuery("");
+    setMarksView(true);
+    setMobileOpen(false);
+    setPreview(null);
+    writeLocationState({ folderId, query: "", marks: true }, "push");
+  }, [folderId]);
 
   const toggleExpanded = useCallback((id) => {
     setExpanded((previous) => {
@@ -176,6 +194,9 @@ export default function App() {
             summaryFor={summaryFor}
             fileCount={index.files.length}
             folderCount={Math.max(index.folders.length - 1, 0)}
+            marksCount={bookmarks.items.length}
+            marksActive={showingMarks}
+            onShowMarks={openMarks}
           />
           <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="sticky top-0 z-10 border-b border-slate-200/80 bg-[#f6f6f7]/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#141416]/95 sm:px-6">
@@ -186,6 +207,11 @@ export default function App() {
                     {results.folders.length} thư mục · {results.files.length} tài liệu
                   </p>
                 </div>
+              ) : showingMarks ? (
+                <div>
+                  <h1 className="text-sm font-semibold">Đã đánh dấu</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{bookmarks.items.length} mục</p>
+                </div>
               ) : (
                 <Breadcrumb path={path} onSelect={selectFolder} />
               )}
@@ -193,7 +219,20 @@ export default function App() {
             <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
               <SyncBanner message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
               {searching && results ? (
-                <SearchResults results={results} onOpenFile={setPreview} onOpenFolder={selectFolder} />
+                <SearchResults
+                  results={results}
+                  onOpenFile={setPreview}
+                  onOpenFolder={selectFolder}
+                  isMarked={bookmarks.has}
+                  onToggleMark={bookmarks.toggle}
+                />
+              ) : showingMarks ? (
+                <MarkedList
+                  items={markedItems}
+                  onOpenFolder={selectFolder}
+                  onOpenFile={setPreview}
+                  onToggle={bookmarks.toggle}
+                />
               ) : (
                 <FolderBrowser
                   folder={current}
@@ -201,6 +240,8 @@ export default function App() {
                   summaryFor={summaryFor}
                   onSelect={selectFolder}
                   onOpenFile={setPreview}
+                  isMarked={bookmarks.has}
+                  onToggleMark={bookmarks.toggle}
                 />
               )}
             </div>
@@ -208,7 +249,14 @@ export default function App() {
         </div>
       )}
 
-      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+      {preview && (
+        <PreviewModal
+          file={preview}
+          marked={bookmarks.has(preview.id)}
+          onToggleMark={bookmarks.toggle}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </div>
   );
 }

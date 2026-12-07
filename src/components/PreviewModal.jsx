@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Download, ExternalLink, X } from "lucide-react";
 import { formatBytes } from "../lib/format.js";
+import { BookmarkButton } from "./BookmarkButton.jsx";
 import { FileBadge, FileTypeTile } from "./FileType.jsx";
 import { FileViewer } from "./FileViewer.jsx";
 
-export function PreviewModal({ file, onClose }) {
+export function PreviewModal({ file, onClose, marked, onToggleMark }) {
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export function PreviewModal({ file, onClose }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <BookmarkButton marked={marked} label={file.name} onToggle={() => onToggleMark({ id: file.id, kind: "file" })} />
             <a
               className="btn h-10 px-2.5 sm:px-3"
               href={file.viewUrl}

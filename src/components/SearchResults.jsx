@@ -1,10 +1,11 @@
 import { Folder, SearchX } from "lucide-react";
 import { formatBytes, formatCounts } from "../lib/format.js";
+import { BookmarkButton } from "./BookmarkButton.jsx";
 import { EmptyState } from "./EmptyState.jsx";
 import { FileBadge, FileTypeTile } from "./FileType.jsx";
 import { PathLine } from "./PathLine.jsx";
 
-export function SearchResults({ results, onOpenFile, onOpenFolder }) {
+export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onToggleMark }) {
   if (!results.folders.length && !results.files.length) {
     return (
       <EmptyState
@@ -26,7 +27,8 @@ export function SearchResults({ results, onOpenFile, onOpenFolder }) {
           <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
             {results.folders.map((folder) => (
               <li key={folder.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
-                <button type="button" onClick={() => onOpenFolder(folder.id)} className="flex w-full items-start gap-3 text-left">
+                <div className="flex items-start gap-1">
+                <button type="button" onClick={() => onOpenFolder(folder.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 ring-1 ring-inset ring-red-700/10 dark:bg-red-500/15 dark:text-red-300">
                     <Folder className="h-5 w-5" aria-hidden="true" />
                   </span>
@@ -37,6 +39,12 @@ export function SearchResults({ results, onOpenFile, onOpenFolder }) {
                     <span className="mt-1 block text-xs text-slate-500">{formatCounts(folder.summary)}</span>
                   </span>
                 </button>
+                <BookmarkButton
+                  marked={isMarked(folder.id)}
+                  label={folder.name}
+                  onToggle={() => onToggleMark({ id: folder.id, kind: "folder" })}
+                />
+                </div>
                 <div className="pl-[3.25rem]">
                   <PathLine path={folder.path} onSelect={onOpenFolder} />
                 </div>
@@ -55,7 +63,8 @@ export function SearchResults({ results, onOpenFile, onOpenFolder }) {
           <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
             {results.files.map((file) => (
               <li key={file.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
-                <button type="button" onClick={() => onOpenFile(file)} className="flex w-full items-start gap-3 text-left">
+                <div className="flex items-start gap-1">
+                <button type="button" onClick={() => onOpenFile(file)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                   <FileTypeTile file={file} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium" title={file.name}>
@@ -69,6 +78,12 @@ export function SearchResults({ results, onOpenFile, onOpenFolder }) {
                     </span>
                   </span>
                 </button>
+                <BookmarkButton
+                  marked={isMarked(file.id)}
+                  label={file.name}
+                  onToggle={() => onToggleMark({ id: file.id, kind: "file" })}
+                />
+                </div>
                 <div className="pl-[3.25rem]">
                   <PathLine path={file.path} onSelect={onOpenFolder} />
                 </div>

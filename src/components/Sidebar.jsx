@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ChevronRight, Folder, FolderOpen, X } from "lucide-react";
+import { ChevronRight, Folder, FolderOpen, Star, X } from "lucide-react";
 
 function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summaryFor }) {
   const hasChildren = node.folders.length > 0;
@@ -77,6 +77,9 @@ export function Sidebar({
   summaryFor,
   fileCount,
   folderCount,
+  marksCount,
+  marksActive,
+  onShowMarks,
 }) {
   const asideRef = useRef(null);
 
@@ -86,7 +89,7 @@ export function Sidebar({
     node.inert = !desktop && !mobileOpen;
   }, [desktop, mobileOpen]);
 
-  const rootActive = currentId === tree.id;
+  const rootActive = !marksActive && currentId === tree.id;
 
   return (
     <>
@@ -117,6 +120,22 @@ export function Sidebar({
         <nav aria-label="Thư mục tài liệu" className="scroll-thin flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
           <button
             type="button"
+            onClick={onShowMarks}
+            aria-current={marksActive ? "page" : undefined}
+            className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
+              marksActive
+                ? "bg-red-700 font-medium text-white"
+                : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
+            }`}
+          >
+            <Star className={`h-4 w-4 shrink-0 ${marksActive ? "fill-current" : ""}`} aria-hidden="true" />
+            <span className="truncate">Đã đánh dấu</span>
+            <span className={`ml-auto font-mono text-[11px] tabular-nums ${marksActive ? "text-white/80" : "text-slate-400"}`}>
+              {marksCount}
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={() => onSelect(tree.id)}
             aria-current={rootActive ? "page" : undefined}
             className={`mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
@@ -133,7 +152,7 @@ export function Sidebar({
               key={node.id}
               node={node}
               depth={0}
-              currentId={currentId}
+              currentId={marksActive ? "" : currentId}
               expanded={expanded}
               onToggle={onToggle}
               onSelect={onSelect}

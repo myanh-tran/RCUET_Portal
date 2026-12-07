@@ -3,16 +3,19 @@ export function readLocationState() {
   return {
     folderId: params.get("folder"),
     query: params.get("q") || "",
+    marks: params.get("marks") === "1",
   };
 }
 
-export function writeLocationState({ folderId, query }, mode) {
+export function writeLocationState({ folderId, query, marks = false }, mode) {
   const url = new URL(window.location.href);
   if (folderId) url.searchParams.set("folder", folderId);
   else url.searchParams.delete("folder");
   const trimmed = String(query || "").trim();
   if (trimmed) url.searchParams.set("q", query);
   else url.searchParams.delete("q");
+  if (marks) url.searchParams.set("marks", "1");
+  else url.searchParams.delete("marks");
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (next === current) return;
