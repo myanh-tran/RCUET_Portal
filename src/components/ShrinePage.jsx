@@ -53,45 +53,73 @@ function readWishes() {
 
 function MangoMark({ active }) {
   return (
-    <svg viewBox="0 0 160 140" className={`mx-auto h-36 w-40 ${active ? "rcuet-wiggle" : ""}`} aria-hidden="true">
+    <svg
+      viewBox="0 0 128 128"
+      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-wiggle" : ""}`}
+      aria-hidden="true"
+    >
+      <path d="M62 24c2-8 7-13 13-15" fill="none" stroke="#78350F" strokeWidth="4" strokeLinecap="round" />
       <path
-        d="M78 18c8 10 10 18 8 28"
-        fill="none"
-        stroke="currentColor"
-        className="text-accent-700 dark:text-accent-300"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        d="M65 21c12-10 28-9 36-1-9 7-22 9-36 1Z"
+        fill="#22C55E"
+        stroke="#15803D"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
       />
       <path
-        d="M86 22c10-8 22-8 28-2-8 2-16 8-20 16"
-        fill="none"
-        stroke="currentColor"
-        className="text-accent-600"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        d="M64 24c-24 0-40 19-40 44 0 27 21 44 46 44 19 0 34-10 34-25 0-12-9-18-13-29-4-12-5-34-27-34Z"
+        fill="#FBBF24"
+        stroke="#D97706"
+        strokeWidth="3"
       />
       <path
-        d="M46 58c8-22 28-34 48-30 22 4 40 28 36 52-4 26-28 42-52 38-26-4-42-28-32-60z"
-        fill="none"
-        stroke="currentColor"
-        className="text-accent-700 dark:text-accent-300"
-        strokeWidth="1.75"
+        d="M42 35c-9 9-13 22-11 36 2 14 11 26 23 31-8-12-11-27-8-42 2-10 6-18 11-24-5-2-10-2-15-1Z"
+        fill="#FB7185"
+        opacity="0.35"
       />
-      <path d="M58 72c14 6 34 8 52-2" fill="none" stroke="currentColor" className="text-accent-400" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M43 44c-4 6-6 14-5 22" fill="none" stroke="#FEF3C7" strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="54" cy="68" r="3.5" fill="#451A03" />
+      <circle cx="76" cy="68" r="3.5" fill="#451A03" />
+      <circle cx="55.2" cy="66.8" r="1.2" fill="#FFFFFF" />
+      <circle cx="77.2" cy="66.8" r="1.2" fill="#FFFFFF" />
+      <ellipse cx="46" cy="74" rx="4.5" ry="2.5" fill="#F43F5E" opacity="0.45" />
+      <ellipse cx="84" cy="74" rx="4.5" ry="2.5" fill="#F43F5E" opacity="0.45" />
+      <path d="M61 74c2.5 3 5.5 3 8 0" fill="none" stroke="#451A03" strokeWidth="2.8" strokeLinecap="round" />
     </svg>
   );
 }
 
 function CatMark({ active }) {
   return (
-    <svg viewBox="0 0 160 140" className={`mx-auto h-36 w-40 ${active ? "rcuet-wiggle" : ""}`} aria-hidden="true">
-      <path d="M48 58 38 28l28 18M112 58l10-30-28 18" fill="none" stroke="currentColor" className="text-accent-700 dark:text-accent-300" strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="80" cy="78" r="34" fill="none" stroke="currentColor" className="text-accent-700 dark:text-accent-300" strokeWidth="1.75" />
-      <circle cx="68" cy="74" r="2" fill="currentColor" className="text-accent-700 dark:text-accent-300" />
-      <circle cx="92" cy="74" r="2" fill="currentColor" className="text-accent-700 dark:text-accent-300" />
-      <path d="M74 86c4 4 8 4 12 0" fill="none" stroke="currentColor" className="text-accent-600" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M114 70c16 2 22 14 16 24" fill="none" stroke="currentColor" className="text-accent-400" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M46 96c-8 10-6 20 4 22" fill="none" stroke="currentColor" className="text-accent-600" strokeWidth="1.5" strokeLinecap="round" />
+    <svg
+      viewBox="0 0 128 128"
+      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-wiggle" : ""}`}
+      aria-hidden="true"
+    >
+      <path d="M32 52 24 22l26 16Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M34 46 29 29l16 10Z" fill="#FDA4AF" />
+      <path d="M96 52 104 22 78 38Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M94 46 99 29 83 39Z" fill="#FDA4AF" />
+      <path d="M52 34c8-2 16-2 24 0l-6 12H58Z" fill="#F59E0B" />
+      <ellipse cx="64" cy="68" rx="40" ry="34" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="3" />
+      <path d="M36 96c18 7 38 7 56 0" fill="none" stroke="#E11D48" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="64" cy="102" r="7.5" fill="#FBBF24" stroke="#B45309" strokeWidth="2.2" />
+      <circle cx="64" cy="103" r="2" fill="#78350F" />
+      <path d="M44 65c3-4 8-4 11 0" fill="none" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M73 65c3-4 8-4 11 0" fill="none" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+      <ellipse cx="42" cy="73" rx="5.5" ry="3" fill="#FB7185" opacity="0.45" />
+      <ellipse cx="86" cy="73" rx="5.5" ry="3" fill="#FB7185" opacity="0.45" />
+      <path d="M61 71h6l-3 3.5Z" fill="#FB7185" />
+      <path d="M58 77c2 3 4.5 3 6 0 1.5 3 4 3 6 0" fill="none" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M22 66h11M22 73h11M95 66h11M95 73h11" stroke="#94A3B8" strokeWidth="2.2" strokeLinecap="round" />
+      <path
+        d="M102 64c6-8 14-5 14 4 0 10-7 18-15 20"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="109" cy="66" r="2.2" fill="#FDA4AF" />
     </svg>
   );
 }
