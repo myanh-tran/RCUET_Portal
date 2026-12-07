@@ -33,7 +33,7 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             placeholder="Lọc trong mục đã đánh dấu…"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#141416]"
+            className="w-full rounded-xl border border-surface-line bg-surface-card px-3 py-2 text-sm"
           />
         </label>
       </div>
@@ -52,9 +52,9 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
             Thư mục
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{folders.length}</span>
           </h2>
-          <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
+          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
             {folders.map((item) => (
-              <li key={item.id} className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
+              <li key={item.id} className="border-b border-surface-line/70 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                   <button
                     type="button"
@@ -93,9 +93,9 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
             Tài liệu
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{files.length}</span>
           </h2>
-          <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
+          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
             {files.map((item) => (
-              <li key={item.id} className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
+              <li key={item.id} className="border-b border-surface-line/70 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                   <button
                     type="button"

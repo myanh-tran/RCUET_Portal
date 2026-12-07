@@ -22,7 +22,7 @@ export function Header({
   const themeLabel = theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
 
   return (
-    <header className="shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[#18181b]/90">
+    <header className="panel-header shrink-0 border-b border-surface-line bg-surface-header backdrop-blur-md">
       <div className="h-1.5 bg-accent-700 dark:bg-accent-600" />
       <div className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-center gap-3">
@@ -74,7 +74,7 @@ export function Header({
             autoCapitalize="none"
             autoCorrect="off"
             enterKeyHint="search"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-16 text-sm disabled:opacity-60 dark:border-white/10 dark:bg-[#141416]"
+            className="w-full rounded-xl border border-surface-line bg-surface-card py-2.5 pl-10 pr-16 text-sm disabled:opacity-60"
           />
           {query ? (
             <button
@@ -86,7 +86,7 @@ export function Header({
               <X className="h-4 w-4" />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 lg:block dark:border-white/10">
+            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-surface-line px-1.5 py-0.5 font-mono text-[10px] text-slate-400 lg:block">
               /
             </kbd>
           )}

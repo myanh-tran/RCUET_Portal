@@ -6,6 +6,8 @@ export function AppearanceDialog({
   palette,
   onPalette,
   backgroundUrl,
+  wash,
+  onWash,
   busy,
   error,
   onUpload,
@@ -37,7 +39,7 @@ export function AppearanceDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#1c1c1f]"
+        className="panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-surface-line bg-surface-card p-5 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -53,10 +55,10 @@ export function AppearanceDialog({
         </div>
 
         <div
-          className="relative mt-4 overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10"
+          className="relative mt-4 overflow-hidden rounded-2xl border border-surface-line"
           style={backgroundUrl ? { backgroundImage: `url("${backgroundUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
         >
-          <div className="bg-[#f6f6f7]/90 p-4 dark:bg-[#141416]/90">
+          <div className="bg-surface-page/70 p-4 backdrop-blur">
             <div className="h-1.5 rounded-full bg-accent-700" />
             <p className="mt-3 text-sm font-semibold">Xem trước</p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Chữ vẫn nổi trên nền nhờ lớp phủ mờ.</p>
@@ -65,7 +67,7 @@ export function AppearanceDialog({
         </div>
 
         <fieldset className="mt-5">
-          <legend className="text-sm font-semibold">Màu nhấn</legend>
+          <legend className="text-sm font-semibold">Theme pastel</legend>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
             {PALETTES.map((item) => {
               const selected = item.id === palette;
@@ -78,10 +80,10 @@ export function AppearanceDialog({
                   className={`flex flex-col items-center gap-2 rounded-xl border px-2 py-3 text-xs font-medium ${
                     selected
                       ? "border-accent-700 bg-accent-50 text-accent-800 dark:bg-accent-500/15 dark:text-accent-300"
-                      : "border-slate-200 hover:border-accent-400 dark:border-white/10"
+                      : "border-surface-line hover:border-accent-400"
                   }`}
                 >
-                  <span className="h-7 w-7 rounded-full ring-2 ring-white dark:ring-[#1c1c1f]" style={{ backgroundColor: item.swatch }} />
+                  <span className="h-7 w-7 rounded-full ring-2 ring-white dark:ring-black/40" style={{ backgroundColor: item.swatch }} />
                   {item.label}
                 </button>
               );
@@ -91,7 +93,22 @@ export function AppearanceDialog({
 
         <div className="mt-5">
           <p className="text-sm font-semibold">Ảnh nền</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Ảnh được thu nhỏ và nén trước khi lưu. Tối đa 8 MB.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Ảnh được thu nhỏ và nén trước khi lưu. Tối đa 8 MB. Kéo độ phủ xuống để ảnh hiện rõ hơn.</p>
+          {backgroundUrl && (
+            <label className="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-300">
+              Độ phủ nền {Math.round(wash * 100)}%
+              <input
+                type="range"
+                min="0.12"
+                max="0.72"
+                step="0.02"
+                value={wash}
+                onChange={(event) => onWash(event.target.value)}
+                className="mt-1 w-full"
+                style={{ accentColor: "rgb(var(--accent-700))" }}
+              />
+            </label>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className="btn" disabled={busy} onClick={() => fileRef.current?.click()}>
               <ImagePlus className="h-4 w-4" aria-hidden="true" />

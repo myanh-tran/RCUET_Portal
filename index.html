@@ -25,10 +25,14 @@
             (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) document.documentElement.classList.add("dark");
           document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          var aliases = { red: "rose", blue: "sea", violet: "lavender", orange: "cream", green: "mint" };
           var palette = localStorage.getItem("rcuet-palette");
-          if (palette === "red" || palette === "blue" || palette === "violet" || palette === "orange" || palette === "green") {
+          if (aliases[palette]) palette = aliases[palette];
+          if (palette === "rose" || palette === "mint" || palette === "lavender" || palette === "cream" || palette === "sea") {
             document.documentElement.setAttribute("data-palette", palette);
           }
+          var wash = parseFloat(localStorage.getItem("rcuet-bg-wash"));
+          if (wash >= 0.12 && wash <= 0.72) document.documentElement.style.setProperty("--wash", String(wash));
         } catch (error) {
           /* Storage can be blocked; the app still renders in light mode. */
         }

@@ -132,7 +132,7 @@ export function Sidebar({
       <aside
         id="folder-sidebar"
         ref={asideRef}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col overflow-x-hidden border-r border-slate-200 bg-[#fafafa] transition-[transform,width] duration-200 motion-reduce:transition-none dark:border-white/10 dark:bg-[#18181b] lg:static lg:z-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col overflow-x-hidden border-r border-surface-line bg-surface-sidebar panel-side transition-[transform,width] duration-200 motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${collapsed ? "lg:w-[4.5rem]" : "lg:w-80"}`}
       >
@@ -224,7 +224,7 @@ export function Sidebar({
           ))}
         </nav>
         {!rail && (
-          <footer className="shrink-0 border-t border-slate-200 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <footer className="shrink-0 border-t border-surface-line px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
             <span className="font-mono tabular-nums">{fileCount}</span> tài liệu ·{" "}
             <span className="font-mono tabular-nums">{folderCount}</span> thư mục
           </footer>

@@ -243,7 +243,7 @@ export default function App() {
             onShowRecents={openRecents}
           />
           <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
-            <div className="sticky top-0 z-10 border-b border-slate-200/80 bg-[#f6f6f7]/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#141416]/95 sm:px-6">
+            <div className="panel-header sticky top-0 z-10 border-b border-surface-line bg-surface-header/95 px-4 py-3 backdrop-blur sm:px-6">
               {searching && results ? (
                 <div>
                   <h1 className="truncate text-sm font-semibold">Kết quả cho “{results.query}”</h1>
@@ -311,6 +311,8 @@ export default function App() {
           palette={appearance.palette}
           onPalette={appearance.setPalette}
           backgroundUrl={appearance.backgroundUrl}
+          wash={appearance.wash}
+          onWash={appearance.setWash}
           busy={appearance.busy}
           error={appearance.error}
           onUpload={appearance.upload}

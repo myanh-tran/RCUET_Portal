@@ -2,64 +2,153 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
-[data-palette="red"] {
+:root {
   color-scheme: light;
-  --page: #f6f6f7;
-  --ink: #0f172a;
-  --accent-50: 254 242 242;
-  --accent-300: 252 165 165;
-  --accent-400: 248 113 113;
-  --accent-500: 239 68 68;
-  --accent-600: 220 38 38;
-  --accent-700: 185 28 28;
-  --accent-800: 153 27 27;
+  --wash: 0.24;
+  --glass: calc(0.52 + var(--wash) * 0.4);
+  --page: 255 241 246;
+  --sidebar: 255 228 237;
+  --card: 255 250 251;
+  --header: 255 247 249;
+  --line: 251 207 220;
+  --ink: 30 41 59;
+  --accent-50: 255 241 246;
+  --accent-300: 251 182 206;
+  --accent-400: 244 114 182;
+  --accent-500: 225 70 140;
+  --accent-600: 190 24 93;
+  --accent-700: 157 23 77;
+  --accent-800: 136 19 55;
 }
 
-[data-palette="blue"] {
-  --accent-50: 239 246 255;
-  --accent-300: 147 197 253;
-  --accent-400: 96 165 250;
-  --accent-500: 59 130 246;
-  --accent-600: 37 99 235;
-  --accent-700: 29 78 216;
-  --accent-800: 30 64 175;
+[data-palette="rose"] {
+  --page: 255 241 246;
+  --sidebar: 255 228 237;
+  --card: 255 250 251;
+  --header: 255 247 249;
+  --line: 251 207 220;
+  --ink: 30 41 59;
+  --accent-50: 255 241 246;
+  --accent-300: 251 182 206;
+  --accent-400: 244 114 182;
+  --accent-500: 225 70 140;
+  --accent-600: 190 24 93;
+  --accent-700: 157 23 77;
+  --accent-800: 136 19 55;
 }
 
-[data-palette="violet"] {
+[data-palette="mint"] {
+  --page: 240 253 248;
+  --sidebar: 220 252 231;
+  --card: 248 255 251;
+  --header: 236 253 245;
+  --line: 167 243 208;
+  --ink: 30 41 59;
+  --accent-50: 236 253 245;
+  --accent-300: 110 231 183;
+  --accent-400: 52 211 153;
+  --accent-500: 16 150 105;
+  --accent-600: 4 120 87;
+  --accent-700: 6 95 70;
+  --accent-800: 6 78 59;
+}
+
+[data-palette="lavender"] {
+  --page: 245 243 255;
+  --sidebar: 237 233 254;
+  --card: 250 249 255;
+  --header: 245 243 255;
+  --line: 221 214 254;
+  --ink: 30 41 59;
   --accent-50: 245 243 255;
   --accent-300: 196 181 253;
   --accent-400: 167 139 250;
-  --accent-500: 139 92 246;
-  --accent-600: 124 58 237;
-  --accent-700: 109 40 217;
-  --accent-800: 91 33 182;
+  --accent-500: 124 58 237;
+  --accent-600: 109 40 217;
+  --accent-700: 91 33 182;
+  --accent-800: 76 29 149;
 }
 
-[data-palette="orange"] {
-  --accent-50: 255 247 237;
-  --accent-300: 253 186 116;
-  --accent-400: 251 146 60;
-  --accent-500: 249 115 22;
-  --accent-600: 234 88 12;
-  --accent-700: 194 65 12;
-  --accent-800: 154 52 18;
+[data-palette="cream"] {
+  --page: 255 251 235;
+  --sidebar: 254 243 199;
+  --card: 255 253 246;
+  --header: 255 251 235;
+  --line: 253 230 138;
+  --ink: 30 41 59;
+  --accent-50: 255 251 235;
+  --accent-300: 252 211 77;
+  --accent-400: 251 191 36;
+  --accent-500: 217 119 6;
+  --accent-600: 180 83 9;
+  --accent-700: 146 64 14;
+  --accent-800: 120 53 15;
 }
 
-[data-palette="green"] {
-  --accent-50: 240 253 244;
-  --accent-300: 134 239 172;
-  --accent-400: 74 222 128;
-  --accent-500: 34 197 94;
-  --accent-600: 22 163 74;
-  --accent-700: 21 128 61;
-  --accent-800: 22 101 52;
+[data-palette="sea"] {
+  --page: 240 249 255;
+  --sidebar: 224 242 254;
+  --card: 248 252 255;
+  --header: 240 249 255;
+  --line: 186 230 253;
+  --ink: 30 41 59;
+  --accent-50: 240 249 255;
+  --accent-300: 125 211 252;
+  --accent-400: 56 189 248;
+  --accent-500: 14 165 233;
+  --accent-600: 2 132 199;
+  --accent-700: 3 105 161;
+  --accent-800: 7 89 133;
 }
 
 html.dark {
   color-scheme: dark;
-  --page: #141416;
-  --ink: #e2e8f0;
+}
+
+html.dark:not([data-palette]),
+html.dark[data-palette="rose"] {
+  --page: 42 22 32;
+  --sidebar: 54 28 40;
+  --card: 64 34 48;
+  --header: 48 26 36;
+  --line: 110 60 80;
+  --ink: 255 241 246;
+}
+
+html.dark[data-palette="mint"] {
+  --page: 12 36 30;
+  --sidebar: 16 48 40;
+  --card: 20 58 48;
+  --header: 14 42 34;
+  --line: 40 90 74;
+  --ink: 236 253 245;
+}
+
+html.dark[data-palette="lavender"] {
+  --page: 28 22 48;
+  --sidebar: 36 28 62;
+  --card: 44 34 74;
+  --header: 32 24 54;
+  --line: 80 64 120;
+  --ink: 245 243 255;
+}
+
+html.dark[data-palette="cream"] {
+  --page: 42 32 16;
+  --sidebar: 54 40 18;
+  --card: 64 48 22;
+  --header: 48 36 16;
+  --line: 110 80 36;
+  --ink: 255 251 235;
+}
+
+html.dark[data-palette="sea"] {
+  --page: 12 32 48;
+  --sidebar: 16 42 62;
+  --card: 20 50 72;
+  --header: 14 36 54;
+  --line: 40 80 110;
+  --ink: 240 249 255;
 }
 
 html,
@@ -83,17 +172,29 @@ body.has-custom-bg::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: rgb(246 246 247 / 0.88);
+  background: rgb(var(--page) / var(--wash));
 }
 
-html.dark body.has-custom-bg::before {
-  background: rgb(20 20 22 / 0.88);
+body.has-custom-bg .panel,
+body.has-custom-bg .panel-side,
+body.has-custom-bg .panel-header {
+  background-color: rgb(var(--card) / var(--glass, 0.68));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+body.has-custom-bg .panel-side {
+  background-color: rgb(var(--sidebar) / var(--glass, 0.68));
+}
+
+body.has-custom-bg .panel-header {
+  background-color: rgb(var(--header) / var(--glass, 0.68));
 }
 
 body {
   margin: 0;
-  background-color: var(--page);
-  color: var(--ink);
+  background-color: rgb(var(--page));
+  color: rgb(var(--ink));
   font-family: "Be Vietnam Pro", system-ui, sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
@@ -164,7 +265,7 @@ html.dark .skeleton::after {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-accent-700 hover:text-accent-800 disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:border-accent-400 dark:hover:text-accent-300;
+    @apply panel inline-flex items-center justify-center gap-2 rounded-xl border border-surface-line bg-surface-card px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-accent-700 hover:text-accent-800 disabled:opacity-60 dark:text-slate-100 dark:hover:border-accent-400 dark:hover:text-accent-300;
   }
 
   .btn-primary {

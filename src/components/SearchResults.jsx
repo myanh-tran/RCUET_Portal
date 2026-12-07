@@ -24,9 +24,9 @@ export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onT
             Thư mục
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{results.folders.length}</span>
           </h2>
-          <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
+          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
             {results.folders.map((folder) => (
-              <li key={folder.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
+              <li key={folder.id} className="border-b border-surface-line/70 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                 <button type="button" onClick={() => onOpenFolder(folder.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 ring-1 ring-inset ring-accent-700/10 dark:bg-accent-500/15 dark:text-accent-300">
@@ -60,9 +60,9 @@ export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onT
             Tài liệu
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{results.files.length}</span>
           </h2>
-          <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
+          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
             {results.files.map((file) => (
-              <li key={file.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
+              <li key={file.id} className="border-b border-surface-line/70 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                 <button type="button" onClick={() => onOpenFile(file)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                   <FileTypeTile file={file} />

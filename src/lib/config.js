@@ -7,4 +7,6 @@ export const THEME_KEY = "rcuet-theme";
 
 export const PALETTE_KEY = "rcuet-palette";
 
+export const WASH_KEY = "rcuet-bg-wash";
+
 export const SIDEBAR_KEY = "rcuet-sidebar-collapsed";

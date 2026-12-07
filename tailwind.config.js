@@ -5,6 +5,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        surface: {
+          page: "rgb(var(--page) / <alpha-value>)",
+          card: "rgb(var(--card) / <alpha-value>)",
+          sidebar: "rgb(var(--sidebar) / <alpha-value>)",
+          header: "rgb(var(--header) / <alpha-value>)",
+          line: "rgb(var(--line) / <alpha-value>)",
+        },
         accent: {
           50: "rgb(var(--accent-50) / <alpha-value>)",
           300: "rgb(var(--accent-300) / <alpha-value>)",

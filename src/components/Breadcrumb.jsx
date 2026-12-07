@@ -11,7 +11,7 @@ export function Breadcrumb({ path, onSelect }) {
             <li key={node.id} className="flex items-center gap-1">
               {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
               {last ? (
-                <span aria-current="page" className="font-medium text-slate-900 dark:text-white">
+                <span aria-current="page" className="font-medium">
                   {node.name}
                 </span>
               ) : (

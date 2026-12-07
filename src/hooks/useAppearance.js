@@ -1,18 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PALETTE_KEY } from "../lib/config.js";
+import { PALETTE_KEY, WASH_KEY } from "../lib/config.js";
 import { compressBackground, deleteBackgroundBlob, loadBackgroundBlob, saveBackgroundBlob } from "../lib/background.js";
-import { normalizePalette, PALETTES } from "../lib/palette.js";
+import { normalizePalette, normalizeWash, PALETTES } from "../lib/palette.js";
 
 function readPalette() {
   try {
     return normalizePalette(localStorage.getItem(PALETTE_KEY));
   } catch {
-    return "red";
+    return "rose";
+  }
+}
+
+function readWash() {
+  try {
+    return normalizeWash(localStorage.getItem(WASH_KEY));
+  } catch {
+    return 0.24;
   }
 }
 
 export function useAppearance() {
   const [palette, setPaletteState] = useState(readPalette);
+  const [wash, setWashState] = useState(readWash);
   const [backgroundUrl, setBackgroundUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -74,8 +83,21 @@ export function useAppearance() {
     [],
   );
 
+  useEffect(() => {
+    document.documentElement.style.setProperty("--wash", String(wash));
+    try {
+      localStorage.setItem(WASH_KEY, String(wash));
+    } catch {
+      /* The slider still applies for this visit. */
+    }
+  }, [wash]);
+
   const setPalette = useCallback((value) => {
     setPaletteState(normalizePalette(value));
+  }, []);
+
+  const setWash = useCallback((value) => {
+    setWashState(normalizeWash(value));
   }, []);
 
   const upload = useCallback(
@@ -110,5 +132,5 @@ export function useAppearance() {
     }
   }, [showBlob]);
 
-  return { palette, setPalette, backgroundUrl, busy, error, upload, clearBackground };
+  return { palette, setPalette, wash, setWash, backgroundUrl, busy, error, upload, clearBackground };
 }

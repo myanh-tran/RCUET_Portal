@@ -25,10 +25,10 @@ export function PreviewModal({ file, onClose, marked, onToggleMark }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="preview-title"
-        className="flex h-dvh w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-[#141416] sm:h-[calc(100dvh-1rem)] sm:w-[calc(100vw-1rem)] sm:rounded-2xl"
+        className="panel flex h-dvh w-full flex-col overflow-hidden bg-surface-card shadow-2xl sm:h-[calc(100dvh-1rem)] sm:w-[calc(100vw-1rem)] sm:rounded-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-3 py-2.5 dark:border-white/10 sm:px-4">
+        <header className="flex shrink-0 items-center gap-3 border-b border-surface-line px-3 py-2.5 sm:px-4">
           <FileTypeTile file={file} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
             <h2 id="preview-title" className="truncate text-sm font-semibold sm:text-base" title={file.name}>
