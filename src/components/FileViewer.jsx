@@ -5,9 +5,9 @@ import { buildViewer } from "../lib/viewer.js";
 function LoadingCover({ visible }) {
   if (!visible) return null;
   return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-[#f4f6f5] dark:bg-[#0c1210]">
+    <div className="absolute inset-0 z-10 grid place-items-center bg-[#f6f6f7] dark:bg-[#141416]">
       <div className="flex flex-col items-center gap-3 text-slate-500 dark:text-slate-300">
-        <Loader2 className="h-8 w-8 animate-spin text-teal-700 dark:text-teal-300" />
+        <Loader2 className="h-8 w-8 animate-spin text-red-700 dark:text-red-300" />
         <p className="text-sm">Đang mở tài liệu…</p>
       </div>
     </div>

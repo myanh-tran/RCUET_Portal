@@ -13,7 +13,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
         {hasChildren ? (
           <button
             type="button"
-            className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-teal-700 dark:hover:text-teal-300"
+            className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-red-700 dark:hover:text-red-300"
             aria-label={open ? `Thu gọn ${node.name}` : `Mở rộng ${node.name}`}
             aria-expanded={open}
             onClick={() => onToggle(node.id)}
@@ -30,8 +30,8 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
           title={node.name}
           className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${
             active
-              ? "bg-teal-700 font-medium text-white"
-              : "text-slate-700 hover:bg-teal-50 dark:text-slate-200 dark:hover:bg-white/5"
+              ? "bg-red-700 font-medium text-white"
+              : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
           }`}
         >
           {open && hasChildren ? (
@@ -41,7 +41,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
           )}
           <span className="truncate">{node.name}</span>
           {fileCount > 0 && (
-            <span className={`ml-auto font-mono text-[11px] tabular-nums ${active ? "text-teal-100" : "text-slate-400"}`}>
+            <span className={`ml-auto font-mono text-[11px] tabular-nums ${active ? "text-white/80" : "text-slate-400"}`}>
               {fileCount}
             </span>
           )}
@@ -101,7 +101,7 @@ export function Sidebar({
       <aside
         id="folder-sidebar"
         ref={asideRef}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col border-r border-slate-200 bg-[#fbfcfb] transition-transform duration-200 motion-reduce:transition-none dark:border-white/10 dark:bg-[#101614] lg:static lg:z-auto lg:w-80 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col border-r border-slate-200 bg-[#fafafa] transition-transform duration-200 motion-reduce:transition-none dark:border-white/10 dark:bg-[#18181b] lg:static lg:z-auto lg:w-80 lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -121,8 +121,8 @@ export function Sidebar({
             aria-current={rootActive ? "page" : undefined}
             className={`mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
               rootActive
-                ? "bg-teal-700 font-medium text-white"
-                : "text-slate-700 hover:bg-teal-50 dark:text-slate-200 dark:hover:bg-white/5"
+              ? "bg-red-700 font-medium text-white"
+              : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
             }`}
           >
             <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />

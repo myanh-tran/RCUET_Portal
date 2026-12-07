@@ -4,13 +4,13 @@ import { FileBadge, FileTypeTile } from "./FileType.jsx";
 
 export function FileList({ files, onOpen }) {
   return (
-    <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#151c19]">
+    <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
       {files.map((file) => (
         <li key={file.id} className="border-b border-slate-100 last:border-b-0 dark:border-white/5">
           <button
             type="button"
             onClick={() => onOpen(file)}
-            className="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-teal-50/80 dark:hover:bg-white/5"
+            className="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-red-50/80 dark:hover:bg-red-500/10"
           >
             <FileTypeTile file={file} />
             <span className="min-w-0 flex-1">

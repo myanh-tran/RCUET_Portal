@@ -24,7 +24,7 @@ export function PreviewModal({ file, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="preview-title"
-        className="flex h-dvh w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-[#0c1210] sm:h-[calc(100dvh-1rem)] sm:w-[calc(100vw-1rem)] sm:rounded-2xl"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-[#141416] sm:h-[calc(100dvh-1rem)] sm:w-[calc(100vw-1rem)] sm:rounded-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-3 py-2.5 dark:border-white/10 sm:px-4">

@@ -9,7 +9,7 @@ export function PathLine({ path, onSelect }) {
           {index > 0 && <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />}
           <button
             type="button"
-            className="rounded text-left hover:text-teal-700 hover:underline dark:hover:text-teal-300"
+            className="rounded text-left hover:text-red-700 hover:underline dark:hover:text-red-300"
             onClick={() => onSelect(crumb.id)}
           >
             {crumb.name}

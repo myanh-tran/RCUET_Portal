@@ -14,9 +14,9 @@ export function FolderGrid({ folders, summaryFor, onOpen }) {
             key={folder.id}
             type="button"
             onClick={() => onOpen(folder.id)}
-            className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:border-teal-600 dark:border-white/10 dark:bg-[#151c19] dark:hover:border-teal-400"
+            className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:border-red-600 dark:border-white/10 dark:bg-[#1c1c1f] dark:hover:border-red-400"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-700/10 dark:bg-teal-500/10 dark:text-teal-300 dark:ring-teal-300/20">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 ring-1 ring-inset ring-red-700/10 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-300/20">
               <Folder className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
