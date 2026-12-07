@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { canPreviewWithDriveToken, driveAuthorizedUrl, usesNativeGoogleEditor } from "./driveAccess.js";
-import { clearDriveToken, isFirebaseConfigured, readDriveToken, saveDriveToken } from "./firebaseConfig.js";
+import { clearDriveToken, firebaseConfigFrom, isFirebaseConfigured, readDriveToken, saveDriveToken, signInFailureMessage } from "./firebaseConfig.js";
 
 test("detects firebase configuration without treating blanks as ready", () => {
   assert.equal(
@@ -14,6 +14,35 @@ test("detects firebase configuration without treating blanks as ready", () => {
     true,
   );
   assert.equal(isFirebaseConfigured({ VITE_FIREBASE_API_KEY: "key" }), false);
+});
+
+test("explains a firebase project that has not enabled authentication", () => {
+  assert.match(signInFailureMessage({ code: "auth/configuration-not-found" }), /Authentication chưa được bật/);
+  assert.equal(signInFailureMessage({ code: "auth/popup-closed-by-user" }), "");
+  assert.match(signInFailureMessage({ code: "auth/operation-not-allowed" }), /Sign-in method/);
+});
+
+test("maps every firebase web setting the portal reads", () => {
+  assert.deepEqual(
+    firebaseConfigFrom({
+      VITE_FIREBASE_API_KEY: "key",
+      VITE_FIREBASE_AUTH_DOMAIN: "app.firebaseapp.com",
+      VITE_FIREBASE_PROJECT_ID: "app",
+      VITE_FIREBASE_STORAGE_BUCKET: "app.firebasestorage.app",
+      VITE_FIREBASE_MESSAGING_SENDER_ID: "123",
+      VITE_FIREBASE_APP_ID: "1:app",
+      VITE_FIREBASE_MEASUREMENT_ID: "G-TEST",
+    }),
+    {
+      apiKey: "key",
+      authDomain: "app.firebaseapp.com",
+      projectId: "app",
+      storageBucket: "app.firebasestorage.app",
+      messagingSenderId: "123",
+      appId: "1:app",
+      measurementId: "G-TEST",
+    },
+  );
 });
 
 test("stores a drive token until it expires", () => {

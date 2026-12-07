@@ -30,7 +30,7 @@ Xem trước và tải xuống đi thẳng tới Google Drive. Khách không đ�
 File công khai vẫn xem được khi chưa đăng nhập. File Drive chỉ chia sẻ cho thành viên cần Firebase Authentication và quyền `drive.readonly`.
 
 1. Tạo project trên [Firebase console](https://console.firebase.google.com/).
-2. Bật **Authentication → Sign-in method → Google**.
+2. Vào **Authentication** và bấm **Get started** nếu trang còn trống, rồi bật **Sign-in method → Google**. Nếu bỏ qua bước này, nút đăng nhập báo project chưa bật Authentication.
 3. Trong Google Cloud (cùng project), bật **Google Drive API**.
 4. **OAuth consent screen**: thêm scope `https://www.googleapis.com/auth/drive.readonly`. Trong lúc app chưa được Google verify, để chế độ Testing và thêm Gmail VNU vào **Test users**. Người dùng có thể gặp cảnh báo unverified app, bấm **Advanced** rồi tiếp tục.
 5. **Authorized JavaScript origins**: `http://127.0.0.1:5173` và domain Vercel.
@@ -40,7 +40,10 @@ File công khai vẫn xem được khi chưa đăng nhập. File Drive chỉ chi
 VITE_FIREBASE_API_KEY=
 VITE_FIREBASE_AUTH_DOMAIN=
 VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_MEASUREMENT_ID=
 ```
 
 Trên Vercel, thêm các biến này trong Project Settings → Environment Variables rồi deploy lại. Không có các biến này, nút đăng nhập báo chưa cấu hình và phần còn lại của portal vẫn chạy.

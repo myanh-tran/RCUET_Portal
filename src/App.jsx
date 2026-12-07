@@ -21,6 +21,7 @@ import { usePomodoro } from "./hooks/usePomodoro.js";
 import { useRecents } from "./hooks/useRecents.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
+import { DRIVE_ACCESS_NOTE } from "./lib/firebaseConfig.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
 import { resolveRecents } from "./lib/recents.js";
 import { formatCountdown } from "./lib/pomodoro.js";
@@ -230,6 +231,11 @@ export default function App() {
         searchDisabled={!catalog.tree}
         inputRef={searchRef}
       />
+      {auth.ready && !auth.user && (
+        <p className="border-b border-surface-line bg-accent-50 px-4 py-2 text-center text-xs leading-5 text-slate-700 dark:bg-accent-800/40 dark:text-slate-100 sm:px-6">
+          {DRIVE_ACCESS_NOTE}
+        </p>
+      )}
 
       {!showBrowser && catalog.phase === "error" && (
         <ErrorScreen message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />

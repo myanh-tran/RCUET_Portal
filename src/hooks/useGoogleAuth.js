@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
-import { DRIVE_READONLY_SCOPE, clearDriveToken, isFirebaseConfigured, readDriveToken, saveDriveToken } from "../lib/firebaseConfig.js";
+import { DRIVE_READONLY_SCOPE, clearDriveToken, isFirebaseConfigured, readDriveToken, saveDriveToken, signInFailureMessage } from "../lib/firebaseConfig.js";
 import { getFirebaseAuth } from "../lib/firebaseApp.js";
 
 export function useGoogleAuth() {
@@ -45,10 +45,8 @@ export function useGoogleAuth() {
         setError("Google không trả quyền xem Drive. Hãy đăng nhập lại và chấp nhận quyền đọc Drive.");
       }
     } catch (reason) {
-      const code = reason?.code || "";
-      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
-        setError("Không đăng nhập được. Nếu thấy cảnh báo unverified app, bấm Advanced rồi tiếp tục.");
-      }
+      const message = signInFailureMessage(reason);
+      if (message) setError(message);
     } finally {
       setBusy(false);
     }

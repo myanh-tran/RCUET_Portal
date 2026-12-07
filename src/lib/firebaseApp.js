@@ -9,6 +9,7 @@ export function getFirebaseAuth() {
   if (!auth) {
     const app = getApps()[0] || initializeApp(firebaseConfigFrom());
     auth = getAuth(app);
+    auth.languageCode = "vi";
   }
   return auth;
 }
