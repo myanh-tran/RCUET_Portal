@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Clock, Folder, FolderOpen, PanelLeftClose, PanelLeftOpen, Star, X } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock, Folder, FolderOpen, PanelLeftClose, PanelLeftOpen, Star, X } from "lucide-react";
 import { SIDEBAR_KEY } from "../lib/config.js";
 
 function readCollapsed() {
@@ -97,6 +97,7 @@ export function Sidebar({
   recentsCount,
   recentsActive,
   onShowRecents,
+  onShowEvents,
 }) {
   const asideRef = useRef(null);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -194,6 +195,15 @@ export function Sidebar({
                 {recentsCount}
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={onShowEvents}
+            title="Sự kiện"
+            className={`mb-2 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10 ${itemClass}`}
+          >
+            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className={rail ? "sr-only" : "truncate"}>Sự kiện</span>
           </button>
           <button
             type="button"
