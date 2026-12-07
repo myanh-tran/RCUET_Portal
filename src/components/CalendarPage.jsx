@@ -44,7 +44,7 @@ export function CalendarPage({ events, focusAt = 0 }) {
   const selectedEvents = eventsOnDay(events.events, cursor);
 
   return (
-    <main className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+    <main className="scroll-thin min-h-0 flex-1 overflow-y-auto pb-16 sm:pb-0">
       <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -81,7 +81,7 @@ export function CalendarPage({ events, focusAt = 0 }) {
         {mode !== "timeline" && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="min-w-0 truncate text-base font-semibold capitalize sm:text-lg">{periodLabel(cursor, mode)}</h2>
-            <div className="inline-flex overflow-hidden rounded-xl border border-surface-line bg-surface-card shadow-xs dark:shadow-none">
+            <div className="inline-flex overflow-hidden rounded-xl border border-surface-line bg-surface-card shadow-sm dark:shadow-none">
               <button type="button" className="inline-flex h-9 w-9 items-center justify-center border-r border-surface-line hover:bg-accent-50 dark:hover:bg-white/5" onClick={() => setCursor((value) => shiftCursor(value, mode, -1))} aria-label="Kỳ trước">
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -99,7 +99,7 @@ export function CalendarPage({ events, focusAt = 0 }) {
           {events.loading && events.events.length === 0 ? (
             <div className="skeleton h-80 rounded-2xl" />
           ) : mode === "timeline" ? (
-            <EventTimeline events={events.events} loading={events.loading} error="" onRetry={events.reload} />
+            <EventTimeline embedded events={events.events} loading={events.loading} error="" onRetry={events.reload} />
           ) : mode === "day" ? (
             <DayDetail day={cursor} events={selectedEvents} />
           ) : (

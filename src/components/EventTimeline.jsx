@@ -1,13 +1,19 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { eventStatus, formatEventSchedule, sortEvents } from "../lib/events.js";
 
-export function EventTimeline({ events, loading, error, onRetry, now = Date.now(), activeId = "" }) {
+export function EventTimeline({ events, loading, error, onRetry, now = Date.now(), activeId = "", embedded = false }) {
   const ordered = sortEvents(events, now);
   const upcoming = ordered.filter((event) => eventStatus(event, now).upcoming);
   const past = ordered.filter((event) => !eventStatus(event, now).upcoming);
 
   return (
-    <section id="su-kien" aria-labelledby="events-heading" className="mt-10 scroll-mt-6 border-t border-surface-line pt-8">
+    <section
+      id="su-kien"
+      aria-labelledby={embedded ? undefined : "events-heading"}
+      aria-label={embedded ? "Timeline sự kiện" : undefined}
+      className={embedded ? "" : "mt-10 scroll-mt-6 border-t border-surface-line pt-8"}
+    >
+      {!embedded && (
       <div className="mb-5 flex items-end justify-between gap-3">
         <div>
           <h2 id="events-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
@@ -19,6 +25,7 @@ export function EventTimeline({ events, loading, error, onRetry, now = Date.now(
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Lịch hoạt động của CLB</p>
         </div>
       </div>
+      )}
 
       {loading && ordered.length === 0 && (
         <div className="space-y-3" aria-hidden="true">

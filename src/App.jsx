@@ -314,7 +314,7 @@ export default function App() {
             recentsActive={showingRecent}
             onShowRecents={openRecents}
           />
-          <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
+          <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain pb-16 sm:pb-0">
             {hint && !hintHidden && (
               <p className="flex items-start gap-3 border-b border-surface-line bg-surface-card px-4 py-2 text-xs leading-5 text-slate-600 dark:text-slate-300 sm:px-6">
                 <span className="min-w-0 flex-1">{hint}</span>

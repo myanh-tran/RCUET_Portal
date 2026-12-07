@@ -4,7 +4,7 @@ import { Logo } from "./Logo.jsx";
 import { formatUpdatedAt } from "../lib/format.js";
 
 const tabClass = (active) =>
-  `inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold sm:px-3 sm:text-sm ${
+  `inline-flex h-auto min-h-9 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-semibold leading-tight sm:h-9 sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm ${
     active
       ? "bg-accent-700/10 text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
       : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
@@ -44,8 +44,26 @@ export function Header({
         .join(". ");
   const libraryActive = area === "library" || area === "gate";
 
+  const renderTabs = () => (
+    <>
+      <button type="button" className={tabClass(area === "home")} onClick={onHome} aria-label="Trang chủ" aria-current={area === "home" ? "page" : undefined}>
+        <Home className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Trang chủ</span>
+      </button>
+      <button type="button" className={tabClass(libraryActive)} onClick={onLibrary} aria-label="Thư viện" aria-current={libraryActive ? "page" : undefined}>
+        <Library className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Thư viện</span>
+      </button>
+      <button type="button" className={tabClass(area === "calendar")} onClick={onCalendar} aria-label="Lịch sự kiện" aria-current={area === "calendar" ? "page" : undefined}>
+        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Lịch sự kiện</span>
+      </button>
+    </>
+  );
+
   return (
-    <header className="panel-header shrink-0 border-b border-surface-line bg-surface-header backdrop-blur-md">
+    <>
+    <header className="panel-header shrink-0 border-b border-surface-line bg-surface-header sm:backdrop-blur-md">
       <div className="h-0.5 bg-accent-700/80 dark:bg-accent-400/70" />
       <div className="flex flex-wrap items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
         {browsing && (
@@ -68,19 +86,8 @@ export function Header({
           </span>
         </button>
 
-        <nav className="flex shrink-0 items-center rounded-xl border border-surface-line bg-surface-card p-0.5" aria-label="Chuyển trang">
-          <button type="button" className={tabClass(area === "home")} onClick={onHome} aria-label="Trang chủ" aria-current={area === "home" ? "page" : undefined}>
-            <Home className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Trang chủ</span>
-          </button>
-          <button type="button" className={tabClass(libraryActive)} onClick={onLibrary} aria-label="Thư viện" aria-current={libraryActive ? "page" : undefined}>
-            <Library className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Thư viện</span>
-          </button>
-          <button type="button" className={tabClass(area === "calendar")} onClick={onCalendar} aria-label="Lịch sự kiện" aria-current={area === "calendar" ? "page" : undefined}>
-            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Lịch sự kiện</span>
-          </button>
+        <nav className="hidden shrink-0 items-center rounded-xl border border-surface-line bg-surface-card p-0.5 sm:flex" aria-label="Chuyển trang">
+          {renderTabs()}
         </nav>
 
         {browsing && (
@@ -153,5 +160,12 @@ export function Header({
         </div>
       </div>
     </header>
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-surface-line bg-surface-header/95 py-1.5 backdrop-blur sm:hidden"
+      aria-label="Chuyển trang"
+    >
+      {renderTabs()}
+    </nav>
+    </>
   );
 }

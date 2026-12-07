@@ -2,7 +2,7 @@ import { LIBRARY_LOGIN_NOTE } from "../lib/gate.js";
 
 export function LoginGate({ auth, onHome }) {
   return (
-    <main className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 py-10">
+    <main className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 pt-10 pb-16 sm:py-10">
       <section className="w-full max-w-md rounded-3xl border border-surface-line bg-surface-card p-6 shadow-card sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-700 dark:text-accent-300">Thư viện</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Đăng nhập để xem tài liệu</h1>
