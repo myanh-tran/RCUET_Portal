@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ChevronRight, Folder, FolderOpen, Star, X } from "lucide-react";
+import { ChevronRight, Clock, Folder, FolderOpen, Star, X } from "lucide-react";
 
 function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summaryFor }) {
   const hasChildren = node.folders.length > 0;
@@ -80,6 +80,9 @@ export function Sidebar({
   marksCount,
   marksActive,
   onShowMarks,
+  recentsCount,
+  recentsActive,
+  onShowRecents,
 }) {
   const asideRef = useRef(null);
 
@@ -89,7 +92,7 @@ export function Sidebar({
     node.inert = !desktop && !mobileOpen;
   }, [desktop, mobileOpen]);
 
-  const rootActive = !marksActive && currentId === tree.id;
+  const rootActive = !marksActive && !recentsActive && currentId === tree.id;
 
   return (
     <>
@@ -136,6 +139,22 @@ export function Sidebar({
           </button>
           <button
             type="button"
+            onClick={onShowRecents}
+            aria-current={recentsActive ? "page" : undefined}
+            className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
+              recentsActive
+                ? "bg-red-700 font-medium text-white"
+                : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
+            }`}
+          >
+            <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Gần đây</span>
+            <span className={`ml-auto font-mono text-[11px] tabular-nums ${recentsActive ? "text-white/80" : "text-slate-400"}`}>
+              {recentsCount}
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={() => onSelect(tree.id)}
             aria-current={rootActive ? "page" : undefined}
             className={`mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
@@ -152,7 +171,7 @@ export function Sidebar({
               key={node.id}
               node={node}
               depth={0}
-              currentId={marksActive ? "" : currentId}
+              currentId={marksActive || recentsActive ? "" : currentId}
               expanded={expanded}
               onToggle={onToggle}
               onSelect={onSelect}

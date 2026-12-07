@@ -5,6 +5,7 @@ import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
 import { MarkedList } from "./components/MarkedList.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
+import { RecentList } from "./components/RecentList.jsx";
 import { SearchResults } from "./components/SearchResults.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { Skeleton } from "./components/Skeleton.jsx";
@@ -12,20 +13,24 @@ import { SyncBanner } from "./components/SyncBanner.jsx";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
+import { useRecents } from "./hooks/useRecents.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
+import { resolveRecents } from "./lib/recents.js";
 import { readLocationState, writeLocationState } from "./lib/location.js";
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const catalog = useCatalog();
   const bookmarks = useBookmarks();
+  const recents = useRecents();
   const desktop = useMediaQuery("(min-width: 1024px)");
   const searchRef = useRef(null);
   const [folderId, setFolderId] = useState(() => readLocationState().folderId);
   const [query, setQuery] = useState(() => readLocationState().query);
   const [marksView, setMarksView] = useState(() => readLocationState().marks);
+  const [recentView, setRecentView] = useState(() => readLocationState().recent);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
@@ -40,12 +45,14 @@ export default function App() {
     [catalog.tree, current],
   );
   const searching = query.trim().length > 0;
-  const showingMarks = marksView && !searching;
+  const showingMarks = marksView && !recentView && !searching;
+  const showingRecent = recentView && !searching;
   const results = useMemo(
     () => (index && searching ? searchCatalog(index, query) : null),
     [index, searching, query],
   );
   const markedItems = useMemo(() => resolveBookmarks(bookmarks.items, index), [bookmarks.items, index]);
+  const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
 
   useEffect(() => {
     if (!catalog.tree) return;
@@ -53,7 +60,12 @@ export default function App() {
     const requested = params.get("folder");
     if (requested && !findFolder(catalog.tree, requested)) {
       setFolderId(catalog.tree.id);
-      writeLocationState({ folderId: catalog.tree.id, query: params.get("q") || "", marks: params.get("marks") === "1" }, "replace");
+      writeLocationState({
+        folderId: catalog.tree.id,
+        query: params.get("q") || "",
+        marks: params.get("marks") === "1",
+        recent: params.get("recent") === "1",
+      }, "replace");
     }
   }, [catalog.tree]);
 
@@ -79,6 +91,7 @@ export default function App() {
       setFolderId(next.folderId);
       setQuery(next.query);
       setMarksView(next.marks);
+      setRecentView(next.recent);
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -90,15 +103,16 @@ export default function App() {
   }, [desktop]);
 
   useEffect(() => {
-    const label = searching ? `Tìm “${query.trim()}”` : showingMarks ? "Đã đánh dấu" : current?.name;
+    const label = searching ? `Tìm “${query.trim()}”` : showingRecent ? "Gần đây" : showingMarks ? "Đã đánh dấu" : current?.name;
     document.title = label ? `${label} · RCUET Portal` : "RCUET Portal";
-  }, [searching, showingMarks, query, current]);
+  }, [searching, showingMarks, showingRecent, query, current]);
 
   const changeQuery = useCallback(
     (value) => {
       setQuery(value);
       setMarksView(false);
-      writeLocationState({ folderId, query: value, marks: false }, "replace");
+      setRecentView(false);
+      writeLocationState({ folderId, query: value, marks: false, recent: false }, "replace");
     },
     [folderId],
   );
@@ -133,18 +147,39 @@ export default function App() {
     setFolderId(id);
     setQuery("");
     setMarksView(false);
+    setRecentView(false);
     setMobileOpen(false);
     setPreview(null);
-    writeLocationState({ folderId: id, query: "", marks: false }, "push");
-  }, []);
+    recents.touch({ id, kind: "folder" });
+    writeLocationState({ folderId: id, query: "", marks: false, recent: false }, "push");
+  }, [recents]);
 
   const openMarks = useCallback(() => {
     setQuery("");
     setMarksView(true);
+    setRecentView(false);
     setMobileOpen(false);
     setPreview(null);
-    writeLocationState({ folderId, query: "", marks: true }, "push");
+    writeLocationState({ folderId, query: "", marks: true, recent: false }, "push");
   }, [folderId]);
+
+  const openRecents = useCallback(() => {
+    setQuery("");
+    setRecentView(true);
+    setMarksView(false);
+    setMobileOpen(false);
+    setPreview(null);
+    writeLocationState({ folderId, query: "", marks: false, recent: true }, "push");
+  }, [folderId]);
+
+  const openFile = useCallback(
+    (file) => {
+      if (!file?.id) return;
+      setPreview(file);
+      recents.touch({ id: file.id, kind: "file" });
+    },
+    [recents],
+  );
 
   const toggleExpanded = useCallback((id) => {
     setExpanded((previous) => {
@@ -197,6 +232,9 @@ export default function App() {
             marksCount={bookmarks.items.length}
             marksActive={showingMarks}
             onShowMarks={openMarks}
+            recentsCount={recents.items.length}
+            recentsActive={showingRecent}
+            onShowRecents={openRecents}
           />
           <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="sticky top-0 z-10 border-b border-slate-200/80 bg-[#f6f6f7]/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#141416]/95 sm:px-6">
@@ -206,6 +244,11 @@ export default function App() {
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {results.folders.length} thư mục · {results.files.length} tài liệu
                   </p>
+                </div>
+              ) : showingRecent ? (
+                <div>
+                  <h1 className="text-sm font-semibold">Gần đây</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{recents.items.length} mục</p>
                 </div>
               ) : showingMarks ? (
                 <div>
@@ -221,16 +264,24 @@ export default function App() {
               {searching && results ? (
                 <SearchResults
                   results={results}
-                  onOpenFile={setPreview}
+                  onOpenFile={openFile}
                   onOpenFolder={selectFolder}
                   isMarked={bookmarks.has}
                   onToggleMark={bookmarks.toggle}
+                />
+              ) : showingRecent ? (
+                <RecentList
+                  items={recentItems}
+                  onOpenFolder={selectFolder}
+                  onOpenFile={openFile}
+                  onRemove={recents.remove}
+                  onClear={recents.clear}
                 />
               ) : showingMarks ? (
                 <MarkedList
                   items={markedItems}
                   onOpenFolder={selectFolder}
-                  onOpenFile={setPreview}
+                  onOpenFile={openFile}
                   onToggle={bookmarks.toggle}
                 />
               ) : (
@@ -239,7 +290,7 @@ export default function App() {
                   summary={index.summaryById.get(current.id)}
                   summaryFor={summaryFor}
                   onSelect={selectFolder}
-                  onOpenFile={setPreview}
+                  onOpenFile={openFile}
                   isMarked={bookmarks.has}
                   onToggleMark={bookmarks.toggle}
                 />

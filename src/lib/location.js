@@ -4,10 +4,11 @@ export function readLocationState() {
     folderId: params.get("folder"),
     query: params.get("q") || "",
     marks: params.get("marks") === "1",
+    recent: params.get("recent") === "1",
   };
 }
 
-export function writeLocationState({ folderId, query, marks = false }, mode) {
+export function writeLocationState({ folderId, query, marks = false, recent = false }, mode) {
   const url = new URL(window.location.href);
   if (folderId) url.searchParams.set("folder", folderId);
   else url.searchParams.delete("folder");
@@ -16,6 +17,8 @@ export function writeLocationState({ folderId, query, marks = false }, mode) {
   else url.searchParams.delete("q");
   if (marks) url.searchParams.set("marks", "1");
   else url.searchParams.delete("marks");
+  if (recent) url.searchParams.set("recent", "1");
+  else url.searchParams.delete("recent");
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (next === current) return;
