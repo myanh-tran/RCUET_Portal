@@ -13,6 +13,7 @@ import { PomodoroPanel } from "./components/PomodoroPanel.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
 import { RecentList } from "./components/RecentList.jsx";
 import { SearchResults } from "./components/SearchResults.jsx";
+import { ShrinePage } from "./components/ShrinePage.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { Skeleton } from "./components/Skeleton.jsx";
 import { SyncBanner } from "./components/SyncBanner.jsx";
@@ -55,6 +56,7 @@ export default function App() {
   const [expanded, setExpanded] = useState(() => new Set());
   const [area, setArea] = useState(() => {
     const location = readLocationState();
+    if (location.shrine) return "shrine";
     if (location.calendar) return "calendar";
     if (location.library) return "library";
     return "home";
@@ -82,7 +84,7 @@ export default function App() {
   const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
   const bannerEvent = useMemo(() => nextUpcomingEvent(events.events), [events.events]);
   const hint = auth.user ? libraryHint(auth.user.email) : "";
-  const screen = area === "calendar" ? "calendar" : area === "home" ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
+  const screen = area === "shrine" ? "shrine" : area === "calendar" ? "calendar" : area === "home" ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
 
   useEffect(() => {
     if (area !== "library" || !catalog.tree) return;
@@ -122,7 +124,7 @@ export default function App() {
       setQuery(next.query);
       setMarksView(next.marks);
       setRecentView(next.recent);
-      setArea(next.calendar ? "calendar" : next.library ? "library" : "home");
+      setArea(next.shrine ? "shrine" : next.calendar ? "calendar" : next.library ? "library" : "home");
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -135,7 +137,7 @@ export default function App() {
 
   useEffect(() => {
     const label = searching ? `Tìm “${query.trim()}”` : showingRecent ? "Gần đây" : showingMarks ? "Đã đánh dấu" : current?.name;
-    document.title = screen === "calendar" ? "Lịch sự kiện · RCUET Portal" : screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
+    document.title = screen === "shrine" ? "Góc xin vía · RCUET Portal" : screen === "calendar" ? "Lịch sự kiện · RCUET Portal" : screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
   }, [searching, showingMarks, showingRecent, query, current, screen]);
 
   const changeQuery = useCallback(
@@ -254,6 +256,12 @@ export default function App() {
     writeLocationState({ calendar: true }, "push");
   }, []);
 
+  const openShrine = useCallback(() => {
+    setArea("shrine");
+    setMobileOpen(false);
+    writeLocationState({ shrine: true }, "push");
+  }, []);
+
   return (
     <div className="flex h-dvh flex-col">
       <Header
@@ -276,15 +284,17 @@ export default function App() {
         inputRef={searchRef}
         browsing={screen === "library"}
         onHome={goHome}
-        area={screen === "gate" ? "gate" : screen === "library" ? "library" : screen === "calendar" ? "calendar" : "home"}
+        area={screen === "gate" ? "gate" : screen === "library" ? "library" : screen === "calendar" ? "calendar" : screen === "shrine" ? "shrine" : "home"}
         onLibrary={openLibrary}
         onCalendar={() => openCalendar()}
+        onShrine={openShrine}
       />
       {screen === "home" && (
         <EventBanner event={bannerEvent} onOpen={() => openCalendar(bannerEvent?.startsAt || 0)} />
       )}
-      {screen === "home" && <HomePage events={events} onEnter={openLibrary} onOpenCalendar={openCalendar} notice={auth.error} />}
+      {screen === "home" && <HomePage events={events} onEnter={openLibrary} onOpenCalendar={openCalendar} onOpenShrine={openShrine} notice={auth.error} />}
       {screen === "calendar" && <CalendarPage events={events} focusAt={focusAt} />}
+      {screen === "shrine" && <ShrinePage />}
       {screen === "gate" && <LoginGate auth={auth} onHome={goHome} />}
       {screen === "pending" && <Skeleton />}
 

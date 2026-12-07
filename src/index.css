@@ -384,6 +384,44 @@ button:disabled {
   }
 }
 
+@keyframes rcuet-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-7deg) translateY(-3px);
+  }
+  45% {
+    transform: rotate(6deg) translateY(-1px);
+  }
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes rcuet-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.55);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-52px) scale(1.25);
+  }
+}
+
+.rcuet-wiggle {
+  animation: rcuet-wiggle 1.2s ease-in-out;
+}
+
+.rcuet-smoke {
+  animation: rcuet-smoke 1.2s ease-out forwards;
+}
+
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -408,7 +446,9 @@ html.dark .skeleton::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
+  .skeleton::after,
+  .rcuet-wiggle,
+  .rcuet-smoke {
     animation: none;
   }
 }

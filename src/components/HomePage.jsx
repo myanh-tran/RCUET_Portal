@@ -1,7 +1,7 @@
-import { CalendarDays, Library, MapPin } from "lucide-react";
+import { CalendarDays, Library, MapPin, Sparkles } from "lucide-react";
 import { eventStatus, formatEventSchedule, sortEvents } from "../lib/events.js";
 
-export function HomePage({ events, onEnter, onOpenCalendar, notice = "" }) {
+export function HomePage({ events, onEnter, onOpenCalendar, onOpenShrine, notice = "" }) {
   const upcoming = sortEvents(events.events).filter((event) => eventStatus(event).upcoming).slice(0, 3);
   const featured = upcoming[0];
 
@@ -58,6 +58,20 @@ export function HomePage({ events, onEnter, onOpenCalendar, notice = "" }) {
             )}
           </div>
         </section>
+
+        <button
+          type="button"
+          onClick={onOpenShrine}
+          className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-surface-line bg-surface-card px-4 py-3 text-left shadow-sm transition hover:border-accent-700 dark:shadow-none"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-700/10 text-accent-700 dark:bg-accent-400/15 dark:text-accent-300">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Góc xin vía</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">Xoài Thần và Mèo Thần đang trực trước kỳ thi</span>
+          </span>
+        </button>
 
         <section className="mt-8" aria-labelledby="upcoming-heading">
           <div className="mb-3 flex items-end justify-between gap-3">

@@ -1,4 +1,4 @@
-import { CalendarDays, Home, Library, Menu, Moon, Palette, RefreshCw, Search, Sun, Timer, X } from "lucide-react";
+import { CalendarDays, Home, Library, Menu, Moon, Palette, RefreshCw, Search, Sparkles, Sun, Timer, X } from "lucide-react";
 import { AccountMenu } from "./AccountMenu.jsx";
 import { Logo } from "./Logo.jsx";
 import { formatUpdatedAt } from "../lib/format.js";
@@ -33,6 +33,7 @@ export function Header({
   area = "home",
   onLibrary,
   onCalendar,
+  onShrine,
 }) {
   const updated = formatUpdatedAt(savedAt);
   const driveUpdated = formatUpdatedAt(sourceUpdatedAt);
@@ -57,6 +58,10 @@ export function Header({
       <button type="button" className={tabClass(area === "calendar")} onClick={onCalendar} aria-label="Lịch sự kiện" aria-current={area === "calendar" ? "page" : undefined}>
         <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Lịch sự kiện</span>
+      </button>
+      <button type="button" className={tabClass(area === "shrine")} onClick={onShrine} aria-label="Xin vía" aria-current={area === "shrine" ? "page" : undefined}>
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Xin vía</span>
       </button>
     </>
   );
