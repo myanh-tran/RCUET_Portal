@@ -15,7 +15,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/lib/catalog.test.js src/lib/viewer.test.js src/lib/bookmarks.test.js src/lib/recents.test.js src/lib/palette.test.js"
+    "test": "node --test src/lib/catalog.test.js src/lib/viewer.test.js src/lib/bookmarks.test.js src/lib/recents.test.js src/lib/palette.test.js src/lib/pomodoro.test.js"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

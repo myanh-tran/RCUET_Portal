@@ -5,6 +5,7 @@ import { ErrorScreen } from "./components/ErrorScreen.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
 import { MarkedList } from "./components/MarkedList.jsx";
+import { PomodoroPanel } from "./components/PomodoroPanel.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
 import { RecentList } from "./components/RecentList.jsx";
 import { SearchResults } from "./components/SearchResults.jsx";
@@ -15,11 +16,13 @@ import { useAppearance } from "./hooks/useAppearance.js";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
+import { usePomodoro } from "./hooks/usePomodoro.js";
 import { useRecents } from "./hooks/useRecents.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
 import { resolveRecents } from "./lib/recents.js";
+import { formatCountdown } from "./lib/pomodoro.js";
 import { readLocationState, writeLocationState } from "./lib/location.js";
 
 export default function App() {
@@ -29,6 +32,8 @@ export default function App() {
   const catalog = useCatalog();
   const bookmarks = useBookmarks();
   const recents = useRecents();
+  const pomodoro = usePomodoro();
+  const [pomodoroOpen, setPomodoroOpen] = useState(false);
   const desktop = useMediaQuery("(min-width: 1024px)");
   const searchRef = useRef(null);
   const [folderId, setFolderId] = useState(() => readLocationState().folderId);
@@ -134,6 +139,10 @@ export default function App() {
       }
       if (event.key !== "Escape") return;
       if (appearanceOpen) return;
+      if (pomodoroOpen) {
+        setPomodoroOpen(false);
+        return;
+      }
       if (preview) {
         setPreview(null);
         return;
@@ -146,7 +155,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [preview, mobileOpen, query, changeQuery, appearanceOpen]);
+  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, pomodoroOpen]);
 
   const selectFolder = useCallback((id) => {
     setFolderId(id);
@@ -204,6 +213,9 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onCustomize={() => setAppearanceOpen(true)}
+        onPomodoro={() => setPomodoroOpen((open) => !open)}
+        pomodoroOpen={pomodoroOpen}
+        pomodoroLabel={formatCountdown(pomodoro.remaining)}
         query={query}
         onQuery={changeQuery}
         savedAt={catalog.savedAt}
@@ -306,6 +318,7 @@ export default function App() {
         </div>
       )}
 
+      {pomodoroOpen && <PomodoroPanel timer={pomodoro} onClose={() => setPomodoroOpen(false)} />}
       {appearanceOpen && (
         <AppearanceDialog
           palette={appearance.palette}

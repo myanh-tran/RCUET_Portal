@@ -1,4 +1,4 @@
-import { Menu, Moon, Palette, RefreshCw, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Palette, RefreshCw, Search, Sun, Timer, X } from "lucide-react";
 import { Logo } from "./Logo.jsx";
 import { formatUpdatedAt } from "../lib/format.js";
 
@@ -6,6 +6,9 @@ export function Header({
   theme,
   onToggleTheme,
   onCustomize,
+  onPomodoro,
+  pomodoroOpen,
+  pomodoroLabel,
   query,
   onQuery,
   savedAt,
@@ -44,6 +47,16 @@ export function Header({
           <button
             type="button"
             className="btn ml-auto h-10 w-10 px-0 lg:hidden"
+            onClick={onPomodoro}
+            aria-pressed={pomodoroOpen}
+            aria-label="Pomodoro"
+            title={pomodoroLabel || "Pomodoro"}
+          >
+            <Timer className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            className="btn h-10 w-10 px-0 lg:hidden"
             onClick={onCustomize}
             aria-label="Tùy chỉnh giao diện"
           >
@@ -110,6 +123,17 @@ export function Header({
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             <span>Làm mới dữ liệu</span>
+          </button>
+          <button
+            type="button"
+            className="btn hidden h-10 px-2 lg:inline-flex"
+            onClick={onPomodoro}
+            aria-pressed={pomodoroOpen}
+            aria-label="Pomodoro"
+            title={pomodoroLabel || "Pomodoro"}
+          >
+            <Timer className="h-4 w-4" />
+            <span className="font-mono text-xs tabular-nums">{pomodoroLabel}</span>
           </button>
           <button type="button" className="btn hidden h-10 w-10 px-0 lg:inline-flex" onClick={onCustomize} aria-label="Tùy chỉnh giao diện">
             <Palette className="h-4 w-4" />

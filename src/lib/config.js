@@ -10,3 +10,7 @@ export const PALETTE_KEY = "rcuet-palette";
 export const WASH_KEY = "rcuet-bg-wash";
 
 export const SIDEBAR_KEY = "rcuet-sidebar-collapsed";
+
+export const POMODORO_HISTORY_KEY = "rcuet-pomodoro-history";
+
+export const POMODORO_SETTINGS_KEY = "rcuet-pomodoro-settings";
