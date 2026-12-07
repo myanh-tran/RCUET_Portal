@@ -68,7 +68,7 @@ export function AppearanceDialog({
 
         <fieldset className="mt-5">
           <legend className="text-sm font-semibold">Theme pastel</legend>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
             {PALETTES.map((item) => {
               const selected = item.id === palette;
               return (

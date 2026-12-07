@@ -28,7 +28,8 @@
           var aliases = { red: "rose", blue: "sea", violet: "lavender", orange: "cream", green: "mint" };
           var palette = localStorage.getItem("rcuet-palette");
           if (aliases[palette]) palette = aliases[palette];
-          if (palette === "rose" || palette === "mint" || palette === "lavender" || palette === "cream" || palette === "sea") {
+          var allowed = { rose: 1, mint: 1, lavender: 1, cream: 1, sea: 1, peach: 1, lilac: 1, sky: 1, sage: 1, blush: 1, butter: 1 };
+          if (allowed[palette]) {
             document.documentElement.setAttribute("data-palette", palette);
           }
           var wash = parseFloat(localStorage.getItem("rcuet-bg-wash"));

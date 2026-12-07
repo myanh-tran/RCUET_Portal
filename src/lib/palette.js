@@ -4,6 +4,12 @@ export const PALETTES = [
   { id: "lavender", label: "Lavender", swatch: "#5b21b6" },
   { id: "cream", label: "Kem", swatch: "#92400e" },
   { id: "sea", label: "Biển", swatch: "#0369a1" },
+  { id: "peach", label: "Đào", swatch: "#9a3412" },
+  { id: "lilac", label: "Lilac", swatch: "#6b21a8" },
+  { id: "sky", label: "Sky", swatch: "#155e75" },
+  { id: "sage", label: "Sage", swatch: "#365314" },
+  { id: "blush", label: "Blush", swatch: "#9f1239" },
+  { id: "butter", label: "Bơ", swatch: "#854d0e" },
 ];
 
 const ALIASES = {

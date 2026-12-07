@@ -11,7 +11,9 @@ test("maps old accents onto pastel themes", () => {
   assert.equal(normalizePalette("orange"), "cream");
   assert.equal(normalizePalette("green"), "mint");
   assert.equal(normalizePalette("nope"), "rose");
-  assert.equal(PALETTES.length >= 5, true);
+  assert.equal(normalizePalette("peach"), "peach");
+  assert.equal(normalizePalette("sage"), "sage");
+  assert.equal(PALETTES.length >= 11, true);
 });
 
 test("clamps the background wash", () => {
