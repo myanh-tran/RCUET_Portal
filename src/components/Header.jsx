@@ -21,8 +21,8 @@ export function Header({
   const themeLabel = theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
 
   return (
-    <header className="shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[#101614]/90">
-      <div className="h-1 bg-teal-700 dark:bg-teal-500" />
+    <header className="shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[#18181b]/90">
+      <div className="h-1.5 bg-red-700 dark:bg-red-600" />
       <div className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -65,7 +65,7 @@ export function Header({
             autoCapitalize="none"
             autoCorrect="off"
             enterKeyHint="search"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-16 text-sm disabled:opacity-60 dark:border-white/10 dark:bg-[#0c1210]"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-16 text-sm disabled:opacity-60 dark:border-white/10 dark:bg-[#141416]"
           />
           {query ? (
             <button
