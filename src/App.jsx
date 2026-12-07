@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
 import { Breadcrumb } from "./components/Breadcrumb.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
+import { EventBanner } from "./components/EventBanner.jsx";
+import { HomePage } from "./components/HomePage.jsx";
+import { LoginGate } from "./components/LoginGate.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
 import { MarkedList } from "./components/MarkedList.jsx";
@@ -15,14 +18,16 @@ import { SyncBanner } from "./components/SyncBanner.jsx";
 import { useAppearance } from "./hooks/useAppearance.js";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
+import { useEvents } from "./hooks/useEvents.js";
 import { useGoogleAuth } from "./hooks/useGoogleAuth.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
 import { usePomodoro } from "./hooks/usePomodoro.js";
 import { useRecents } from "./hooks/useRecents.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
-import { DRIVE_ACCESS_NOTE } from "./lib/firebaseConfig.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
+import { nextUpcomingEvent } from "./lib/events.js";
+import { libraryHint } from "./lib/gate.js";
 import { resolveRecents } from "./lib/recents.js";
 import { formatCountdown } from "./lib/pomodoro.js";
 import { readLocationState, writeLocationState } from "./lib/location.js";
@@ -32,6 +37,7 @@ export default function App() {
   const appearance = useAppearance();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const catalog = useCatalog();
+  const events = useEvents();
   const bookmarks = useBookmarks();
   const recents = useRecents();
   const pomodoro = usePomodoro();
@@ -46,6 +52,8 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
+  const [wantsLibrary, setWantsLibrary] = useState(() => readLocationState().library);
+  const [hintHidden, setHintHidden] = useState(false);
 
   const index = useMemo(() => (catalog.tree ? indexCatalog(catalog.tree) : null), [catalog.tree]);
   const current = useMemo(() => {
@@ -65,6 +73,9 @@ export default function App() {
   );
   const markedItems = useMemo(() => resolveBookmarks(bookmarks.items, index), [bookmarks.items, index]);
   const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
+  const bannerEvent = useMemo(() => nextUpcomingEvent(events.events), [events.events]);
+  const hint = auth.user ? libraryHint(auth.user.email) : "";
+  const screen = !wantsLibrary ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
 
   useEffect(() => {
     if (!catalog.tree) return;
@@ -73,6 +84,7 @@ export default function App() {
     if (requested && !findFolder(catalog.tree, requested)) {
       setFolderId(catalog.tree.id);
       writeLocationState({
+        library: true,
         folderId: catalog.tree.id,
         query: params.get("q") || "",
         marks: params.get("marks") === "1",
@@ -104,6 +116,7 @@ export default function App() {
       setQuery(next.query);
       setMarksView(next.marks);
       setRecentView(next.recent);
+      setWantsLibrary(next.library);
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -116,15 +129,15 @@ export default function App() {
 
   useEffect(() => {
     const label = searching ? `Tìm “${query.trim()}”` : showingRecent ? "Gần đây" : showingMarks ? "Đã đánh dấu" : current?.name;
-    document.title = label ? `${label} · RCUET Portal` : "RCUET Portal";
-  }, [searching, showingMarks, showingRecent, query, current]);
+    document.title = screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
+  }, [searching, showingMarks, showingRecent, query, current, screen]);
 
   const changeQuery = useCallback(
     (value) => {
       setQuery(value);
       setMarksView(false);
       setRecentView(false);
-      writeLocationState({ folderId, query: value, marks: false, recent: false }, "replace");
+      writeLocationState({ library: true, folderId, query: value, marks: false, recent: false }, "replace");
     },
     [folderId],
   );
@@ -135,7 +148,7 @@ export default function App() {
       const typing =
         target instanceof HTMLElement &&
         (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !typing) {
+      if (event.key === "/" && screen === "library" && !event.metaKey && !event.ctrlKey && !event.altKey && !typing) {
         event.preventDefault();
         searchRef.current?.focus();
         return;
@@ -158,7 +171,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, pomodoroOpen]);
+  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, pomodoroOpen, screen]);
 
   const selectFolder = useCallback((id) => {
     setFolderId(id);
@@ -168,7 +181,7 @@ export default function App() {
     setMobileOpen(false);
     setPreview(null);
     recents.touch({ id, kind: "folder" });
-    writeLocationState({ folderId: id, query: "", marks: false, recent: false }, "push");
+    writeLocationState({ library: true, folderId: id, query: "", marks: false, recent: false }, "push");
   }, [recents]);
 
   const openMarks = useCallback(() => {
@@ -177,7 +190,7 @@ export default function App() {
     setRecentView(false);
     setMobileOpen(false);
     setPreview(null);
-    writeLocationState({ folderId, query: "", marks: true, recent: false }, "push");
+    writeLocationState({ library: true, folderId, query: "", marks: true, recent: false }, "push");
   }, [folderId]);
 
   const openRecents = useCallback(() => {
@@ -186,7 +199,7 @@ export default function App() {
     setMarksView(false);
     setMobileOpen(false);
     setPreview(null);
-    writeLocationState({ folderId, query: "", marks: false, recent: true }, "push");
+    writeLocationState({ library: true, folderId, query: "", marks: false, recent: true }, "push");
   }, [folderId]);
 
   const openFile = useCallback(
@@ -207,8 +220,27 @@ export default function App() {
     });
   }, []);
 
-  const showBrowser = Boolean(catalog.tree && current && index);
+  const showBrowser = screen === "library" && Boolean(catalog.tree && current && index);
   const summaryFor = useCallback((id) => index?.summaryById.get(id), [index]);
+
+  const goHome = useCallback(() => {
+    setWantsLibrary(false);
+    setPreview(null);
+    setMobileOpen(false);
+    writeLocationState({ library: false }, "push");
+  }, []);
+
+  const openLibrary = useCallback(() => {
+    setWantsLibrary(true);
+    setMobileOpen(false);
+    writeLocationState({
+      library: true,
+      folderId,
+      query,
+      marks: marksView,
+      recent: recentView,
+    }, "push");
+  }, [folderId, query, marksView, recentView]);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -230,17 +262,20 @@ export default function App() {
         mobileOpen={mobileOpen}
         searchDisabled={!catalog.tree}
         inputRef={searchRef}
+        browsing={screen === "library"}
+        onHome={goHome}
       />
-      {auth.ready && !auth.user && (
-        <p className="border-b border-surface-line bg-accent-50 px-4 py-2 text-center text-xs leading-5 text-slate-700 dark:bg-accent-800/40 dark:text-slate-100 sm:px-6">
-          {DRIVE_ACCESS_NOTE}
-        </p>
+      {screen === "home" && (
+        <EventBanner event={bannerEvent} onOpen={() => document.getElementById("su-kien")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
       )}
+      {screen === "home" && <HomePage events={events} onEnter={openLibrary} notice={auth.error} />}
+      {screen === "gate" && <LoginGate auth={auth} onHome={goHome} />}
+      {screen === "pending" && <Skeleton />}
 
-      {!showBrowser && catalog.phase === "error" && (
+      {screen === "library" && !showBrowser && catalog.phase === "error" && (
         <ErrorScreen message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
       )}
-      {!showBrowser && catalog.phase !== "error" && <Skeleton />}
+      {screen === "library" && !showBrowser && catalog.phase !== "error" && <Skeleton />}
 
       {showBrowser && (
         <div className="flex min-h-0 flex-1">
@@ -264,6 +299,14 @@ export default function App() {
             onShowRecents={openRecents}
           />
           <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
+            {hint && !hintHidden && (
+              <p className="flex items-start gap-3 border-b border-surface-line bg-surface-card px-4 py-2 text-xs leading-5 text-slate-600 dark:text-slate-300 sm:px-6">
+                <span className="min-w-0 flex-1">{hint}</span>
+                <button type="button" className="shrink-0 font-medium text-accent-700 dark:text-accent-300" onClick={() => setHintHidden(true)}>
+                  Đóng
+                </button>
+              </p>
+            )}
             <div className="panel-header sticky top-0 z-10 border-b border-surface-line bg-surface-header/95 px-4 py-3 backdrop-blur sm:px-6">
               {searching && results ? (
                 <div>

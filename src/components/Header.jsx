@@ -21,6 +21,8 @@ export function Header({
   mobileOpen,
   searchDisabled,
   inputRef,
+  browsing = false,
+  onHome,
 }) {
   const updated = formatUpdatedAt(savedAt);
   const driveUpdated = formatUpdatedAt(sourceUpdatedAt);
@@ -31,6 +33,7 @@ export function Header({
       <div className="h-1.5 bg-accent-700 dark:bg-accent-600" />
       <div className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-center gap-3">
+          {browsing && (
           <button
             type="button"
             className="btn h-10 w-10 px-0 lg:hidden"
@@ -41,11 +44,14 @@ export function Header({
           >
             <Menu className="h-5 w-5" />
           </button>
-          <Logo />
-          <div className="min-w-0">
-            <p className="truncate text-base font-semibold leading-tight">RCUET Portal</p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">Cổng tài liệu học tập</p>
-          </div>
+          )}
+          <button type="button" className="flex min-w-0 items-center gap-3 text-left" onClick={onHome} aria-label="Về trang chủ">
+            <Logo />
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold leading-tight">RCUET Portal</p>
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">Cổng tài liệu học tập</p>
+            </div>
+          </button>
           <div className="ml-auto lg:hidden">
             <AccountMenu auth={auth} />
           </div>
@@ -77,6 +83,7 @@ export function Header({
           </button>
         </div>
 
+        {browsing && (
         <form role="search" className="relative min-w-0 flex-1" onSubmit={(event) => event.preventDefault()}>
           <label className="sr-only" htmlFor="catalog-search">
             Tìm tài liệu
@@ -109,8 +116,10 @@ export function Header({
             </kbd>
           )}
         </form>
+        )}
 
-        <div className="flex items-center justify-between gap-2 lg:justify-end">
+        <div className={`flex items-center gap-2 ${browsing ? "justify-between lg:justify-end" : "ml-auto justify-end"}`}>
+          {browsing && (
           <p
             className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400"
             aria-live="polite"
@@ -118,6 +127,8 @@ export function Header({
           >
             {refreshing ? "Đang đồng bộ với Drive…" : updated ? `Cập nhật ${updated}` : "Chưa có dữ liệu"}
           </p>
+          )}
+          {browsing && (
           <button
             type="button"
             className="btn shrink-0"
@@ -129,6 +140,7 @@ export function Header({
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             <span>Làm mới dữ liệu</span>
           </button>
+          )}
           <div className="hidden lg:block">
             <AccountMenu auth={auth} />
           </div>

@@ -419,6 +419,6 @@ html.dark .skeleton::after {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:opacity-60 dark:bg-accent-600 dark:hover:bg-accent-500;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:opacity-60 dark:bg-accent-800 dark:hover:bg-accent-700;
   }
 }

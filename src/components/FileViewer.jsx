@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { FileArchive, Loader2 } from "lucide-react";
 import { canPreviewWithDriveToken, fetchAuthorizedDriveFile } from "../lib/driveAccess.js";
-import { DRIVE_ACCESS_NOTE } from "../lib/firebaseConfig.js";
 import { describeFile } from "../lib/files.js";
 import { buildViewer } from "../lib/viewer.js";
 
@@ -116,11 +115,10 @@ export function FileViewer({ file, accessToken = "" }) {
   return (
     <div className="relative h-full min-h-0">
       {authorized.status === "error" && (
-        <p className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100">
+        <p className="border-b border-surface-line bg-surface-card px-4 py-2 text-xs text-slate-600 dark:text-slate-300">
           {authorized.code === "forbidden"
-            ? "Tài khoản này chưa được chia sẻ file. "
-            : "Không mở được bản trong Drive. "}
-          {DRIVE_ACCESS_NOTE}
+            ? "Tài khoản đang đăng nhập chưa được chia sẻ file này."
+            : "Không mở được bản riêng từ Drive. Khung xem công khai vẫn được thử bên dưới."}
         </p>
       )}
       <PublicStage

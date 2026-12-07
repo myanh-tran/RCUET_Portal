@@ -41,8 +41,6 @@ export function useGoogleAuth() {
       if (credential?.accessToken) {
         saveDriveToken(credential.accessToken);
         setAccessToken(credential.accessToken);
-      } else {
-        setError("Google không trả quyền xem Drive. Hãy đăng nhập lại và chấp nhận quyền đọc Drive.");
       }
     } catch (reason) {
       const message = signInFailureMessage(reason);

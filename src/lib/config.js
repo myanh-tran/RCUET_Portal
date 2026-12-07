@@ -14,3 +14,10 @@ export const SIDEBAR_KEY = "rcuet-sidebar-collapsed";
 export const POMODORO_HISTORY_KEY = "rcuet-pomodoro-history";
 
 export const POMODORO_SETTINGS_KEY = "rcuet-pomodoro-settings";
+
+export const EVENTS_SHEET_URL =
+  "https://docs.google.com/spreadsheets/d/1s5sEFvNQaRNhKuY5hCGD7nUFB4BBh0jnsFXCqcoZudo/gviz/tq?tqx=out:csv";
+
+export const EVENTS_CACHE_KEY = "rcuet-events-cache-v1";
+
+export const EVENT_BANNER_KEY = "rcuet-event-banner-dismissed";
