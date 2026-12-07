@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
 import { Breadcrumb } from "./components/Breadcrumb.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
+import { EventBanner } from "./components/EventBanner.jsx";
+import { EventTimeline } from "./components/EventTimeline.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
 import { MarkedList } from "./components/MarkedList.jsx";
@@ -15,6 +17,7 @@ import { SyncBanner } from "./components/SyncBanner.jsx";
 import { useAppearance } from "./hooks/useAppearance.js";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
+import { useEvents } from "./hooks/useEvents.js";
 import { useGoogleAuth } from "./hooks/useGoogleAuth.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
 import { usePomodoro } from "./hooks/usePomodoro.js";
@@ -22,6 +25,7 @@ import { useRecents } from "./hooks/useRecents.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
+import { nextBannerEvent } from "./lib/events.js";
 import { resolveRecents } from "./lib/recents.js";
 import { formatCountdown } from "./lib/pomodoro.js";
 import { readLocationState, writeLocationState } from "./lib/location.js";
@@ -31,6 +35,8 @@ export default function App() {
   const appearance = useAppearance();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const catalog = useCatalog();
+  const events = useEvents();
+  const [activeEventId, setActiveEventId] = useState("");
   const bookmarks = useBookmarks();
   const recents = useRecents();
   const pomodoro = usePomodoro();
@@ -64,6 +70,7 @@ export default function App() {
   );
   const markedItems = useMemo(() => resolveBookmarks(bookmarks.items, index), [bookmarks.items, index]);
   const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
+  const bannerEvent = useMemo(() => nextBannerEvent(events.events), [events.events]);
 
   useEffect(() => {
     if (!catalog.tree) return;
@@ -206,6 +213,17 @@ export default function App() {
     });
   }, []);
 
+  const showEvents = useCallback((eventId = "") => {
+    setActiveEventId(eventId);
+    setMobileOpen(false);
+    window.setTimeout(() => {
+      const node = document.getElementById(eventId ? `event-${eventId}` : "su-kien");
+      if (!node) return;
+      const distance = Math.abs(node.getBoundingClientRect().top);
+      node.scrollIntoView({ behavior: distance > 900 ? "auto" : "smooth", block: "start" });
+    }, 60);
+  }, []);
+
   const showBrowser = Boolean(catalog.tree && current && index);
   const summaryFor = useCallback((id) => index?.summaryById.get(id), [index]);
 
@@ -230,6 +248,7 @@ export default function App() {
         searchDisabled={!catalog.tree}
         inputRef={searchRef}
       />
+      <EventBanner event={bannerEvent} onOpen={() => showEvents(bannerEvent?.id || "")} />
 
       {!showBrowser && catalog.phase === "error" && (
         <ErrorScreen message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
@@ -256,6 +275,7 @@ export default function App() {
             recentsCount={recents.items.length}
             recentsActive={showingRecent}
             onShowRecents={openRecents}
+            onShowEvents={() => showEvents("")}
           />
           <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="panel-header sticky top-0 z-10 border-b border-surface-line bg-surface-header/95 px-4 py-3 backdrop-blur sm:px-6">
@@ -316,6 +336,13 @@ export default function App() {
                   onToggleMark={bookmarks.toggle}
                 />
               )}
+              <EventTimeline
+                events={events.events}
+                loading={events.loading}
+                error={events.error}
+                onRetry={events.reload}
+                activeId={activeEventId}
+              />
             </div>
           </main>
         </div>

@@ -45,6 +45,10 @@ VITE_FIREBASE_APP_ID=
 
 Trên Vercel, thêm các biến này trong Project Settings → Environment Variables rồi deploy lại. Không có các biến này, nút đăng nhập báo chưa cấu hình và phần còn lại của portal vẫn chạy.
 
+## Lịch sự kiện
+
+Mục Sự kiện đọc Google Sheet công khai bằng một GET CSV, không gửi header. Cột đang dùng: Tên, Ngày, Giờ, Mô tả, Địa điểm. Sự kiện sắp tới xếp trên sự kiện đã qua. Banner dưới header chỉ hiện khi có sự kiện trong 7 ngày tới và có thể đóng.
+
 ## Deploy Vercel
 
 1. Đưa nhánh này lên `main` của `myanh-tran/RCUET_Portal`.
