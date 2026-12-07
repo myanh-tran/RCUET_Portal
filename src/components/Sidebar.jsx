@@ -1,7 +1,16 @@
-import { useEffect, useRef } from "react";
-import { ChevronRight, Clock, Folder, FolderOpen, Star, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight, Clock, Folder, FolderOpen, PanelLeftClose, PanelLeftOpen, Star, X } from "lucide-react";
+import { SIDEBAR_KEY } from "../lib/config.js";
 
-function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summaryFor }) {
+function readCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summaryFor, rail }) {
   const hasChildren = node.folders.length > 0;
   const open = expanded.has(node.id);
   const active = node.id === currentId;
@@ -9,26 +18,29 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
 
   return (
     <div>
-      <div className="flex items-stretch" style={{ paddingLeft: depth * 12 }}>
-        {hasChildren ? (
-          <button
-            type="button"
-            className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-accent-700 dark:hover:text-accent-300"
-            aria-label={open ? `Thu gọn ${node.name}` : `Mở rộng ${node.name}`}
-            aria-expanded={open}
-            onClick={() => onToggle(node.id)}
-          >
-            <ChevronRight className={`h-4 w-4 transition-transform ${open ? "rotate-90" : ""}`} />
-          </button>
-        ) : (
-          <span className="w-7 shrink-0" />
-        )}
+      <div className="flex items-stretch" style={{ paddingLeft: rail ? 0 : depth * 12 }}>
+        {!rail &&
+          (hasChildren ? (
+            <button
+              type="button"
+              className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-accent-700 dark:hover:text-accent-300"
+              aria-label={open ? `Thu gọn ${node.name}` : `Mở rộng ${node.name}`}
+              aria-expanded={open}
+              onClick={() => onToggle(node.id)}
+            >
+              <ChevronRight className={`h-4 w-4 transition-transform ${open ? "rotate-90" : ""}`} />
+            </button>
+          ) : (
+            <span className="w-7 shrink-0" />
+          ))}
         <button
           type="button"
           onClick={() => onSelect(node.id)}
           aria-current={active ? "page" : undefined}
           title={node.name}
-          className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${
+          className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 text-left text-sm ${
+            rail ? "justify-center px-2" : "px-2"
+          } ${
             active
               ? "bg-accent-700 font-medium text-white"
               : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
@@ -39,15 +51,16 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
           ) : (
             <Folder className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
-          <span className="truncate">{node.name}</span>
-          {fileCount > 0 && (
+          <span className={rail ? "sr-only" : "truncate"}>{node.name}</span>
+          {fileCount > 0 && !rail && (
             <span className={`ml-auto font-mono text-[11px] tabular-nums ${active ? "text-white/80" : "text-slate-400"}`}>
               {fileCount}
             </span>
           )}
         </button>
       </div>
-      {open &&
+      {!rail &&
+        open &&
         hasChildren &&
         node.folders.map((child) => (
           <TreeNode
@@ -59,6 +72,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
             onToggle={onToggle}
             onSelect={onSelect}
             summaryFor={summaryFor}
+            rail={false}
           />
         ))}
     </div>
@@ -85,6 +99,16 @@ export function Sidebar({
   onShowRecents,
 }) {
   const asideRef = useRef(null);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const rail = desktop && collapsed;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0");
+    } catch {
+      /* The rail still collapses for this visit. */
+    }
+  }, [collapsed]);
 
   useEffect(() => {
     const node = asideRef.current;
@@ -93,6 +117,7 @@ export function Sidebar({
   }, [desktop, mobileOpen]);
 
   const rootActive = !marksActive && !recentsActive && currentId === tree.id;
+  const itemClass = rail ? "justify-center px-2" : "px-3";
 
   return (
     <>
@@ -107,9 +132,9 @@ export function Sidebar({
       <aside
         id="folder-sidebar"
         ref={asideRef}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col border-r border-slate-200 bg-[#fafafa] transition-transform duration-200 motion-reduce:transition-none dark:border-white/10 dark:bg-[#18181b] lg:static lg:z-auto lg:w-80 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col overflow-x-hidden border-r border-slate-200 bg-[#fafafa] transition-[transform,width] duration-200 motion-reduce:transition-none dark:border-white/10 dark:bg-[#18181b] lg:static lg:z-auto lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        } ${collapsed ? "lg:w-[4.5rem]" : "lg:w-80"}`}
       >
         <div className="flex items-center justify-between px-4 py-3 lg:hidden">
           <p className="text-sm font-semibold">Thư mục</p>
@@ -117,54 +142,72 @@ export function Sidebar({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="hidden px-4 pb-2 pt-4 lg:block">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Danh mục</p>
+        <div className={`hidden items-center lg:flex ${rail ? "justify-center px-2 py-3" : "justify-between px-3 pb-2 pt-4"}`}>
+          {!rail && <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Danh mục</p>}
+          <button
+            type="button"
+            className="btn h-9 w-9 px-0"
+            onClick={() => setCollapsed((current) => !current)}
+            aria-expanded={!collapsed}
+            aria-controls="folder-sidebar"
+            aria-label={collapsed ? "Mở rộng thanh thư mục" : "Thu gọn thanh thư mục"}
+            title={collapsed ? "Mở rộng" : "Thu gọn"}
+          >
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
         </div>
         <nav aria-label="Thư mục tài liệu" className="scroll-thin flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
           <button
             type="button"
             onClick={onShowMarks}
             aria-current={marksActive ? "page" : undefined}
-            className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
+            title="Đã đánh dấu"
+            className={`mb-2 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm ${itemClass} ${
               marksActive
                 ? "bg-accent-700 font-medium text-white"
                 : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <Star className={`h-4 w-4 shrink-0 ${marksActive ? "fill-current" : ""}`} aria-hidden="true" />
-            <span className="truncate">Đã đánh dấu</span>
-            <span className={`ml-auto font-mono text-[11px] tabular-nums ${marksActive ? "text-white/80" : "text-slate-400"}`}>
-              {marksCount}
-            </span>
+            <span className={rail ? "sr-only" : "truncate"}>Đã đánh dấu</span>
+            {!rail && (
+              <span className={`ml-auto font-mono text-[11px] tabular-nums ${marksActive ? "text-white/80" : "text-slate-400"}`}>
+                {marksCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
             onClick={onShowRecents}
             aria-current={recentsActive ? "page" : undefined}
-            className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
+            title="Gần đây"
+            className={`mb-2 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm ${itemClass} ${
               recentsActive
                 ? "bg-accent-700 font-medium text-white"
                 : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Gần đây</span>
-            <span className={`ml-auto font-mono text-[11px] tabular-nums ${recentsActive ? "text-white/80" : "text-slate-400"}`}>
-              {recentsCount}
-            </span>
+            <span className={rail ? "sr-only" : "truncate"}>Gần đây</span>
+            {!rail && (
+              <span className={`ml-auto font-mono text-[11px] tabular-nums ${recentsActive ? "text-white/80" : "text-slate-400"}`}>
+                {recentsCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
             onClick={() => onSelect(tree.id)}
             aria-current={rootActive ? "page" : undefined}
-            className={`mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
+            title={tree.name}
+            className={`mb-1 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm ${itemClass} ${
               rootActive
-              ? "bg-accent-700 font-medium text-white"
-              : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
+                ? "bg-accent-700 font-medium text-white"
+                : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{tree.name}</span>
+            <span className={rail ? "sr-only" : "truncate"}>{tree.name}</span>
           </button>
           {tree.folders.map((node) => (
             <TreeNode
@@ -176,13 +219,16 @@ export function Sidebar({
               onToggle={onToggle}
               onSelect={onSelect}
               summaryFor={summaryFor}
+              rail={rail}
             />
           ))}
         </nav>
-        <footer className="shrink-0 border-t border-slate-200 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-          <span className="font-mono tabular-nums">{fileCount}</span> tài liệu ·{" "}
-          <span className="font-mono tabular-nums">{folderCount}</span> thư mục
-        </footer>
+        {!rail && (
+          <footer className="shrink-0 border-t border-slate-200 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+            <span className="font-mono tabular-nums">{fileCount}</span> tài liệu ·{" "}
+            <span className="font-mono tabular-nums">{folderCount}</span> thư mục
+          </footer>
+        )}
       </aside>
     </>
   );

@@ -6,3 +6,5 @@ export const CACHE_KEY = "rcuet-portal-cache-v1";
 export const THEME_KEY = "rcuet-theme";
 
 export const PALETTE_KEY = "rcuet-palette";
+
+export const SIDEBAR_KEY = "rcuet-sidebar-collapsed";
