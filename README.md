@@ -25,11 +25,31 @@ API đang trả về `{ updatedAt, data: { id, name, folders, files } }`. Mỗi 
 
 Xem trước và tải xuống đi thẳng tới Google Drive. Khách không đăng nhập chỉ xem được khi thư mục Drive để quyền **Bất kỳ ai có đường liên kết**. Nếu quyền còn ở chế độ riêng tư, khung xem trước sẽ hiện trang đăng nhập của Google.
 
+## Đăng nhập Google
+
+File công khai vẫn xem được khi chưa đăng nhập. File Drive chỉ chia sẻ cho thành viên cần Firebase Authentication và quyền `drive.readonly`.
+
+1. Tạo project trên [Firebase console](https://console.firebase.google.com/).
+2. Bật **Authentication → Sign-in method → Google**.
+3. Trong Google Cloud (cùng project), bật **Google Drive API**.
+4. **OAuth consent screen**: thêm scope `https://www.googleapis.com/auth/drive.readonly`. Trong lúc app chưa được Google verify, để chế độ Testing và thêm Gmail VNU vào **Test users**. Người dùng có thể gặp cảnh báo unverified app, bấm **Advanced** rồi tiếp tục.
+5. **Authorized JavaScript origins**: `http://127.0.0.1:5173` và domain Vercel.
+6. Copy cấu hình web app vào biến môi trường:
+
+```bash
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+Trên Vercel, thêm các biến này trong Project Settings → Environment Variables rồi deploy lại. Không có các biến này, nút đăng nhập báo chưa cấu hình và phần còn lại của portal vẫn chạy.
+
 ## Deploy Vercel
 
 1. Đưa nhánh này lên `main` của `myanh-tran/RCUET_Portal`.
 2. Vào [vercel.com/new](https://vercel.com/new) và import repository đó.
 3. Framework Preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
-4. Không cần biến môi trường. Bấm **Deploy**.
+4. Thêm biến `VITE_FIREBASE_*` nếu bật đăng nhập Google. Bấm **Deploy**.
 
 `vercel.json` đã khai báo build Vite và rewrite mọi đường dẫn về `index.html`. Vercel ưu tiên file tĩnh có sẵn (JS, CSS, favicon) trước khi áp rewrite, nên deep link `?folder=` và `?q=` vẫn mở được ứng dụng.

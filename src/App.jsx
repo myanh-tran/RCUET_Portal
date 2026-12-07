@@ -15,6 +15,7 @@ import { SyncBanner } from "./components/SyncBanner.jsx";
 import { useAppearance } from "./hooks/useAppearance.js";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
+import { useGoogleAuth } from "./hooks/useGoogleAuth.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
 import { usePomodoro } from "./hooks/usePomodoro.js";
 import { useRecents } from "./hooks/useRecents.js";
@@ -33,6 +34,7 @@ export default function App() {
   const bookmarks = useBookmarks();
   const recents = useRecents();
   const pomodoro = usePomodoro();
+  const auth = useGoogleAuth();
   const [pomodoroOpen, setPomodoroOpen] = useState(false);
   const desktop = useMediaQuery("(min-width: 1024px)");
   const searchRef = useRef(null);
@@ -216,6 +218,7 @@ export default function App() {
         onPomodoro={() => setPomodoroOpen((open) => !open)}
         pomodoroOpen={pomodoroOpen}
         pomodoroLabel={formatCountdown(pomodoro.remaining)}
+        auth={auth}
         query={query}
         onQuery={changeQuery}
         savedAt={catalog.savedAt}
@@ -338,6 +341,7 @@ export default function App() {
           file={preview}
           marked={bookmarks.has(preview.id)}
           onToggleMark={bookmarks.toggle}
+          accessToken={auth.accessToken}
           onClose={() => setPreview(null)}
         />
       )}

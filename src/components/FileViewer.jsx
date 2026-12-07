@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { FileArchive, Loader2 } from "lucide-react";
+import { canPreviewWithDriveToken, fetchAuthorizedDriveFile } from "../lib/driveAccess.js";
+import { DRIVE_ACCESS_NOTE } from "../lib/firebaseConfig.js";
+import { describeFile } from "../lib/files.js";
 import { buildViewer } from "../lib/viewer.js";
 
 function LoadingCover({ visible }) {
@@ -29,10 +32,46 @@ function FrameStage({ title, src, loaded, onLoad }) {
   );
 }
 
-export function FileViewer({ file }) {
+function useAuthorizedPreview(file, accessToken) {
+  const [state, setState] = useState({ status: "idle", url: "", text: "", code: "" });
+
+  useEffect(() => {
+    const kind = describeFile(file);
+    if (!accessToken || !file?.id || !canPreviewWithDriveToken(kind, file.mimeType) || (file.size && file.size > 80 * 1024 * 1024)) {
+      setState({ status: "idle", url: "", text: "", code: "" });
+      return undefined;
+    }
+    let cancelled = false;
+    let objectUrl = "";
+    setState({ status: "loading", url: "", text: "", code: "" });
+    fetchAuthorizedDriveFile(file.id, file.mimeType, accessToken)
+      .then(async (blob) => {
+        if (cancelled) return;
+        if (kind.id === "text" || kind.id === "code") {
+          setState({ status: "text", url: "", text: await blob.text(), code: "" });
+          return;
+        }
+        objectUrl = URL.createObjectURL(blob);
+        setState({ status: "url", url: objectUrl, text: "", code: "" });
+      })
+      .catch((error) => {
+        if (!cancelled) setState({ status: "error", url: "", text: "", code: error?.code || "failed" });
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [accessToken, file.id, file.mimeType, file.size]);
+
+  return state;
+}
+
+export function FileViewer({ file, accessToken = "" }) {
   const viewer = buildViewer(file);
+  const authorized = useAuthorizedPreview(file, accessToken);
   const [channel, setChannel] = useState("primary");
   const [loaded, setLoaded] = useState(false);
+  const kind = describeFile(file);
 
   useEffect(() => {
     setChannel("primary");
@@ -41,6 +80,70 @@ export function FileViewer({ file }) {
 
   const title = `Xem ${file.name}`;
 
+  if (authorized.status === "loading") {
+    return (
+      <div className="relative h-full">
+        <LoadingCover visible />
+      </div>
+    );
+  }
+
+  if (authorized.status === "text") {
+    return <pre className="h-full overflow-auto whitespace-pre-wrap p-4 text-sm">{authorized.text}</pre>;
+  }
+
+  if (authorized.status === "url" && (kind.id === "image")) {
+    return (
+      <div className="grid h-full place-items-center overflow-auto bg-slate-950">
+        <img src={authorized.url} alt={file.name} className="max-h-full max-w-full object-contain" />
+      </div>
+    );
+  }
+
+  if (authorized.status === "url" && (kind.id === "video" || kind.id === "audio")) {
+    const Media = kind.id === "video" ? "video" : "audio";
+    return (
+      <div className="grid h-full place-items-center bg-black px-4">
+        <Media src={authorized.url} controls playsInline className={kind.id === "video" ? "max-h-full max-w-full" : "w-full max-w-xl"} />
+      </div>
+    );
+  }
+
+  if (authorized.status === "url") {
+    return <iframe title={title} src={authorized.url} className="h-full w-full" />;
+  }
+
+  return (
+    <div className="relative h-full min-h-0">
+      {authorized.status === "error" && (
+        <p className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100">
+          {authorized.code === "forbidden"
+            ? "Tài khoản này chưa được chia sẻ file. "
+            : "Không mở được bản trong Drive. "}
+          {DRIVE_ACCESS_NOTE}
+        </p>
+      )}
+      <PublicStage
+        file={file}
+        viewer={viewer}
+        channel={channel}
+        loaded={loaded}
+        title={title}
+        onLoad={() => setLoaded(true)}
+        onImageError={() => {
+          setLoaded(false);
+          setChannel((current) => (current === "primary" ? "fallback" : "frame"));
+        }}
+        onMediaError={() => {
+          setLoaded(false);
+          setChannel("frame");
+        }}
+      />
+    </div>
+  );
+}
+
+function PublicStage({ file, viewer, channel, loaded, title, onLoad, onImageError, onMediaError }) {
   if (viewer.mode === "unavailable") {
     return (
       <div className="grid h-full place-items-center px-6 text-center">
@@ -59,7 +162,7 @@ export function FileViewer({ file }) {
     const src = channel === "frame" ? viewer.frameSrc || viewer.src : viewer.src;
     return (
       <div className="relative h-full min-h-0 bg-slate-100 dark:bg-black">
-        <FrameStage title={title} src={src} loaded={loaded} onLoad={() => setLoaded(true)} />
+        <FrameStage title={title} src={src} loaded={loaded} onLoad={onLoad} />
       </div>
     );
   }
@@ -74,11 +177,8 @@ export function FileViewer({ file }) {
           src={src}
           alt={file.name}
           className={`max-h-full max-w-full object-contain ${loaded ? "opacity-100" : "opacity-0"}`}
-          onLoad={() => setLoaded(true)}
-          onError={() => {
-            setLoaded(false);
-            setChannel((current) => (current === "primary" ? "fallback" : "frame"));
-          }}
+          onLoad={onLoad}
+          onError={onImageError}
         />
       </div>
     );
@@ -95,11 +195,8 @@ export function FileViewer({ file }) {
           controls
           playsInline
           className={viewer.mode === "video" ? "max-h-full max-w-full" : "w-full max-w-xl"}
-          onLoadedData={() => setLoaded(true)}
-          onError={() => {
-            setLoaded(false);
-            setChannel("frame");
-          }}
+          onLoadedData={onLoad}
+          onError={onMediaError}
         />
       </div>
     );

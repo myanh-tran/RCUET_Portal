@@ -1,4 +1,5 @@
 import { Menu, Moon, Palette, RefreshCw, Search, Sun, Timer, X } from "lucide-react";
+import { AccountMenu } from "./AccountMenu.jsx";
 import { Logo } from "./Logo.jsx";
 import { formatUpdatedAt } from "../lib/format.js";
 
@@ -9,6 +10,7 @@ export function Header({
   onPomodoro,
   pomodoroOpen,
   pomodoroLabel,
+  auth,
   query,
   onQuery,
   savedAt,
@@ -44,9 +46,12 @@ export function Header({
             <p className="truncate text-base font-semibold leading-tight">RCUET Portal</p>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">Cổng tài liệu học tập</p>
           </div>
+          <div className="ml-auto lg:hidden">
+            <AccountMenu auth={auth} />
+          </div>
           <button
             type="button"
-            className="btn ml-auto h-10 w-10 px-0 lg:hidden"
+            className="btn h-10 w-10 px-0 lg:hidden"
             onClick={onPomodoro}
             aria-pressed={pomodoroOpen}
             aria-label="Pomodoro"
@@ -124,6 +129,9 @@ export function Header({
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             <span>Làm mới dữ liệu</span>
           </button>
+          <div className="hidden lg:block">
+            <AccountMenu auth={auth} />
+          </div>
           <button
             type="button"
             className="btn hidden h-10 px-2 lg:inline-flex"

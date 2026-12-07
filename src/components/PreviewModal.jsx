@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Download, ExternalLink, X } from "lucide-react";
 import { formatBytes } from "../lib/format.js";
+import { DRIVE_ACCESS_NOTE } from "../lib/firebaseConfig.js";
 import { BookmarkButton } from "./BookmarkButton.jsx";
 import { FileBadge, FileTypeTile } from "./FileType.jsx";
 import { FileViewer } from "./FileViewer.jsx";
 
-export function PreviewModal({ file, onClose, marked, onToggleMark }) {
+export function PreviewModal({ file, onClose, marked, onToggleMark, accessToken = "" }) {
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -69,8 +70,9 @@ export function PreviewModal({ file, onClose, marked, onToggleMark }) {
             </button>
           </div>
         </header>
+        <p className="border-b border-surface-line px-4 py-2 text-xs text-slate-500 dark:text-slate-400">{DRIVE_ACCESS_NOTE}</p>
         <div className="min-h-0 flex-1">
-          <FileViewer file={file} />
+          <FileViewer file={file} accessToken={accessToken} />
         </div>
       </div>
     </div>
