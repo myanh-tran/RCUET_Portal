@@ -7,7 +7,7 @@ export function FileList({ files, onOpen, isMarked, onToggleMark }) {
   return (
     <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
       {files.map((file) => (
-        <li key={file.id} className="flex items-center border-b border-slate-100 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
+        <li key={file.id} className="flex items-center border-b border-slate-100 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
           <button type="button" onClick={() => onOpen(file)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left">
             <FileTypeTile file={file} />
             <span className="min-w-0 flex-1">

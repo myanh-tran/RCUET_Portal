@@ -2,10 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+[data-palette="red"] {
   color-scheme: light;
   --page: #f6f6f7;
   --ink: #0f172a;
+  --accent-50: 254 242 242;
+  --accent-300: 252 165 165;
+  --accent-400: 248 113 113;
+  --accent-500: 239 68 68;
+  --accent-600: 220 38 38;
+  --accent-700: 185 28 28;
+  --accent-800: 153 27 27;
+}
+
+[data-palette="blue"] {
+  --accent-50: 239 246 255;
+  --accent-300: 147 197 253;
+  --accent-400: 96 165 250;
+  --accent-500: 59 130 246;
+  --accent-600: 37 99 235;
+  --accent-700: 29 78 216;
+  --accent-800: 30 64 175;
+}
+
+[data-palette="violet"] {
+  --accent-50: 245 243 255;
+  --accent-300: 196 181 253;
+  --accent-400: 167 139 250;
+  --accent-500: 139 92 246;
+  --accent-600: 124 58 237;
+  --accent-700: 109 40 217;
+  --accent-800: 91 33 182;
+}
+
+[data-palette="orange"] {
+  --accent-50: 255 247 237;
+  --accent-300: 253 186 116;
+  --accent-400: 251 146 60;
+  --accent-500: 249 115 22;
+  --accent-600: 234 88 12;
+  --accent-700: 194 65 12;
+  --accent-800: 154 52 18;
+}
+
+[data-palette="green"] {
+  --accent-50: 240 253 244;
+  --accent-300: 134 239 172;
+  --accent-400: 74 222 128;
+  --accent-500: 34 197 94;
+  --accent-600: 22 163 74;
+  --accent-700: 21 128 61;
+  --accent-800: 22 101 52;
 }
 
 html.dark {
@@ -17,12 +65,34 @@ html.dark {
 html,
 body,
 #root {
+  position: relative;
+  z-index: 1;
   height: 100%;
+}
+
+body.has-custom-bg {
+  background-image: var(--app-bg-image);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+body.has-custom-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgb(246 246 247 / 0.88);
+}
+
+html.dark body.has-custom-bg::before {
+  background: rgb(20 20 22 / 0.88);
 }
 
 body {
   margin: 0;
-  background: var(--page);
+  background-color: var(--page);
   color: var(--ink);
   font-family: "Be Vietnam Pro", system-ui, sans-serif;
   text-rendering: optimizeLegibility;
@@ -30,12 +100,12 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #b91c1c;
+  outline: 2px solid rgb(var(--accent-700));
   outline-offset: 2px;
 }
 
 html.dark :focus-visible {
-  outline-color: #fca5a5;
+  outline-color: rgb(var(--accent-300));
 }
 
 button,
@@ -54,7 +124,7 @@ button:disabled {
 
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(185, 28, 28, 0.45) transparent;
+  scrollbar-color: rgb(var(--accent-700) / 0.45) transparent;
 }
 
 @keyframes rcuet-shimmer {
@@ -94,10 +164,10 @@ html.dark .skeleton::after {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-red-700 hover:text-red-800 disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:border-red-400 dark:hover:text-red-200;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-accent-700 hover:text-accent-800 disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:border-accent-400 dark:hover:text-accent-300;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-60 dark:bg-red-600 dark:hover:bg-red-500;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:opacity-60 dark:bg-accent-600 dark:hover:bg-accent-500;
   }
 }

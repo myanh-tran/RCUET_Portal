@@ -26,10 +26,10 @@ export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onT
           </h2>
           <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
             {results.folders.map((folder) => (
-              <li key={folder.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
+              <li key={folder.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                 <button type="button" onClick={() => onOpenFolder(folder.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 ring-1 ring-inset ring-red-700/10 dark:bg-red-500/15 dark:text-red-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 ring-1 ring-inset ring-accent-700/10 dark:bg-accent-500/15 dark:text-accent-300">
                     <Folder className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onT
           </h2>
           <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
             {results.files.map((file) => (
-              <li key={file.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
+              <li key={file.id} className="border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                 <button type="button" onClick={() => onOpenFile(file)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                   <FileTypeTile file={file} />

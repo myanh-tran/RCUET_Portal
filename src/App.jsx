@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
 import { Breadcrumb } from "./components/Breadcrumb.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
@@ -10,6 +11,7 @@ import { SearchResults } from "./components/SearchResults.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { Skeleton } from "./components/Skeleton.jsx";
 import { SyncBanner } from "./components/SyncBanner.jsx";
+import { useAppearance } from "./hooks/useAppearance.js";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
@@ -22,6 +24,8 @@ import { readLocationState, writeLocationState } from "./lib/location.js";
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const appearance = useAppearance();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const catalog = useCatalog();
   const bookmarks = useBookmarks();
   const recents = useRecents();
@@ -129,6 +133,7 @@ export default function App() {
         return;
       }
       if (event.key !== "Escape") return;
+      if (appearanceOpen) return;
       if (preview) {
         setPreview(null);
         return;
@@ -141,7 +146,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [preview, mobileOpen, query, changeQuery]);
+  }, [preview, mobileOpen, query, changeQuery, appearanceOpen]);
 
   const selectFolder = useCallback((id) => {
     setFolderId(id);
@@ -198,6 +203,7 @@ export default function App() {
       <Header
         theme={theme}
         onToggleTheme={toggleTheme}
+        onCustomize={() => setAppearanceOpen(true)}
         query={query}
         onQuery={changeQuery}
         savedAt={catalog.savedAt}
@@ -300,6 +306,18 @@ export default function App() {
         </div>
       )}
 
+      {appearanceOpen && (
+        <AppearanceDialog
+          palette={appearance.palette}
+          onPalette={appearance.setPalette}
+          backgroundUrl={appearance.backgroundUrl}
+          busy={appearance.busy}
+          error={appearance.error}
+          onUpload={appearance.upload}
+          onClear={appearance.clearBackground}
+          onClose={() => setAppearanceOpen(false)}
+        />
+      )}
       {preview && (
         <PreviewModal
           file={preview}

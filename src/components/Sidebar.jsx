@@ -13,7 +13,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
         {hasChildren ? (
           <button
             type="button"
-            className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-red-700 dark:hover:text-red-300"
+            className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-accent-700 dark:hover:text-accent-300"
             aria-label={open ? `Thu gọn ${node.name}` : `Mở rộng ${node.name}`}
             aria-expanded={open}
             onClick={() => onToggle(node.id)}
@@ -30,8 +30,8 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
           title={node.name}
           className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${
             active
-              ? "bg-red-700 font-medium text-white"
-              : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
+              ? "bg-accent-700 font-medium text-white"
+              : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
           }`}
         >
           {open && hasChildren ? (
@@ -127,8 +127,8 @@ export function Sidebar({
             aria-current={marksActive ? "page" : undefined}
             className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
               marksActive
-                ? "bg-red-700 font-medium text-white"
-                : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
+                ? "bg-accent-700 font-medium text-white"
+                : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <Star className={`h-4 w-4 shrink-0 ${marksActive ? "fill-current" : ""}`} aria-hidden="true" />
@@ -143,8 +143,8 @@ export function Sidebar({
             aria-current={recentsActive ? "page" : undefined}
             className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
               recentsActive
-                ? "bg-red-700 font-medium text-white"
-                : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
+                ? "bg-accent-700 font-medium text-white"
+                : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -159,8 +159,8 @@ export function Sidebar({
             aria-current={rootActive ? "page" : undefined}
             className={`mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
               rootActive
-              ? "bg-red-700 font-medium text-white"
-              : "text-slate-700 hover:bg-red-50 dark:text-slate-200 dark:hover:bg-red-500/10"
+              ? "bg-accent-700 font-medium text-white"
+              : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -54,7 +54,7 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
           </h2>
           <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
             {folders.map((item) => (
-              <li key={item.id} className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
+              <li key={item.id} className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                   <button
                     type="button"
@@ -62,7 +62,7 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
                     onClick={() => onOpenFolder(item.id)}
                     className="flex min-w-0 flex-1 items-start gap-3 px-1 py-1 text-left disabled:cursor-default"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300">
                       <Folder className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
@@ -95,7 +95,7 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
           </h2>
           <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1c1c1f]">
             {files.map((item) => (
-              <li key={item.id} className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10">
+              <li key={item.id} className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
                   <button
                     type="button"

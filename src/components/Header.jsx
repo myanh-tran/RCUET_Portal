@@ -1,10 +1,11 @@
-import { Menu, Moon, RefreshCw, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Palette, RefreshCw, Search, Sun, X } from "lucide-react";
 import { Logo } from "./Logo.jsx";
 import { formatUpdatedAt } from "../lib/format.js";
 
 export function Header({
   theme,
   onToggleTheme,
+  onCustomize,
   query,
   onQuery,
   savedAt,
@@ -22,7 +23,7 @@ export function Header({
 
   return (
     <header className="shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[#18181b]/90">
-      <div className="h-1.5 bg-red-700 dark:bg-red-600" />
+      <div className="h-1.5 bg-accent-700 dark:bg-accent-600" />
       <div className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -43,6 +44,14 @@ export function Header({
           <button
             type="button"
             className="btn ml-auto h-10 w-10 px-0 lg:hidden"
+            onClick={onCustomize}
+            aria-label="Tùy chỉnh giao diện"
+          >
+            <Palette className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            className="btn h-10 w-10 px-0 lg:hidden"
             onClick={onToggleTheme}
             aria-label={themeLabel}
           >
@@ -101,6 +110,9 @@ export function Header({
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             <span>Làm mới dữ liệu</span>
+          </button>
+          <button type="button" className="btn hidden h-10 w-10 px-0 lg:inline-flex" onClick={onCustomize} aria-label="Tùy chỉnh giao diện">
+            <Palette className="h-4 w-4" />
           </button>
           <button type="button" className="btn hidden h-10 w-10 px-0 lg:inline-flex" onClick={onToggleTheme} aria-label={themeLabel}>
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

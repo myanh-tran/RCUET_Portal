@@ -35,7 +35,7 @@ export function RecentList({ items, onOpenFolder, onOpenFile, onRemove, onClear 
         {items.map((item) => (
           <li
             key={item.id}
-            className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-red-50/80 dark:border-white/5 dark:hover:bg-red-500/10"
+            className="border-b border-slate-100 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:border-white/5 dark:hover:bg-accent-500/10"
           >
             <div className="flex items-start gap-1">
               <button
@@ -45,7 +45,7 @@ export function RecentList({ items, onOpenFolder, onOpenFile, onRemove, onClear 
                 className="flex min-w-0 flex-1 items-start gap-3 px-1 py-1 text-left disabled:cursor-default"
               >
                 {item.kind === "folder" ? (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300">
                     <Folder className="h-5 w-5" aria-hidden="true" />
                   </span>
                 ) : item.file ? (
@@ -66,7 +66,7 @@ export function RecentList({ items, onOpenFolder, onOpenFile, onRemove, onClear 
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-accent-50 hover:text-accent-700 dark:hover:bg-accent-500/10 dark:hover:text-accent-300"
                 aria-label={`Xóa ${item.name} khỏi gần đây`}
                 onClick={() => onRemove(item.id)}
               >

@@ -25,6 +25,10 @@
             (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) document.documentElement.classList.add("dark");
           document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          var palette = localStorage.getItem("rcuet-palette");
+          if (palette === "red" || palette === "blue" || palette === "violet" || palette === "orange" || palette === "green") {
+            document.documentElement.setAttribute("data-palette", palette);
+          }
         } catch (error) {
           /* Storage can be blocked; the app still renders in light mode. */
         }

@@ -18,7 +18,7 @@ export function Breadcrumb({ path, onSelect }) {
                 <button
                   type="button"
                   onClick={() => onSelect(node.id)}
-                  className="rounded text-slate-500 hover:text-red-700 dark:text-slate-400 dark:hover:text-red-300"
+                  className="rounded text-slate-500 hover:text-accent-700 dark:text-slate-400 dark:hover:text-accent-300"
                 >
                   {node.name}
                 </button>
