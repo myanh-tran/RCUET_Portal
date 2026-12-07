@@ -23,6 +23,9 @@ export function Header({
   inputRef,
   browsing = false,
   onHome,
+  area = "home",
+  onLibrary,
+  onCalendar,
 }) {
   const updated = formatUpdatedAt(savedAt);
   const driveUpdated = formatUpdatedAt(sourceUpdatedAt);
@@ -163,6 +166,32 @@ export function Header({
           </button>
         </div>
       </div>
+      <nav className="flex gap-2 px-4 pb-3" aria-label="Chuyển trang">
+        <button
+          type="button"
+          onClick={onLibrary}
+          aria-current={area === "library" || area === "gate" ? "page" : undefined}
+          className={`rounded-xl px-3 py-2 text-sm font-semibold ${
+            area === "library" || area === "gate"
+              ? "bg-accent-700 text-white"
+              : "border border-surface-line bg-surface-card text-slate-700 hover:border-accent-700 dark:text-slate-100"
+          }`}
+        >
+          Thư viện tài liệu
+        </button>
+        <button
+          type="button"
+          onClick={onCalendar}
+          aria-current={area === "calendar" ? "page" : undefined}
+          className={`rounded-xl px-3 py-2 text-sm font-semibold ${
+            area === "calendar"
+              ? "bg-accent-700 text-white"
+              : "border border-surface-line bg-surface-card text-slate-700 hover:border-accent-700 dark:text-slate-100"
+          }`}
+        >
+          Lịch sự kiện
+        </button>
+      </nav>
     </header>
   );
 }

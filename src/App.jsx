@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
 import { Breadcrumb } from "./components/Breadcrumb.jsx";
+import { CalendarPage } from "./components/CalendarPage.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
 import { EventBanner } from "./components/EventBanner.jsx";
 import { HomePage } from "./components/HomePage.jsx";
@@ -52,7 +53,13 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
-  const [wantsLibrary, setWantsLibrary] = useState(() => readLocationState().library);
+  const [area, setArea] = useState(() => {
+    const location = readLocationState();
+    if (location.calendar) return "calendar";
+    if (location.library) return "library";
+    return "home";
+  });
+  const [focusAt, setFocusAt] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
 
   const index = useMemo(() => (catalog.tree ? indexCatalog(catalog.tree) : null), [catalog.tree]);
@@ -75,23 +82,22 @@ export default function App() {
   const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
   const bannerEvent = useMemo(() => nextUpcomingEvent(events.events), [events.events]);
   const hint = auth.user ? libraryHint(auth.user.email) : "";
-  const screen = !wantsLibrary ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
+  const screen = area === "calendar" ? "calendar" : area === "home" ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
 
   useEffect(() => {
-    if (!catalog.tree) return;
+    if (area !== "library" || !catalog.tree) return;
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("folder");
-    if (requested && !findFolder(catalog.tree, requested)) {
-      setFolderId(catalog.tree.id);
-      writeLocationState({
-        library: true,
-        folderId: catalog.tree.id,
-        query: params.get("q") || "",
-        marks: params.get("marks") === "1",
-        recent: params.get("recent") === "1",
-      }, "replace");
-    }
-  }, [catalog.tree]);
+    if (!requested || findFolder(catalog.tree, requested)) return;
+    setFolderId(catalog.tree.id);
+    writeLocationState({
+      library: true,
+      folderId: catalog.tree.id,
+      query: params.get("q") || "",
+      marks: params.get("marks") === "1",
+      recent: params.get("recent") === "1",
+    }, "replace");
+  }, [area, catalog.tree]);
 
   useEffect(() => {
     if (!current || !catalog.tree) return;
@@ -116,7 +122,7 @@ export default function App() {
       setQuery(next.query);
       setMarksView(next.marks);
       setRecentView(next.recent);
-      setWantsLibrary(next.library);
+      setArea(next.calendar ? "calendar" : next.library ? "library" : "home");
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -129,7 +135,7 @@ export default function App() {
 
   useEffect(() => {
     const label = searching ? `Tìm “${query.trim()}”` : showingRecent ? "Gần đây" : showingMarks ? "Đã đánh dấu" : current?.name;
-    document.title = screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
+    document.title = screen === "calendar" ? "Lịch sự kiện · RCUET Portal" : screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
   }, [searching, showingMarks, showingRecent, query, current, screen]);
 
   const changeQuery = useCallback(
@@ -224,14 +230,13 @@ export default function App() {
   const summaryFor = useCallback((id) => index?.summaryById.get(id), [index]);
 
   const goHome = useCallback(() => {
-    setWantsLibrary(false);
-    setPreview(null);
+    setArea("home");
     setMobileOpen(false);
     writeLocationState({ library: false }, "push");
   }, []);
 
   const openLibrary = useCallback(() => {
-    setWantsLibrary(true);
+    setArea("library");
     setMobileOpen(false);
     writeLocationState({
       library: true,
@@ -241,6 +246,13 @@ export default function App() {
       recent: recentView,
     }, "push");
   }, [folderId, query, marksView, recentView]);
+
+  const openCalendar = useCallback((startsAt = 0) => {
+    setArea("calendar");
+    setMobileOpen(false);
+    if (startsAt) setFocusAt(startsAt);
+    writeLocationState({ calendar: true }, "push");
+  }, []);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -264,11 +276,15 @@ export default function App() {
         inputRef={searchRef}
         browsing={screen === "library"}
         onHome={goHome}
+        area={screen === "gate" ? "gate" : screen === "library" ? "library" : screen === "calendar" ? "calendar" : "home"}
+        onLibrary={openLibrary}
+        onCalendar={() => openCalendar()}
       />
       {screen === "home" && (
-        <EventBanner event={bannerEvent} onOpen={() => document.getElementById("su-kien")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
+        <EventBanner event={bannerEvent} onOpen={() => openCalendar(bannerEvent?.startsAt || 0)} />
       )}
-      {screen === "home" && <HomePage events={events} onEnter={openLibrary} notice={auth.error} />}
+      {screen === "home" && <HomePage events={events} onEnter={openLibrary} onOpenCalendar={openCalendar} notice={auth.error} />}
+      {screen === "calendar" && <CalendarPage events={events} focusAt={focusAt} />}
       {screen === "gate" && <LoginGate auth={auth} onHome={goHome} />}
       {screen === "pending" && <Skeleton />}
 
