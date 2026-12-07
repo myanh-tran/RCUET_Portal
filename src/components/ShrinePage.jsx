@@ -181,8 +181,10 @@ export function ShrinePage() {
   const [offering, setOffering] = useState(OFFERINGS[0].id);
   const [points, setPoints] = useState(readPoints);
   const [fortune, setFortune] = useState(MANGO_FORTUNES[0]);
+  const [blessing, setBlessing] = useState("");
   const decks = useRef({ mango: [], cat: [] });
   const [ritual, setRitual] = useState(false);
+  const [ritualKey, setRitualKey] = useState(0);
   const [copied, setCopied] = useState(false);
   const [wishes, setWishes] = useState(readWishes);
   const [draft, setDraft] = useState("");
@@ -203,14 +205,30 @@ export function ShrinePage() {
     }
   }, [wishes]);
 
+  useEffect(() => {
+    if (ritualKey === 0) return undefined;
+    setRitual(true);
+    const timer = window.setTimeout(() => setRitual(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [ritualKey]);
+
   const pray = () => {
     const list = spirit === "mango" ? MANGO_FORTUNES : CAT_FORTUNES;
     const next = drawFortune(list, decks.current[spirit], fortune.text);
+    const gift = OFFERINGS.find((item) => item.id === offering);
     setFortune(next);
+    setBlessing(`Đã dâng ${gift.label} lên ${spirit === "mango" ? "Xoài Thần" : "Mèo Thần"}`);
     setPoints((value) => value + 1);
     setCopied(false);
-    setRitual(true);
-    window.setTimeout(() => setRitual(false), 1200);
+    setRitualKey((value) => value + 1);
+  };
+
+  const chooseSpirit = (id) => {
+    if (id === spirit) return;
+    setSpirit(id);
+    setFortune(id === "mango" ? MANGO_FORTUNES[0] : CAT_FORTUNES[0]);
+    setBlessing("");
+    setCopied(false);
   };
 
   const copyFortune = async () => {
@@ -261,7 +279,7 @@ export function ShrinePage() {
                   className={`h-9 flex-1 rounded-lg text-sm font-semibold ${
                     spirit === id ? "bg-accent-700/10 text-accent-700 dark:bg-accent-400/15 dark:text-accent-300" : "text-slate-600 dark:text-slate-300"
                   }`}
-                  onClick={() => setSpirit(id)}
+                  onClick={() => chooseSpirit(id)}
                 >
                   {label}
                 </button>
@@ -270,7 +288,7 @@ export function ShrinePage() {
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
               {spirit === "mango" ? "Chuyên độ: qua môn, trúng tủ, điểm cao." : "Chuyên độ: code sạch bug, git push mượt, robot và mô hình chạy ổn."}
             </p>
-            <div className="relative mt-4 grid min-h-40 place-items-center">
+            <div key={ritualKey} className="relative mt-4 grid min-h-40 place-items-center">
               {ritual && (
                 <span className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3" aria-hidden="true">
                   <span className="rcuet-smoke h-8 w-8 rounded-full bg-accent-300/50" />
@@ -309,6 +327,7 @@ export function ShrinePage() {
               <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-300">Quẻ vía hôm nay</p>
               <h2 className="mt-2 text-lg font-semibold">{fortune.level}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{fortune.text}</p>
+              {blessing && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{blessing}</p>}
               <button type="button" className="btn mt-4" onClick={copyFortune}>
                 <Copy className="h-4 w-4" aria-hidden="true" />
                 {copied ? "Đã chép" : "Copy quẻ"}
