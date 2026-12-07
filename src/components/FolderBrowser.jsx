@@ -9,20 +9,20 @@ export function FolderBrowser({ folder, summary, summaryFor, onSelect, onOpenFil
   const empty = folder.folders.length === 0 && folder.files.length === 0;
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-1">
-          <div className="min-w-0">
-            <h1 className="break-words text-2xl font-semibold tracking-tight">{folder.name}</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{formatCounts(summary)}</p>
-          </div>
-          <BookmarkButton marked={isMarked(folder.id)} label={folder.name} onToggle={() => onToggleMark({ id: folder.id, kind: "folder" })} />
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="sr-only">{folder.name}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{formatCounts(summary)}</p>
         </div>
-        {folder.url && (
-          <a className="btn" href={folder.url} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            Mở thư mục trên Drive
-          </a>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          <BookmarkButton marked={isMarked(folder.id)} label={folder.name} onToggle={() => onToggleMark({ id: folder.id, kind: "folder" })} />
+          {folder.url && (
+            <a className="btn" href={folder.url} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              Mở trên Drive
+            </a>
+          )}
+        </div>
       </div>
 
       {folder.folders.length > 0 && (
@@ -53,8 +53,6 @@ export function FolderBrowser({ folder, summary, summaryFor, onSelect, onOpenFil
           body="Các mục bên trong sẽ hiện ở đây sau khi được thêm trên Google Drive và bạn bấm Làm mới dữ liệu."
         />
       )}
-
-      <p className="mt-10 text-center text-xs text-slate-400">RCUET Portal · tài liệu học tập công khai</p>
     </div>
   );
 }

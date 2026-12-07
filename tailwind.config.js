@@ -27,6 +27,7 @@ export default {
         mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
+        xs: "0 1px 2px rgba(15, 23, 42, 0.06)",
         card: "0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.06)",
       },
     },

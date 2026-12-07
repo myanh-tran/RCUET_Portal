@@ -1,29 +1,57 @@
-import { CalendarDays, Library } from "lucide-react";
+import { CalendarDays, Library, MapPin } from "lucide-react";
 import { eventStatus, formatEventSchedule, sortEvents } from "../lib/events.js";
 
 export function HomePage({ events, onEnter, onOpenCalendar, notice = "" }) {
   const upcoming = sortEvents(events.events).filter((event) => eventStatus(event).upcoming).slice(0, 3);
+  const featured = upcoming[0];
 
   return (
     <main className="scroll-thin min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <section className="rounded-3xl border border-surface-line bg-surface-card px-6 py-8 shadow-card sm:px-10 sm:py-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-700 dark:text-accent-300">RCUET Club</p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Cổng tài liệu học tập</h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-base">
-            Xem lịch hoạt động của câu lạc bộ, rồi vào thư viện khi bạn đã đăng nhập.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary h-12 px-5 text-base" onClick={onEnter}>
-              <Library className="h-4 w-4" aria-hidden="true" />
-              Vào thư viện
-            </button>
-            <button type="button" className="btn h-12 px-5 text-base" onClick={() => onOpenCalendar()}>
-              <CalendarDays className="h-4 w-4" aria-hidden="true" />
-              Mở lịch sự kiện
-            </button>
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <section className="grid gap-6 rounded-2xl border border-surface-line bg-surface-card p-6 shadow-card sm:p-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <p className="inline-flex rounded-full bg-accent-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-700 dark:bg-accent-400/15 dark:text-accent-300">
+              RCUET Club
+            </p>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">Cổng tài liệu học tập</h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              Kho tài liệu học tập của câu lạc bộ, sắp theo môn và năm. Lịch sinh hoạt nằm ngay cạnh, thư viện mở sau khi đăng nhập.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button type="button" className="btn-primary px-4" onClick={onEnter}>
+                <Library className="h-4 w-4" aria-hidden="true" />
+                Vào thư viện
+              </button>
+              <button type="button" className="btn px-4" onClick={() => onOpenCalendar()}>
+                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                Mở lịch sự kiện
+              </button>
+            </div>
+            {notice && <p className="mt-4 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">{notice}</p>}
           </div>
-          {notice && <p className="mt-4 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">{notice}</p>}
+          <div className="lg:col-span-5">
+            {featured ? (
+              <button
+                type="button"
+                onClick={() => onOpenCalendar(featured.startsAt)}
+                className="flex h-full w-full flex-col justify-between rounded-2xl border border-surface-line bg-surface-page p-5 text-left shadow-xs transition hover:border-accent-700 dark:shadow-none"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-300">Sự kiện gần nhất</p>
+                <p className="mt-3 text-lg font-semibold leading-snug">{featured.title}</p>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{formatEventSchedule(featured)}</p>
+                {featured.place && (
+                  <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <MapPin className="h-3.5 w-3.5 text-accent-700 dark:text-accent-300" aria-hidden="true" />
+                    {featured.place}
+                  </p>
+                )}
+              </button>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-surface-line px-5 py-8 text-sm text-slate-500 dark:text-slate-400">
+                Chưa có sự kiện sắp tới.
+              </div>
+            )}
+          </div>
         </section>
 
         <section className="mt-8" aria-labelledby="upcoming-heading">
@@ -38,17 +66,17 @@ export function HomePage({ events, onEnter, onOpenCalendar, notice = "" }) {
               Chưa có sự kiện sắp tới.
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {upcoming.map((event) => (
-                <li key={event.id}>
+                <li key={event.id} className="h-full">
                   <button
                     type="button"
                     onClick={() => onOpenCalendar(event.startsAt)}
-                    className="h-full w-full rounded-2xl border border-surface-line bg-surface-card p-4 text-left shadow-card hover:border-accent-700"
+                    className="flex h-full w-full flex-col justify-between rounded-2xl border border-surface-line bg-surface-card p-4 text-left shadow-card hover:border-accent-700"
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-300">{eventStatus(event).label}</p>
                     <p className="mt-2 font-semibold">{event.title}</p>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{formatEventSchedule(event)}</p>
+                    <p className="mt-auto pt-3 text-xs text-slate-500 dark:text-slate-400">{formatEventSchedule(event)}</p>
                   </button>
                 </li>
               ))}

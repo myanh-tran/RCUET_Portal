@@ -18,7 +18,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
 
   return (
     <div>
-      <div className="flex items-stretch" style={{ paddingLeft: rail ? 0 : depth * 12 }}>
+      <div className="flex items-stretch">
         {!rail &&
           (hasChildren ? (
             <button
@@ -42,7 +42,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
             rail ? "justify-center px-2" : "px-2"
           } ${
             active
-              ? "bg-accent-700 font-medium text-white"
+              ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
               : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
           }`}
         >
@@ -53,28 +53,29 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
           )}
           <span className={rail ? "sr-only" : "truncate"}>{node.name}</span>
           {fileCount > 0 && !rail && (
-            <span className={`ml-auto font-mono text-[11px] tabular-nums ${active ? "text-white/80" : "text-slate-400"}`}>
+            <span className={`ml-auto font-mono text-[11px] tabular-nums ${active ? "text-accent-700/70 dark:text-accent-300/80" : "text-slate-400"}`}>
               {fileCount}
             </span>
           )}
         </button>
       </div>
-      {!rail &&
-        open &&
-        hasChildren &&
-        node.folders.map((child) => (
-          <TreeNode
-            key={child.id}
-            node={child}
-            depth={depth + 1}
-            currentId={currentId}
-            expanded={expanded}
-            onToggle={onToggle}
-            onSelect={onSelect}
-            summaryFor={summaryFor}
-            rail={false}
-          />
-        ))}
+      {!rail && open && hasChildren && (
+        <div className="ml-4 border-l border-surface-line/70">
+          {node.folders.map((child) => (
+            <TreeNode
+              key={child.id}
+              node={child}
+              depth={depth + 1}
+              currentId={currentId}
+              expanded={expanded}
+              onToggle={onToggle}
+              onSelect={onSelect}
+              summaryFor={summaryFor}
+              rail={false}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -164,14 +165,14 @@ export function Sidebar({
             title="Đã đánh dấu"
             className={`mb-2 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm ${itemClass} ${
               marksActive
-                ? "bg-accent-700 font-medium text-white"
+                ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
                 : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
             <Star className={`h-4 w-4 shrink-0 ${marksActive ? "fill-current" : ""}`} aria-hidden="true" />
             <span className={rail ? "sr-only" : "truncate"}>Đã đánh dấu</span>
             {!rail && (
-              <span className={`ml-auto font-mono text-[11px] tabular-nums ${marksActive ? "text-white/80" : "text-slate-400"}`}>
+              <span className={`ml-auto font-mono text-[11px] tabular-nums ${marksActive ? "text-accent-700/70 dark:text-accent-300/80" : "text-slate-400"}`}>
                 {marksCount}
               </span>
             )}
@@ -183,7 +184,7 @@ export function Sidebar({
             title="Gần đây"
             className={`mb-2 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm ${itemClass} ${
               recentsActive
-                ? "bg-accent-700 font-medium text-white"
+                ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
                 : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
@@ -202,7 +203,7 @@ export function Sidebar({
             title={tree.name}
             className={`mb-1 flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm ${itemClass} ${
               rootActive
-                ? "bg-accent-700 font-medium text-white"
+                ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
                 : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
             }`}
           >
