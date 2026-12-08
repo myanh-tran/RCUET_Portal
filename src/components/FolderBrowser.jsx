@@ -1,11 +1,11 @@
-import { ExternalLink, FolderOpen, Inbox } from "lucide-react";
+import { ExternalLink, FilePlus2, FolderOpen, Inbox } from "lucide-react";
 import { formatCounts } from "../lib/format.js";
 import { BookmarkButton } from "./BookmarkButton.jsx";
 import { EmptyState } from "./EmptyState.jsx";
 import { FileList } from "./FileList.jsx";
 import { FolderGrid } from "./FolderGrid.jsx";
 
-export function FolderBrowser({ folder, summary, summaryFor, onSelect, onOpenFile, isMarked, onToggleMark }) {
+export function FolderBrowser({ folder, pathLabel = "", summary, summaryFor, onSelect, onOpenFile, isMarked, onToggleMark, onContribute }) {
   const empty = folder.folders.length === 0 && folder.files.length === 0;
   return (
     <div>
@@ -16,6 +16,10 @@ export function FolderBrowser({ folder, summary, summaryFor, onSelect, onOpenFil
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <BookmarkButton marked={isMarked(folder.id)} label={folder.name} onToggle={() => onToggleMark({ id: folder.id, kind: "folder" })} />
+          <button type="button" className="btn" onClick={() => onContribute(pathLabel || folder.name)}>
+            <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+            Đóng góp tài liệu
+          </button>
           {folder.url && (
             <a className="btn" href={folder.url} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4" aria-hidden="true" />

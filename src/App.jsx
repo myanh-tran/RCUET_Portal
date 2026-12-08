@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
 import { Breadcrumb } from "./components/Breadcrumb.jsx";
+import { ContributeDialog } from "./components/ContributeDialog.jsx";
 import { CalendarPage } from "./components/CalendarPage.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
 import { EventBanner } from "./components/EventBanner.jsx";
@@ -63,6 +64,7 @@ export default function App() {
   });
   const [focusAt, setFocusAt] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
+  const [contributeContext, setContributeContext] = useState(null);
 
   const index = useMemo(() => (catalog.tree ? indexCatalog(catalog.tree) : null), [catalog.tree]);
   const current = useMemo(() => {
@@ -163,6 +165,10 @@ export default function App() {
       }
       if (event.key !== "Escape") return;
       if (appearanceOpen) return;
+      if (contributeContext) {
+        setContributeContext(null);
+        return;
+      }
       if (pomodoroOpen) {
         setPomodoroOpen(false);
         return;
@@ -179,7 +185,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, pomodoroOpen, screen]);
+  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, contributeContext, pomodoroOpen, screen]);
 
   const selectFolder = useCallback((id) => {
     setFolderId(id);
@@ -323,6 +329,7 @@ export default function App() {
             recentsCount={recents.items.length}
             recentsActive={showingRecent}
             onShowRecents={openRecents}
+            onContribute={() => setContributeContext({ folderPath: path.map((node) => node.name).join(" / ") })}
           />
           <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain pb-16 sm:pb-0">
             {hint && !hintHidden && (
@@ -383,12 +390,14 @@ export default function App() {
               ) : (
                 <FolderBrowser
                   folder={current}
+                  pathLabel={path.map((node) => node.name).join(" / ")}
                   summary={index.summaryById.get(current.id)}
                   summaryFor={summaryFor}
                   onSelect={selectFolder}
                   onOpenFile={openFile}
                   isMarked={bookmarks.has}
                   onToggleMark={bookmarks.toggle}
+                  onContribute={(folderPath) => setContributeContext({ folderPath })}
                 />
               )}
             </div>
@@ -409,6 +418,13 @@ export default function App() {
           onUpload={appearance.upload}
           onClear={appearance.clearBackground}
           onClose={() => setAppearanceOpen(false)}
+        />
+      )}
+      {contributeContext && (
+        <ContributeDialog
+          folderPath={contributeContext.folderPath}
+          user={auth.user}
+          onClose={() => setContributeContext(null)}
         />
       )}
       {preview && (

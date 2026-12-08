@@ -98,6 +98,7 @@ export function Sidebar({
   recentsCount,
   recentsActive,
   onShowRecents,
+  onContribute,
 }) {
   const asideRef = useRef(null);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -226,8 +227,13 @@ export function Sidebar({
         </nav>
         {!rail && (
           <footer className="shrink-0 border-t border-surface-line px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-mono tabular-nums">{fileCount}</span> tài liệu ·{" "}
-            <span className="font-mono tabular-nums">{folderCount}</span> thư mục
+            <p>
+              <span className="font-mono tabular-nums">{fileCount}</span> tài liệu ·{" "}
+              <span className="font-mono tabular-nums">{folderCount}</span> thư mục
+            </p>
+            <button type="button" className="mt-2 font-semibold text-accent-700 dark:text-accent-300" onClick={onContribute}>
+              Gửi tài liệu / Báo thiếu
+            </button>
           </footer>
         )}
       </aside>
