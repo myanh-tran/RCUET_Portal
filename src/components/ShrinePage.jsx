@@ -7,7 +7,7 @@ const WISHES_KEY = "rcuet-shrine-wishes";
 const OFFERINGS = [
   { id: "tea", label: "Trà sữa full topping" },
   { id: "coffee", label: "☕ Cà phê chạy deadline" },
-  { id: "code", label: "💻 File code 0 warning" },
+  { id: "notes", label: "📒 Đề cương đóng gáy" },
   { id: "noodles", label: "🍜 Mì tôm cuối tháng" },
 ];
 
@@ -22,7 +22,7 @@ const DROP_WEIGHTS = [
 ];
 
 const MANGO_FORTUNES = [
-  { level: "Thiên Mệnh", text: "Thiên mệnh giáng lâm: ôn đúng 3 trang cuối slide, đề thi hỏi y hệt từ câu đầu tới câu cuối không lệch một chữ!" },
+  { level: "Thiên Mệnh", text: "Thiên mệnh giáng lâm: ôn đúng ba trang cuối slide, đề thi hỏi y hệt từ câu đầu tới câu cuối." },
   { level: "Thiên Mệnh", text: "Vận đỏ chạm đỉnh: học bổng loại xuất sắc, lương gia sư và tiền thưởng rủ nhau ting ting trong cùng một ngày!" },
   { level: "Thiên Mệnh", text: "Nhân phẩm bùng nổ: 40 câu trắc nghiệm lụi tới đâu trúng tới đó, điểm tổng kết vọt thẳng lên A+ ngoạn mục!" },
   { level: "Đại Cát", text: "Cú lội ngược dòng thần thánh: từ mấp mé D+ bứt phá lên B+ nhờ bài tập lớn và điểm chuyên cần gánh còng lưng." },
@@ -58,39 +58,39 @@ const MANGO_FORTUNES = [
 ];
 
 const CAT_FORTUNES = [
-  { level: "Thiên Mệnh", text: "Kỳ tích lập trình: viết một lèo 300 dòng code, biên dịch 0 warning và submit xanh toàn bộ test case ngay lần đầu!" },
-  { level: "Thiên Mệnh", text: "Thần Rùa độ phần cứng: robot đứng vững ngay lần chạy thực tế đầu tiên, không rung lắc, không cháy mạch!" },
-  { level: "Thiên Mệnh", text: "Mô hình train qua đêm hội tụ đẹp như sách giáo khoa, loss giảm thẳng tắp, accuracy phá kỷ lục!" },
-  { level: "Đại Cát", text: "Git push một mạch lên nhánh chính, CI/CD xanh lét từ đầu tới cuối, không một xung đột merge nào." },
-  { level: "Đại Cát", text: "Mèo Thần vẫy tay gọi lộc: dự án freelance chốt đơn nhanh gọn, khách chuyển khoản cọc trong 5 phút!" },
-  { level: "Đại Cát", text: "Tình yêu hệ kỹ thuật: tìm được người sẵn sàng ngồi nghe bạn kể chuyện fix bug mà vẫn thấy dễ thương." },
-  { level: "Đại Cát", text: "Tối ưu thuật toán từ độ phức tạp bậc hai xuống tuyến tính chỉ sau một ngụm cà phê." },
-  { level: "Đại Cát", text: "Server deploy một phát ăn ngay, không lỗi CORS, không chết port đúng lúc đang thuyết trình demo." },
-  { level: "Thượng Cát", text: "Con bug hành bạn suốt 3 ngày hóa ra chỉ là thiếu một dấu chấm phẩy và đã được tìm ra." },
-  { level: "Thượng Cát", text: "Crush nhờ bạn sửa lỗi code hoặc cài môi trường — cơ hội ngàn năm có một để ghi điểm tuyệt đối!" },
-  { level: "Thượng Cát", text: "Tiền thưởng nghiên cứu hoặc phụ cấp dự án sắp về, đủ nâng cấp gear hoặc khao cả team một chầu." },
-  { level: "Thượng Cát", text: "Segfault hôm qua chỉ là thử thách nhỏ. Hôm nay con trỏ đã ngoan ngoãn biết đường về nhà." },
-  { level: "Thượng Cát", text: "Tìm thấy đúng thư viện giải quyết gọn bài toán khó chỉ trong 5 dòng code." },
-  { level: "Thượng Cát", text: "Pull request được review và approve ngay trong nốt nhạc, tối nay được ngủ trước 12h!" },
-  { level: "Trung Cát", text: "Linter im re, 0 error, 0 warning sau một lần bấm format." },
-  { level: "Trung Cát", text: "Code viết từ tháng trước mở lại vẫn đọc hiểu được, không cần tự hỏi 'ai viết đoạn này vậy'." },
-  { level: "Trung Cát", text: "Chưa có người yêu nhưng bù lại ví không bị hụt tiền đi chơi cuối tuần, tài khoản vẫn dương!" },
-  { level: "Trung Cát", text: "Được đồng đội hoặc tiền bối bao một ly cà phê đúng lúc đang cạn năng lượng." },
-  { level: "Trung Cát", text: "Tài liệu kỹ thuật đọc phát hiểu ngay, ví dụ chạy mượt không cần phải mò StackOverflow." },
-  { level: "Trung Cát", text: "Mạng Wi-Fi phòng lab hôm nay khỏe bất thường, tải package hay docker image nhanh vù vù." },
-  { level: "Bình An", text: "Hệ thống chạy ổn định, không crash, không rò rỉ bộ nhớ, log sạch sẽ bình yên." },
-  { level: "Bình An", text: "Môi trường ảo, biến môi trường và GPU nhận đầy đủ driver ngay khi khởi động máy." },
-  { level: "Bình An", text: "Pin laptop và chuột không dây vẫn còn đầy, đủ sức chiến hết buổi tối." },
-  { level: "Bình An", text: "Hôm nay không ai gọi gấp lúc nửa đêm để báo server lỗi hay sửa gấp slide." },
-  { level: "Bình An", text: "Dữ liệu đầu vào sạch đẹp, không dính ký tự lạ hay định dạng lỗi thời gian." },
-  { level: "Tiểu Hung", text: "Cẩn thận tràn số nguyên khi nhân hai số lớn — nhớ ép kiểu long long ngay từ dòng đầu tiên!" },
-  { level: "Tiểu Hung", text: "Đừng vì mải nhắn tin với crush mà quên mất terminal đang chạy vòng lặp vô tận." },
-  { level: "Tiểu Hung", text: "Coi chừng nhầm nhánh main với nhánh dev trước khi gõ lệnh commit." },
-  { level: "Tiểu Hung", text: "Đừng vội mua thêm khóa học hay key API mới khi mấy cái mua tháng trước còn chưa đụng tới." },
-  { level: "Đại Hung", text: "Báo động đỏ: tuyệt đối không sửa code hay refactor trước giờ demo 10 phút kẻo sập toàn tập!" },
-  { level: "Đại Hung", text: "Cảnh báo mất trắng: Windows sắp tự khởi động lại để cập nhật trong khi bạn chưa bấm Ctrl+S và chưa git push!" },
-  { level: "Đại Hung", text: "Đừng chạy lệnh xóa file hoặc git push --force lúc đang thiếu ngủ, Mèo Thần cũng không cứu kịp đâu!" },
-  { level: "Đại Hung", text: "Nguy cơ cắm ngược cực nguồn hoặc lỏng dây tín hiệu — nhớ kiểm tra kỹ mạch trước khi cấp điện!" },
+  { level: "Thiên Mệnh", text: "Tài lộc đổ về: học bổng, tiền gia sư và lì xì phụ huynh rủ nhau vào ví trong cùng một buổi chiều." },
+  { level: "Thiên Mệnh", text: "Duyên trời định: crush nhắn trước, rủ đi uống trà sữa, còn chủ động trả tiền không cần bạn rút ví." },
+  { level: "Thiên Mệnh", text: "Ví như được phù hộ: cuối tháng vẫn dư một khoản, đủ khao cả nhóm mà không phải nhìn giá." },
+  { level: "Đại Cát", text: "Săn sale trúng món định mua từ đầu kỳ, giá rẻ đến mức bạn phải kiểm tra lại đơn cho chắc." },
+  { level: "Đại Cát", text: "Người thương thầm chủ động hỏi bài rồi ngồi cạnh đúng buổi bạn quên mang bút." },
+  { level: "Đại Cát", text: "Tiền làm thêm về sớm, kịp đóng tiền nhà và còn dư một phần trà sữa full topping." },
+  { level: "Đại Cát", text: "Đi họp lớp gặp đúng người hay cười, số điện thoại được gửi sang trước khi tan." },
+  { level: "Đại Cát", text: "Quên mang ô thì vừa bước tới cổng trời tạnh, còn được bạn cùng phòng cho quá giang." },
+  { level: "Thượng Cát", text: "Ví hơi mỏng nhưng hôm nay ai cũng rủ trả trước, bạn chỉ cần cười và nói cảm ơn." },
+  { level: "Thượng Cát", text: "Tin nhắn crush hiện đúng lúc bạn đang định tắt máy đi ngủ, câu chuyện kéo dài rất khéo." },
+  { level: "Thượng Cát", text: "Tìm thấy tờ tiền tưởng đã rơi, nằm gọn trong túi áo khoác từ tuần trước." },
+  { level: "Thượng Cát", text: "Hàng quán quen tặng thêm một phần, không phải vì sinh nhật mà vì bạn là khách quen dễ thương." },
+  { level: "Thượng Cát", text: "Người ngồi cạnh trên xe buýt nhường chỗ, rồi tình cờ học cùng khoa." },
+  { level: "Thượng Cát", text: "Chuyển khoản nhầm được trả lại ngay, kèm một câu chúc thi tốt." },
+  { level: "Trung Cát", text: "Chưa có người yêu, nhưng ví vẫn dương sau cuối tuần và không ai đòi tiền trà sữa." },
+  { level: "Trung Cát", text: "Được tiền bối bao một ly cà phê đúng lúc bụng đang réo." },
+  { level: "Trung Cát", text: "Mã giảm giá còn hạn, áp vào đơn mì cay vừa khít." },
+  { level: "Trung Cát", text: "Bạn cùng phòng nhớ sinh nhật sớm một ngày, quà nhỏ nhưng đúng ý." },
+  { level: "Trung Cát", text: "Đi chợ cuối tháng vẫn mua đủ đồ ăn cả tuần, không phải sống bằng mì tôm." },
+  { level: "Trung Cát", text: "Người bạn thích trả lời tin nhắn trong ngày, không để bạn nhìn màn hình đến khuya." },
+  { level: "Bình An", text: "Một ngày ví không kêu, tim không loạn: đi học, về phòng, cơm nước đủ." },
+  { level: "Bình An", text: "Thẻ ngân hàng nằm đúng ngăn, không phải lật tung balo trước quầy." },
+  { level: "Bình An", text: "Không ai rủ đi chơi xa lúc ví đang mỏng, nhóm tự giác ở nhà nấu mì." },
+  { level: "Bình An", text: "Thời tiết dễ chịu, phù hợp đi bộ cho đỡ tốn xe." },
+  { level: "Bình An", text: "Hôm nay không có đơn hàng nào tự đặt lúc nửa đêm." },
+  { level: "Tiểu Hung", text: "Đừng mở app bán hàng lúc 1 giờ sáng, giỏ hàng đang nhìn bạn rất tình cảm." },
+  { level: "Tiểu Hung", text: "Cẩn thận quên ví ở phòng khi đã ra đến cổng, quay lại còn kịp." },
+  { level: "Tiểu Hung", text: "Đọc tin nhắn crush quá nhiều dễ trễ buổi hẹn với hội bạn, nhớ trả lời cả hai." },
+  { level: "Tiểu Hung", text: "Trời dễ mưa đúng lúc bạn mặc áo đẹp đi chơi, mang theo ô cho chắc." },
+  { level: "Đại Hung", text: "Báo động ví: mấy đơn lúc nửa đêm sắp trừ sạch tiền ăn đến hết tháng." },
+  { level: "Đại Hung", text: "Đừng cho mượn tiền khi chính bạn còn đang đếm từng tờ, tuần này chưa phải lúc hào phóng." },
+  { level: "Đại Hung", text: "Ngủ quên báo thức đúng ngày hẹn, hãy kiểm tra đồng hồ trước khi đặt thêm một cuộc hẹn." },
+  { level: "Đại Hung", text: "Cẩn thận làm rơi thẻ xe, chìa khóa hoặc tai nghe, hôm nay đồ đạc rất hay đi lạc." },
 ];
 
 function shuffle(items) {
@@ -169,11 +169,11 @@ function BobaMark({ className = "h-5 w-5" }) {
   );
 }
 
-function MangoMark({ active }) {
+function MangoMark({ active, className = "mx-auto h-36 w-36" }) {
   return (
     <svg
       viewBox="0 0 128 128"
-      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
+      className={`${className} select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
       aria-hidden="true"
     >
       <path d="M62 24c2-8 7-13 13-15" fill="none" stroke="#78350F" strokeWidth="4" strokeLinecap="round" />
@@ -207,11 +207,11 @@ function MangoMark({ active }) {
   );
 }
 
-function CatMark({ active }) {
+function CatMark({ active, className = "mx-auto h-36 w-36" }) {
   return (
     <svg
       viewBox="0 0 128 128"
-      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
+      className={`${className} select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
       aria-hidden="true"
     >
       <path d="M32 52 24 22l26 16Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="3" strokeLinejoin="round" />
@@ -239,6 +239,83 @@ function CatMark({ active }) {
       />
       <circle cx="109" cy="66" r="2.2" fill="#FDA4AF" />
     </svg>
+  );
+}
+
+function LuckyCoin() {
+  return (
+    <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" fill="#FBBF24" stroke="#B45309" strokeWidth="4" />
+      <circle cx="32" cy="32" r="9" fill="#3B2414" />
+    </svg>
+  );
+}
+
+function SaisenBox() {
+  return (
+    <svg viewBox="0 0 280 170" className="w-full" aria-hidden="true">
+      <rect x="24" y="48" width="232" height="104" rx="10" fill="#92400E" stroke="#78350F" strokeWidth="4" />
+      <rect x="40" y="22" width="200" height="36" rx="6" fill="#B45309" stroke="#7C2D12" strokeWidth="3" />
+      <path d="M52 32h176M52 40h176M52 48h176" stroke="#7C2D12" strokeWidth="3" />
+      <rect x="122" y="28" width="36" height="8" rx="2" fill="#1C1410" />
+      <path d="M46 96c36 18 152 18 188 0" fill="none" stroke="#F8FAFC" strokeWidth="8" strokeLinecap="round" />
+      <path d="M78 100l10 18M122 108l10 18M168 108l-10 18M206 100l-10 18" stroke="#EF4444" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MangoRitual() {
+  const leaves = [
+    { left: "18%", x: "-42px", delay: "0ms" },
+    { left: "62%", x: "36px", delay: "90ms" },
+    { left: "46%", x: "12px", delay: "160ms" },
+  ];
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1b1440] via-[#9a4a3a] to-[#14532d]" />
+      <svg className="absolute inset-x-0 top-0 h-40 w-full" viewBox="0 0 800 160" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path d="M-10 48c140 36 220 8 300-24 100 46 190 54 320 8 70-22 140-8 210 20" fill="none" stroke="#166534" strokeWidth="16" strokeLinecap="round" />
+        <path d="M150 42c34-30 72-22 86 8-30 12-58 8-86-8Z" fill="#22C55E" />
+        <path d="M360 28c30-28 70-20 84 8-28 12-56 8-84-8Z" fill="#16A34A" />
+        <path d="M560 40c32-30 76-20 90 10-32 12-60 8-90-10Z" fill="#4ADE80" />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-emerald-950 via-emerald-800/85 to-transparent" />
+      {leaves.map((leaf) => (
+        <span
+          key={leaf.left}
+          className="rcuet-leaf-flutter absolute top-[28%] h-3 w-5 rounded-full bg-emerald-300"
+          style={{ left: leaf.left, "--leaf-x": leaf.x, animationDelay: leaf.delay }}
+        />
+      ))}
+      <span className="rcuet-leaf-flutter absolute left-[40%] top-[22%] h-2 w-2 rounded-full bg-amber-200" style={{ "--leaf-x": "16px", animationDelay: "40ms" }} />
+      <span className="rcuet-leaf-flutter absolute left-[58%] top-[20%] h-2 w-2 rounded-full bg-yellow-100" style={{ "--leaf-x": "-18px", animationDelay: "130ms" }} />
+      <div className="rcuet-mango-drop absolute left-1/2 top-[56%]">
+        <MangoMark active={false} className="h-28 w-28" />
+      </div>
+    </div>
+  );
+}
+
+function CatRitual({ color }) {
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a1030] via-[#3b2a22] to-[#1c1410]" />
+      <div className="absolute left-1/2 top-[16%] -translate-x-1/2">
+        <CatMark active={false} className="h-40 w-40" />
+      </div>
+      <div className="absolute left-1/2 top-[46%] w-64 -translate-x-1/2">
+        <div className="rcuet-saisen-impact relative">
+          <SaisenBox />
+          <span
+            className="rcuet-bell-ripple absolute left-1/2 top-6 h-28 w-28 rounded-full border-2"
+            style={{ borderColor: color, boxShadow: `0 0 18px ${color}` }}
+          />
+        </div>
+      </div>
+      <div className="rcuet-coin-toss absolute left-1/2 top-[44%] h-12 w-12">
+        <LuckyCoin />
+      </div>
+    </div>
   );
 }
 
@@ -285,8 +362,8 @@ export function ShrinePage() {
   useEffect(() => {
     if (pullId === 0) return undefined;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setPhase("wish");
-    const timer = window.setTimeout(() => setPhase("reveal"), reduced ? 0 : 1550);
+    setPhase("ritual");
+    const timer = window.setTimeout(() => setPhase("reveal"), reduced ? 0 : 1500);
     return () => window.clearTimeout(timer);
   }, [pullId]);
 
@@ -352,7 +429,7 @@ export function ShrinePage() {
           <div>
             <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Góc xin vía CLB</h1>
             <p className="mt-1 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-              Giải tỏa căng thẳng trước kỳ thi, bảo vệ đồ án và những đêm debug
+              Giải tỏa căng thẳng trước kỳ thi, bảo vệ đồ án và những đêm ôn bài
             </p>
           </div>
           <p className="rounded-full border border-surface-line bg-surface-card px-3 py-1.5 text-sm font-semibold shadow-sm dark:shadow-none">
@@ -382,7 +459,9 @@ export function ShrinePage() {
               ))}
             </div>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              {spirit === "mango" ? "Chuyên độ: qua môn, trúng tủ, điểm cao." : "Chuyên độ: code sạch bug, git push mượt, robot và mô hình chạy ổn."}
+              {spirit === "mango"
+                ? "Chuyên độ: thi cử, điểm số, qua môn và nhân phẩm học đường."
+                : "Chuyên độ: tài lộc, tình duyên, ví tiền rủng rỉnh và vạn sự hanh thông."}
             </p>
             <div className="relative mt-4 grid min-h-48 place-items-center">
               <span
@@ -409,8 +488,6 @@ export function ShrinePage() {
               )}
               {ritual && (
                 <span key={`fx-${ritualId}`} className="pointer-events-none absolute inset-0" aria-hidden="true">
-                  <span className="rcuet-meteor-fall absolute right-6 top-2 h-0.5 w-20 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${dropHex})`, boxShadow: `0 0 12px ${dropHex}` }} />
-                  <span className="rcuet-nova-burst absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${dropHex}99, transparent 70%)` }} />
                   <span className="rcuet-offering-fly absolute left-1/2 top-1/2 -ml-4 -mt-4 text-3xl">{OFFERINGS.find((item) => item.id === offering)?.label.split(" ")[0]}</span>
                   <span className="rcuet-sparkle-pop absolute left-[18%] top-[20%] text-sm text-accent-500">✦</span>
                   <span className="rcuet-sparkle-pop absolute right-[16%] top-[18%] text-sm text-accent-400 [animation-delay:80ms]">✦</span>
@@ -535,15 +612,13 @@ export function ShrinePage() {
       <div className={`fixed inset-0 z-50 overflow-hidden text-white ${phase === "reveal" && pending.fortune.level === "Đại Hung" ? "gacha-shake" : ""}`}>
         <div className="gacha-sky absolute inset-0" />
         <div className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.85) 1px, transparent 1.4px)", backgroundSize: "46px 46px" }} />
-        {phase === "wish" && (
-          <>
-            <button type="button" className="absolute right-5 top-5 z-10 rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white" onClick={() => setPhase("reveal")}>
+        {phase === "ritual" && (
+          <button type="button" className="absolute inset-0 z-10 cursor-pointer appearance-none border-0 bg-transparent p-0" aria-label="Bỏ qua nghi thức" onClick={() => setPhase("reveal")}>
+            <span className="absolute right-5 top-5 z-20 rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white">
               Bỏ qua ⏭
-            </button>
-            <span key={`meteor-${pullId}`} className="gacha-meteor-streak pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-[48vw] rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${pending.tier.colorHex} 62%, #fff)`, boxShadow: `0 0 22px ${pending.tier.colorHex}` }} />
-            <span key={`flare-${pullId}`} className="gacha-meteor-flare pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${pending.tier.colorHex}, transparent 68%)` }} />
-            <span key={`white-${pullId}`} className="gacha-whiteout pointer-events-none absolute inset-0 bg-white" />
-          </>
+            </span>
+            {spirit === "mango" ? <MangoRitual key={pullId} /> : <CatRitual key={pullId} color={pending.tier.colorHex} />}
+          </button>
         )}
         {phase === "reveal" && (
           <div key={pullId} className="gacha-splash-zoom relative flex h-full flex-col items-center justify-center px-6 text-center">
