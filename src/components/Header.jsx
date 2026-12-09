@@ -95,41 +95,6 @@ export function Header({
           {renderTabs()}
         </nav>
 
-        {browsing && (
-          <form role="search" className="relative order-last min-w-0 w-full md:order-none md:mx-auto md:max-w-md md:flex-1" onSubmit={(event) => event.preventDefault()}>
-            <label className="sr-only" htmlFor="catalog-search">
-              Tìm tài liệu
-            </label>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              id="catalog-search"
-              ref={inputRef}
-              value={query}
-              disabled={searchDisabled}
-              onChange={(event) => onQuery(event.target.value)}
-              placeholder="Tìm môn, chương, tên tài liệu…"
-              autoCapitalize="none"
-              autoCorrect="off"
-              enterKeyHint="search"
-              className="h-9 w-full rounded-xl border border-surface-line bg-surface-card pl-10 pr-16 text-sm disabled:opacity-60"
-            />
-            {query ? (
-              <button
-                type="button"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
-                onClick={() => onQuery("")}
-                aria-label="Xóa từ khóa"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            ) : (
-              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-surface-line px-1.5 py-0.5 font-mono text-[10px] text-slate-400 lg:block">
-                /
-              </kbd>
-            )}
-          </form>
-        )}
-
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {browsing && (
             <button
@@ -164,6 +129,42 @@ export function Header({
           </button>
         </div>
       </div>
+      {browsing && (
+        <form role="search" className="px-3 pb-2 sm:px-4" onSubmit={(event) => event.preventDefault()}>
+          <label className="sr-only" htmlFor="catalog-search">
+            Tìm tài liệu
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              id="catalog-search"
+              ref={inputRef}
+              value={query}
+              disabled={searchDisabled}
+              onChange={(event) => onQuery(event.target.value)}
+              placeholder="Tìm môn, chương, tên tài liệu…"
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="search"
+              className="h-9 w-full rounded-xl border border-surface-line bg-surface-card pl-10 pr-16 text-sm disabled:opacity-60"
+            />
+            {query ? (
+              <button
+                type="button"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                onClick={() => onQuery("")}
+                aria-label="Xóa từ khóa"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-surface-line px-1.5 py-0.5 font-mono text-[10px] text-slate-400 lg:block">
+                /
+              </kbd>
+            )}
+          </div>
+        </form>
+      )}
     </header>
     <nav
       className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-surface-line bg-surface-header/95 py-1.5 backdrop-blur sm:hidden"
