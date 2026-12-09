@@ -1,13 +1,18 @@
 import { SORT_KEY } from "./config.js";
+import { describeFile, extensionOf } from "./files.js";
 
 export const SORT_OPTIONS = [
   { id: "name-asc", label: "Tên A → Z" },
   { id: "name-desc", label: "Tên Z → A" },
-  { id: "date-desc", label: "Ngày mới nhất" },
+  { id: "type-asc", label: "Loại A → Z" },
+  { id: "type-desc", label: "Loại Z → A" },
   { id: "date-asc", label: "Ngày cũ nhất" },
-  { id: "size-desc", label: "Dung lượng lớn" },
+  { id: "date-desc", label: "Ngày mới nhất" },
   { id: "size-asc", label: "Dung lượng nhỏ" },
+  { id: "size-desc", label: "Dung lượng lớn" },
 ];
+
+const SORT_COLUMNS = new Set(["name", "type", "size", "date"]);
 
 const NAME = { numeric: true, sensitivity: "base" };
 
@@ -18,6 +23,43 @@ function byName(left, right) {
 function timeOf(item) {
   const time = new Date(item?.modifiedTime || "").getTime();
   return Number.isNaN(time) ? null : time;
+}
+
+function typeOf(item) {
+  const kind = describeFile(item);
+  if (!kind || kind.id === "other") {
+    const ext = extensionOf(item?.name);
+    return ext ? ext.toUpperCase() : null;
+  }
+  return kind.label;
+}
+
+function compareNumber(left, right, direction, tie) {
+  if (left == null && right == null) return tie();
+  if (left == null) return 1;
+  if (right == null) return -1;
+  const diff = direction === "desc" ? right - left : left - right;
+  return diff || tie();
+}
+
+function compareText(left, right, direction, tie) {
+  if (!left && !right) return tie();
+  if (!left) return 1;
+  if (!right) return -1;
+  const diff = String(left).localeCompare(String(right), "vi", NAME);
+  const signed = direction === "desc" ? -diff : diff;
+  return signed || tie();
+}
+
+export function columnOfSort(mode) {
+  const column = String(mode || "").split("-")[0];
+  return SORT_COLUMNS.has(column) ? column : "name";
+}
+
+export function toggleSort(mode, column) {
+  if (!SORT_COLUMNS.has(column)) return mode || "name-asc";
+  if (columnOfSort(mode) !== column) return `${column}-asc`;
+  return String(mode).endsWith("-desc") ? `${column}-asc` : `${column}-desc`;
 }
 
 export function readSort(storage = globalThis.localStorage) {
@@ -40,27 +82,18 @@ export function writeSort(value, storage = globalThis.localStorage) {
 
 export function sortItems(items, mode = "name-asc") {
   const list = Array.isArray(items) ? items.slice() : [];
+  const column = columnOfSort(mode);
+  const direction = String(mode).endsWith("-desc") ? "desc" : "asc";
   list.sort((left, right) => {
-    if (mode === "name-desc") return byName(right, left) || 0;
-    if (mode === "date-desc" || mode === "date-asc") {
-      const leftTime = timeOf(left);
-      const rightTime = timeOf(right);
-      if (leftTime == null && rightTime == null) return byName(left, right);
-      if (leftTime == null) return 1;
-      if (rightTime == null) return -1;
-      const diff = mode === "date-desc" ? rightTime - leftTime : leftTime - rightTime;
-      return diff || byName(left, right);
-    }
-    if (mode === "size-desc" || mode === "size-asc") {
+    const tie = () => byName(left, right);
+    if (column === "type") return compareText(typeOf(left), typeOf(right), direction, tie);
+    if (column === "date") return compareNumber(timeOf(left), timeOf(right), direction, tie);
+    if (column === "size") {
       const leftSize = typeof left.size === "number" ? left.size : null;
       const rightSize = typeof right.size === "number" ? right.size : null;
-      if (leftSize == null && rightSize == null) return byName(left, right);
-      if (leftSize == null) return 1;
-      if (rightSize == null) return -1;
-      const diff = mode === "size-desc" ? rightSize - leftSize : leftSize - rightSize;
-      return diff || byName(left, right);
+      return compareNumber(leftSize, rightSize, direction, tie);
     }
-    return byName(left, right);
+    return direction === "desc" ? byName(right, left) : byName(left, right);
   });
   return list;
 }

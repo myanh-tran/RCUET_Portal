@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink, FilePlus2, FolderOpen, Inbox } from "lucide-react";
 import { collectZip, downloadSequentially, saveBlob } from "../lib/bundle.js";
 import { formatCounts } from "../lib/format.js";
-import { readSort, selectionWarning, SORT_OPTIONS, sortItems, writeSort } from "../lib/sort.js";
+import { readSort, selectionWarning, sortItems, toggleSort, writeSort } from "../lib/sort.js";
 import { BookmarkButton } from "./BookmarkButton.jsx";
 import { EmptyState } from "./EmptyState.jsx";
 import { FileList } from "./FileList.jsx";
@@ -23,9 +23,15 @@ export function FolderBrowser({ folder, pathLabel = "", summary, summaryFor, onS
     setProgress("");
   }, [folder.id]);
 
-  const changeSort = (value) => {
-    setSortMode(value);
-    writeSort(value);
+  const changeSort = (column) => {
+    const next = toggleSort(sortMode, column);
+    setSortMode(next);
+    writeSort(next);
+  };
+
+  const toggleAll = () => {
+    const allOn = files.every((file) => selected.has(file.id));
+    setSelected(allOn ? new Set() : new Set(files.map((file) => file.id)));
   };
 
   const toggleSelect = (id) => {
@@ -98,20 +104,19 @@ export function FolderBrowser({ folder, pathLabel = "", summary, summaryFor, onS
               <button type="button" className="text-xs font-semibold text-slate-500 dark:text-slate-400" onClick={() => setSelected(new Set())}>
                 Bỏ chọn
               </button>
-              <label className="sr-only" htmlFor="file-sort">Sắp xếp</label>
-              <select
-                id="file-sort"
-                value={sortMode}
-                onChange={(event) => changeSort(event.target.value)}
-                className="h-9 rounded-xl border border-surface-line bg-surface-card px-2 text-sm"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.id} value={option.id}>{option.label}</option>
-                ))}
-              </select>
             </div>
           </div>
-          <FileList files={files} onOpen={onOpenFile} isMarked={isMarked} onToggleMark={onToggleMark} selected={selected} onToggleSelect={toggleSelect} />
+          <FileList
+            files={files}
+            onOpen={onOpenFile}
+            isMarked={isMarked}
+            onToggleMark={onToggleMark}
+            selected={selected}
+            onToggleSelect={toggleSelect}
+            onToggleAll={toggleAll}
+            sortMode={sortMode}
+            onSort={changeSort}
+          />
         </section>
       )}
 
