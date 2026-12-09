@@ -5,26 +5,40 @@ import { BookmarkButton } from "./BookmarkButton.jsx";
 import { FileBadge, FileTypeTile } from "./FileType.jsx";
 
 const COLUMNS = [
-  { id: "name", label: "Tên", className: "min-w-[14rem]" },
-  { id: "type", label: "Loại", className: "w-28" },
-  { id: "size", label: "Kích thước", className: "w-32" },
-  { id: "date", label: "Ngày cập nhật", className: "w-40" },
+  { id: "name", label: "Tên", align: "start" },
+  { id: "type", label: "Loại", align: "start" },
+  { id: "size", label: "Kích thước", align: "end" },
+  { id: "date", label: "Ngày cập nhật", align: "end" },
 ];
 
-function SortHeading({ column, label, className, sortMode, onSort }) {
+const CELL = {
+  check: "px-3 text-left",
+  name: "px-3 text-left",
+  type: "px-3 text-left",
+  size: "px-3 text-right tabular-nums",
+  date: "px-3 text-right tabular-nums",
+  mark: "px-1 text-center",
+};
+
+function sortButtonClass(align, active) {
+  return `flex w-full items-center gap-1 whitespace-nowrap py-2.5 text-xs font-semibold uppercase tracking-wide ${
+    align === "end" ? "justify-end text-right" : "justify-start text-left"
+  } ${active ? "text-accent-700 dark:text-accent-300" : "text-slate-500 hover:text-accent-700 dark:hover:text-accent-300"}`;
+}
+
+function SortHeading({ column, label, align, sortMode, onSort }) {
   const active = columnOfSort(sortMode) === column;
   const ascending = !String(sortMode).endsWith("-desc");
   return (
-    <th scope="col" aria-sort={active ? (ascending ? "ascending" : "descending") : "none"} className={className}>
-      <button
-        type="button"
-        onClick={() => onSort(column)}
-        className={`inline-flex items-center gap-1 py-2 text-left text-xs font-semibold uppercase tracking-wide ${
-          active ? "text-accent-700 dark:text-accent-300" : "text-slate-500 hover:text-accent-700 dark:hover:text-accent-300"
-        }`}
-      >
+    <th scope="col" aria-sort={active ? (ascending ? "ascending" : "descending") : "none"} className={CELL[column]}>
+      <button type="button" onClick={() => onSort(column)} className={sortButtonClass(align, active)}>
+        {align === "end" && active && (
+          <span aria-hidden="true" className="font-sans text-sm normal-case tracking-normal">
+            {ascending ? "↑" : "↓"}
+          </span>
+        )}
         {label}
-        {active && (
+        {align !== "end" && active && (
           <span aria-hidden="true" className="font-sans text-sm normal-case tracking-normal">
             {ascending ? "↑" : "↓"}
           </span>
@@ -98,8 +112,8 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
                   <span className="block truncate font-medium">{file.name}</span>
                   <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                     <FileBadge file={file} />
-                    <span className="font-mono">{file.size != null ? formatBytes(file.size) : "—"}</span>
-                    <span>{when || "—"}</span>
+                    <span className="font-mono tabular-nums">{file.size != null ? formatBytes(file.size) : "—"}</span>
+                    <span className="tabular-nums">{when || "—"}</span>
                   </span>
                 </span>
               </button>
@@ -109,16 +123,24 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
         })}
       </ul>
       <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[40rem] border-collapse text-sm">
+        <table className="w-full min-w-[44rem] table-fixed border-collapse text-sm">
+          <colgroup>
+            <col className="w-11" />
+            <col />
+            <col className="w-[6.5rem]" />
+            <col className="w-[8rem]" />
+            <col className="w-[9.5rem]" />
+            <col className="w-11" />
+          </colgroup>
           <thead className="border-b border-surface-line bg-surface-card">
             <tr>
-              <th scope="col" className="w-11 px-3 py-2">
+              <th scope="col" className={CELL.check}>
                 <SelectAllBox checked={allSelected} indeterminate={someSelected && !allSelected} onChange={onToggleAll} />
               </th>
               {COLUMNS.map((column) => (
-                <SortHeading key={column.id} column={column.id} label={column.label} className={column.className} sortMode={sortMode} onSort={onSort} />
+                <SortHeading key={column.id} column={column.id} label={column.label} align={column.align} sortMode={sortMode} onSort={onSort} />
               ))}
-              <th scope="col" className="w-12">
+              <th scope="col" className={CELL.mark}>
                 <span className="sr-only">Đánh dấu</span>
               </th>
             </tr>
@@ -128,7 +150,7 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
               const when = formatModified(file.modifiedTime);
               return (
                 <tr key={file.id} className="border-b border-surface-line/70 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
-                  <td className="px-3 py-2">
+                  <td className={`py-2 ${CELL.check}`}>
                     <input
                       type="checkbox"
                       className="h-4 w-4 accent-accent-700"
@@ -137,20 +159,20 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
                       aria-label={`Chọn ${file.name}`}
                     />
                   </td>
-                  <td className="min-w-0 py-2 pr-3">
-                    <button type="button" onClick={() => onOpen(file)} className="flex min-w-0 items-center gap-3 text-left" title={file.name}>
+                  <td className={`py-2 ${CELL.name}`}>
+                    <button type="button" onClick={() => onOpen(file)} className="flex w-full min-w-0 items-center gap-3 text-left" title={file.name}>
                       <FileTypeTile file={file} className="h-8 w-8" />
                       <span className="truncate font-medium">{file.name}</span>
                     </button>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className={`py-2 ${CELL.type}`}>
                     <FileBadge file={file} />
                   </td>
-                  <td className="py-2 pr-3 font-mono text-xs text-slate-500 dark:text-slate-400">
+                  <td className={`py-2 font-mono text-xs text-slate-500 dark:text-slate-400 ${CELL.size}`}>
                     {file.size != null ? formatBytes(file.size) : "—"}
                   </td>
-                  <td className="py-2 pr-3 text-xs text-slate-500 dark:text-slate-400">{when || "—"}</td>
-                  <td className="py-1 pr-2 text-right">
+                  <td className={`py-2 text-xs text-slate-500 dark:text-slate-400 ${CELL.date}`}>{when || "—"}</td>
+                  <td className={`py-1 ${CELL.mark}`}>
                     <BookmarkButton marked={isMarked(file.id)} label={file.name} onToggle={() => onToggleMark({ id: file.id, kind: "file" })} />
                   </td>
                 </tr>
