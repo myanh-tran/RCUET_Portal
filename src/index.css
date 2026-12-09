@@ -595,26 +595,26 @@ button:disabled {
 @keyframes rcuet-mango-drop {
   0% {
     opacity: 1;
-    transform: translate3d(-50%, 0, 0) rotate(-8deg) scale(1, 1);
+    transform: translateY(0) rotate(-8deg) scale(1, 1);
   }
   14% {
-    transform: translate3d(-50%, 0, 0) rotate(8deg) scale(1, 1);
+    transform: translateY(0) rotate(9deg) scale(1, 1);
   }
   28% {
-    transform: translate3d(-50%, 0, 0) rotate(-8deg) scale(1, 1);
+    transform: translateY(0) rotate(-8deg) scale(1, 1);
   }
-  68% {
-    transform: translate3d(-50%, 230px, 0) rotate(0deg) scale(1.16, 0.84);
+  70% {
+    transform: translateY(46vh) rotate(0deg) scale(1.14, 0.86);
   }
-  80% {
-    transform: translate3d(-50%, 198px, 0) rotate(0deg) scale(0.95, 1.05);
+  82% {
+    transform: translateY(40vh) rotate(0deg) scale(0.96, 1.05);
   }
-  90% {
-    transform: translate3d(-50%, 224px, 0) rotate(0deg) scale(1.04, 0.96);
+  92% {
+    transform: translateY(44vh) rotate(0deg) scale(1.03, 0.97);
   }
   100% {
     opacity: 1;
-    transform: translate3d(-50%, 218px, 0) rotate(0deg) scale(1, 1);
+    transform: translateY(43vh) rotate(0deg) scale(1, 1);
   }
 }
 
@@ -635,36 +635,35 @@ button:disabled {
 @keyframes rcuet-coin-toss {
   0% {
     opacity: 1;
-    transform: translate3d(-50%, 72px, 0) scale(1.15) rotateY(0deg);
+    transform: translateY(10vh) scale(1.15) rotateY(0deg);
   }
   22% {
     opacity: 1;
-    transform: translate3d(-50%, -88px, 0) scale(0.95) rotateY(540deg);
+    transform: translateY(-16vh) scale(0.95) rotateY(540deg);
   }
   45% {
-    opacity: 1;
-    transform: translate3d(-50%, 18px, 0) scale(0.62) rotateY(900deg);
+    opacity: 0;
+    transform: translateY(1vh) scale(0.45) rotateY(900deg);
   }
-  58%,
   100% {
     opacity: 0;
-    transform: translate3d(-50%, 36px, 0) scale(0.45) rotateY(1080deg);
+    transform: translateY(2vh) scale(0.3) rotateY(1080deg);
   }
 }
 
 @keyframes rcuet-saisen-impact {
   0%,
   45% {
-    transform: translate3d(0, 0, 0) scale(1, 1);
+    transform: translateY(0) scale(1, 1);
   }
   52% {
-    transform: translate3d(0, 4px, 0) scale(1.03, 0.97);
+    transform: translateY(5px) scale(1.03, 0.97);
   }
-  68% {
-    transform: translate3d(0, -1px, 0) scale(0.99, 1.02);
+  66% {
+    transform: translateY(-2px) scale(0.99, 1.02);
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1, 1);
+    transform: translateY(0) scale(1, 1);
   }
 }
 
@@ -739,6 +738,8 @@ button:disabled {
 }
 
 .rcuet-mango-drop {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
   animation: rcuet-mango-drop 1.7s cubic-bezier(0.45, 0.05, 0.75, 0.4) forwards;
 }
 
@@ -747,6 +748,8 @@ button:disabled {
 }
 
 .rcuet-coin-toss {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: rcuet-coin-toss 1.7s cubic-bezier(0.33, 0.02, 0.55, 1) forwards;
   transform-style: preserve-3d;
 }
@@ -756,12 +759,27 @@ button:disabled {
 }
 
 .rcuet-bell-ripple {
-  animation: rcuet-bell-ripple 0.7s ease-out forwards;
+  opacity: 0;
+  animation: rcuet-bell-ripple 0.7s ease-out both;
 }
 
 .rcuet-canopy-sway {
-  transform-origin: 50% 100%;
-  animation: rcuet-canopy-sway 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: rcuet-canopy-sway 3.4s ease-in-out infinite;
+}
+
+.rcuet-cloud-drift {
+  animation: rcuet-cloud-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes rcuet-cloud-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(28px);
+  }
 }
 
 .rcuet-lantern-ignite {
@@ -769,6 +787,7 @@ button:disabled {
 }
 
 .rcuet-suzu-ring {
+  transform-box: fill-box;
   transform-origin: 50% 0%;
   animation: rcuet-suzu-ring 1.7s ease-in-out forwards;
 }
@@ -973,6 +992,7 @@ html.dark .skeleton::after {
   .rcuet-saisen-impact,
   .rcuet-bell-ripple,
   .rcuet-canopy-sway,
+  .rcuet-cloud-drift,
   .rcuet-lantern-ignite,
   .rcuet-suzu-ring,
   .rcuet-sakura-fall,

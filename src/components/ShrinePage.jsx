@@ -253,124 +253,218 @@ function SaisenBox() {
   );
 }
 
-const HANGING_MANGOES = [
-  { left: "18%", top: "18%" },
-  { left: "30%", top: "28%" },
-  { left: "68%", top: "20%" },
-  { left: "78%", top: "30%" },
-  { left: "24%", top: "38%" },
-  { left: "74%", top: "40%" },
-  { left: "48%", top: "14%" },
-];
+function RipeMango({ x, y, scale = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d="M2-6c2-16 8-26 16-30" fill="none" stroke="#365314" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M0-4c18-16 40-12 50 2-16 10-34 10-50-2Z" fill="#84CC16" />
+      <path d="M0 0c-34 2-58 30-52 72 6 38 36 62 68 54 38-10 58-42 50-78C56 16 26-2 0 0Z" fill="url(#mango-ripe)" />
+      <path d="M-18 22c-12 18-12 36-4 50 12-14 16-32 10-48-2-2-4-2-6-2Z" fill="#FEF9C3" opacity="0.7" />
+      <path d="M14 30c16 10 24 26 20 42-16-8-26-22-26-38 2-2 4-3 6-4Z" fill="#FB7185" opacity="0.38" />
+    </g>
+  );
+}
 
 function MangoRitual({ color, level }) {
+  const fruits = [
+    [390, 250, 0.72],
+    [520, 210, 0.8],
+    [860, 200, 0.78],
+    [1040, 240, 0.7],
+    [300, 330, 0.66],
+    [1160, 300, 0.74],
+    [640, 170, 0.68],
+  ];
   const leaves = [
-    { left: "22%", x: "-36px", delay: "480ms" },
-    { left: "58%", x: "28px", delay: "560ms" },
-    { left: "42%", x: "8px", delay: "640ms" },
+    [620, 430, "-40px", "0.5s"],
+    [760, 450, "36px", "0.58s"],
+    [500, 470, "-18px", "0.66s"],
+    [880, 440, "24px", "0.62s"],
+    [700, 480, "8px", "0.7s"],
+    [420, 500, "-28px", "0.74s"],
+    [980, 490, "20px", "0.68s"],
+    [560, 510, "14px", "0.8s"],
+    [820, 520, "-12px", "0.76s"],
   ];
   return (
-    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 576 520" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="mango-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FB923C" />
-            <stop offset="42%" stopColor="#FDBA74" />
-            <stop offset="68%" stopColor="#86EFAC" />
-            <stop offset="100%" stopColor="#14532D" />
-          </linearGradient>
-        </defs>
-        <rect width="576" height="520" fill="url(#mango-sky)" />
-        <ellipse cx="288" cy="492" rx="210" ry="28" fill="#166534" />
-        <path d="M288 438c-48 16-110 32-160 46M288 438c52 14 118 30 168 44" fill="none" stroke="#78350F" strokeWidth="7" strokeLinecap="round" />
-        <path d="M258 436c8-120 10-210 30-286 8 86 18 186 38 286Z" fill="#7C4A2D" />
-        <path d="M286 214c-70-18-140-8-190-40M300 184c74-20 140-8 190-38" fill="none" stroke="#6B3A22" strokeWidth="12" strokeLinecap="round" />
-      </svg>
-      <div className="rcuet-canopy-sway absolute left-1/2 top-6 h-40 w-64 -translate-x-1/2">
-        <span className="absolute left-4 top-10 h-16 w-16 rounded-full bg-green-600" />
-        <span className="absolute left-12 top-2 h-20 w-20 rounded-full bg-green-500" />
-        <span className="absolute left-24 top-8 h-24 w-24 rounded-full bg-emerald-600" />
-        <span className="absolute right-8 top-3 h-16 w-16 rounded-full bg-green-700" />
-        <span className="absolute right-3 top-14 h-14 w-14 rounded-full bg-emerald-500" />
-      </div>
-      {HANGING_MANGOES.map((fruit) => (
-        <span key={`${fruit.left}-${fruit.top}`} className="absolute h-5 w-4 rounded-full bg-amber-400 shadow-sm" style={{ left: fruit.left, top: fruit.top }} />
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="mango-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1E1B4B" />
+          <stop offset="38%" stopColor="#7C2D12" />
+          <stop offset="68%" stopColor="#EA580C" />
+          <stop offset="100%" stopColor="#FDE68A" />
+        </linearGradient>
+        <radialGradient id="mango-sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF3C7" stopOpacity="0.95" />
+          <stop offset="45%" stopColor="#FDBA74" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#FDBA74" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="mango-ripe" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FDE047" />
+          <stop offset="55%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#C2410C" />
+        </linearGradient>
+        <linearGradient id="bark" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#451A03" />
+          <stop offset="55%" stopColor="#78350F" />
+          <stop offset="100%" stopColor="#451A03" />
+        </linearGradient>
+        <radialGradient id="hero-aura" cx="50%" cy="40%" r="50%">
+          <stop offset="0%" stopColor={color} stopOpacity="0.9" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#mango-sky)" />
+      <circle cx="760" cy="250" r="150" fill="url(#mango-sun)" />
+      <g className="rcuet-cloud-drift" fill="#FDE68A" opacity="0.35">
+        <path d="M180 160c40-36 110-28 130 10 30-20 80-8 84 22-40 8-90 4-214-32Z" />
+        <path d="M1080 120c46-30 120-18 132 16 28-16 70-4 74 20-48 6-100 2-206-36Z" />
+      </g>
+      <path d="M0 760c180-70 320-40 480-90 180-56 300-20 460-70 160-48 300-10 500 40v260H0Z" fill="#14532D" />
+      <path d="M0 810c200-50 360-20 540-70 200-56 340-16 520-60 140-34 250-8 380 24v196H0Z" fill="#166534" />
+      <path d="M0 860c240-36 420-10 640-48 180-30 320-8 800 28v60H0Z" fill="#15803D" opacity="0.85" />
+      <g className="rcuet-canopy-sway">
+        <path d="M180 360c80-180 220-250 400-250 40 0 70 10 100 24-20-90 40-150 140-160 120-12 220 40 250 120 90-70 230-60 300 10 80 70 70 180 10 250-90 40-220 20-1200-14Z" fill="#064E3B" />
+        <path d="M240 330c90-150 240-200 380-190 50 4 90 20 120 40-10-70 50-120 130-124 100-6 180 40 200 100 80-50 190-30 240 30 60 60 40 150-10 200-120 30-250 10-1060-56Z" fill="#15803D" />
+        <path d="M300 280c70-90 180-120 280-100 30 8 50 20 70 34 10-40 50-70 100-68 70 4 120 40 130 80 50-30 120-16 150 24 30 40 16 90-8 120-80 16-160 6-722-90Z" fill="#4ADE80" />
+        <path d="M420 240c40-30 90-20 110 8 20-16 60-10 70 10-40 6-90 4-180-18Z" fill="#A3E635" />
+        <path d="M980 220c46-28 100-12 114 14 18-12 54-6 64 12-42 6-96 2-178-26Z" fill="#A3E635" />
+      </g>
+      <path d="M690 860c-10-160-6-300 20-430 10-50 30-90 20-140-8 60 6 120 16 190 16 140 8 280-10 380Z" fill="url(#bark)" />
+      <path d="M720 470c-8 80-4 160 6 250" fill="none" stroke="#F59E0B" strokeWidth="3" opacity="0.35" />
+      <path d="M700 560c-8 40 4 70 10 110" fill="none" stroke="#92400E" strokeWidth="4" opacity="0.55" />
+      <path d="M660 840c-80 20-180 10-280-20-70-22-140-10-200 16" fill="none" stroke="#451A03" strokeWidth="18" strokeLinecap="round" />
+      <path d="M790 845c90 16 190 6 300-24 80-22 150-8 220 18" fill="none" stroke="#451A03" strokeWidth="18" strokeLinecap="round" />
+      <path d="M710 500C560 450 400 430 250 390M730 460C900 400 1080 380 1240 340M700 420C560 340 460 300 360 250M760 400C920 330 1060 300 1180 270" fill="none" stroke="#5C2E0B" strokeWidth="14" strokeLinecap="round" />
+      {fruits.map(([x, y, scale]) => (
+        <RipeMango key={`${x}-${y}`} x={x} y={y} scale={scale} />
       ))}
-      {leaves.map((leaf) => (
-        <span
-          key={leaf.left}
-          className="rcuet-leaf-flutter absolute top-[34%] h-3 w-5 rounded-full bg-emerald-300"
-          style={{ left: leaf.left, "--leaf-x": leaf.x, animationDelay: leaf.delay }}
+      <g id="hero-mango" className="rcuet-mango-drop">
+        <g transform="translate(720 390)">
+          <ellipse cx="0" cy="30" rx="78" ry="70" fill="url(#hero-aura)" />
+          {level === "Thiên Mệnh" && <ellipse cx="0" cy="30" rx="64" ry="58" fill="none" stroke="#FDE68A" strokeWidth="3" className="gacha-ur-rainbow" />}
+          <path d="M2-6c2-16 8-26 16-30" fill="none" stroke="#365314" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M0-4c18-16 40-12 50 2-16 10-34 10-50-2Z" fill="#84CC16" />
+          <path d="M0 0c-34 2-58 30-52 72 6 38 36 62 68 54 38-10 58-42 50-78C56 16 26-2 0 0Z" fill="url(#mango-ripe)" stroke={color} strokeWidth="3" />
+          <path d="M-18 22c-12 18-12 36-4 50 12-14 16-32 10-48Z" fill="#FEF9C3" opacity="0.75" />
+          <path d="M14 30c16 10 24 26 20 42-16-8-26-22-26-38Z" fill="#FB7185" opacity="0.4" />
+          <circle cx="-8" cy="36" r="3" fill="#451A03" />
+          <circle cx="16" cy="36" r="3" fill="#451A03" />
+          <path d="M-2 46c4 4 10 4 14 0" fill="none" stroke="#451A03" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      </g>
+      {leaves.map(([x, y, drift, delay]) => (
+        <path
+          key={`${x}-${delay}`}
+          className="rcuet-leaf-flutter"
+          d={`M${x} ${y}c8-12 18-14 24-4-8 2-16 8-24 12-6-2-8-6 0-8Z`}
+          fill="#4ADE80"
+          style={{ "--leaf-x": drift, animationDelay: delay }}
         />
       ))}
-      <div className="rcuet-mango-drop absolute left-1/2 top-[22%]">
-        <span
-          className={`absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full ${level === "Thiên Mệnh" ? "gacha-ur-rainbow" : ""}`}
-          style={{ boxShadow: `0 0 28px 8px ${color}`, background: `${color}55` }}
-        />
-        <MangoMark active={false} className="relative h-16 w-16" />
-      </div>
-      <span
-        className="rcuet-bell-ripple absolute left-1/2 top-[72%] h-24 w-24 rounded-full border-2"
-        style={{ borderColor: color, boxShadow: `0 0 16px ${color}`, animationDelay: "1.15s" }}
-      />
-    </div>
+      <circle className="rcuet-bell-ripple" cx="720" cy="800" r="36" fill="none" stroke={color} strokeWidth="4" style={{ animationDelay: "1.15s" }} />
+      <circle className="rcuet-bell-ripple" cx="720" cy="800" r="22" fill="none" stroke={color} strokeWidth="3" style={{ animationDelay: "1.22s" }} />
+    </svg>
   );
 }
 
 function CatRitual({ color }) {
-  const petals = Array.from({ length: 12 }, (_, index) => ({
-    left: `${4 + ((index * 8) % 90)}%`,
-    delay: `${index * 80}ms`,
+  const petals = Array.from({ length: 18 }, (_, index) => ({
+    x: 80 + (index * 76) % 1320,
+    delay: `${index * 70}ms`,
+    drift: `${(index % 2 === 0 ? -1 : 1) * (30 + (index % 5) * 18)}px`,
     tint: index % 3 === 0 ? color : "#F9A8D4",
-    x: `${(index % 2 === 0 ? -1 : 1) * (18 + index * 7)}px`,
   }));
   return (
-    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 576 520" preserveAspectRatio="none">
-        <rect width="576" height="520" fill="#1C1430" />
-        <rect x="88" y="438" width="400" height="16" rx="4" fill="#57534E" />
-        <rect x="128" y="454" width="320" height="14" rx="4" fill="#44403C" />
-        <path d="M128 268h320v30H128Z" fill="#DC2626" />
-        <path d="M176 268V132h32v136M368 268V132h32v136" fill="#B91C1C" />
-        <path d="M148 128h280v28H148Z" fill="#DC2626" />
-        <g className="rcuet-lantern-ignite">
-          <rect x="78" y="360" width="28" height="46" rx="6" fill="#FDE68A" />
-          <rect x="470" y="360" width="28" height="46" rx="6" fill="#FDE68A" />
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="night-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#090D16" />
+          <stop offset="48%" stopColor="#1E1B4B" />
+          <stop offset="100%" stopColor="#312E81" />
+        </linearGradient>
+        <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF9C7" />
+          <stop offset="40%" stopColor="#E2E8F0" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#E2E8F0" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="torii-red" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#DC2626" />
+          <stop offset="100%" stopColor="#991B1B" />
+        </linearGradient>
+        <linearGradient id="box-wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#B45309" />
+          <stop offset="100%" stopColor="#78350F" />
+        </linearGradient>
+        <clipPath id="saisen-slot">
+          <rect x="650" y="280" width="140" height="480" />
+        </clipPath>
+      </defs>
+      <rect width="1440" height="900" fill="url(#night-sky)" />
+      <circle cx="1080" cy="150" r="120" fill="url(#moon-glow)" />
+      <circle cx="1080" cy="150" r="46" fill="#FEF9C7" />
+      {[180, 260, 420, 640, 900, 1240, 1320].map((x, index) => (
+        <circle key={x} cx={x} cy={80 + (index % 3) * 36} r="1.6" fill="#FEF9C7" opacity="0.85" />
+      ))}
+      <path d="M0 760c160-20 280-8 420-28 180-26 300-6 480-30 200-28 340-4 540 16v182H0Z" fill="#292524" />
+      <path d="M40 790h180M280 820h220M560 800h160M780 830h240M1080 805h220" stroke="#44403C" strokeWidth="8" strokeLinecap="round" />
+      <g className="rcuet-lantern-ignite">
+        <path d="M210 700h70v18h-70ZM226 620h38v80h-38Z" fill="#57534E" />
+        <path d="M220 560h50c8 20 8 40 0 70h-50c-8-30-8-50 0-70Z" fill="#FDE047" />
+        <path d="M1160 700h70v18h-70ZM1176 620h38v80h-38Z" fill="#57534E" />
+        <path d="M1170 560h50c8 20 8 40 0 70h-50c-8-30-8-50 0-70Z" fill="#FDE047" />
+      </g>
+      <g>
+        <path d="M430 700h80v36h-80ZM930 700h80v36h-80Z" fill="#D6D3D1" />
+        <path d="M470 250h70v450h-70ZM900 250h70v450h-70Z" fill="url(#torii-red)" />
+        <path d="M390 250c40-28 220-36 330-36s290 8 330 36c-20 22-80 34-330 34s-310-12-330-34Z" fill="#7F1D1D" />
+        <path d="M360 300h720v42H360Z" fill="url(#torii-red)" />
+        <path d="M520 250c40 16 120 28 200 28s160-12 200-28" fill="none" stroke="#FECACA" strokeWidth="8" />
+        <path d="M620 278c20 18 50 28 100 28s80-10 100-28" fill="none" stroke="#F8FAFC" strokeWidth="6" />
+        <path d="M700 306l-10 22M740 306l10 22M780 306l-8 22" stroke="#F8FAFC" strokeWidth="3" />
+      </g>
+      <g className="rcuet-suzu-ring">
+        <path d="M720 250v36" stroke="#FECACA" strokeWidth="4" />
+        <path d="M688 300c0-22 14-36 32-36s32 14 32 36v28c12 8 18 16 18 22H670c0-6 6-14 18-22v-28Z" fill="#F59E0B" stroke="#B45309" strokeWidth="3" />
+        <circle cx="720" cy="362" r="6" fill="#92400E" />
+      </g>
+      <foreignObject x="620" y="430" width="200" height="210">
+        <div xmlns="http://www.w3.org/1999/xhtml" className="flex justify-center">
+          <CatMark active={false} className="h-40 w-40" />
+        </div>
+      </foreignObject>
+      <g className="rcuet-saisen-impact">
+        <path d="M600 640h240v150c0 16-16 28-36 28H636c-20 0-36-12-36-28V640Z" fill="url(#box-wood)" />
+        <path d="M618 668h204M618 696h204M618 724h204" stroke="#7C2D12" strokeWidth="4" />
+        <path d="M630 760c50 16 130 16 180 0" fill="none" stroke="#F8FAFC" strokeWidth="8" />
+        <path d="M660 764l8 16M720 770l8 16M780 764l-8 16" stroke="#EF4444" strokeWidth="4" />
+      </g>
+      <g className="rcuet-saisen-impact">
+        <path d="M590 612h260v28H590Z" fill="#92400E" />
+        <path d="M610 620h220M610 630h220" stroke="#7C2D12" strokeWidth="3" />
+        <rect x="688" y="616" width="64" height="14" rx="3" fill="#1C1410" />
+      </g>
+      <g clipPath="url(#saisen-slot)">
+        <g className="rcuet-coin-toss">
+          <g transform="translate(720 624)">
+            <circle r="22" fill="#FBBF24" stroke="#B45309" strokeWidth="4" />
+            <circle r="7" fill="#1C1410" />
+          </g>
         </g>
-      </svg>
-      <div className="absolute left-1/2 top-4 -translate-x-1/2">
-        <svg viewBox="0 0 64 88" className="rcuet-suzu-ring h-16 w-12" aria-hidden="true">
-          <path d="M32 4v12" stroke="#FECACA" strokeWidth="3" />
-          <path d="M14 34c0-14 8-20 18-20s18 6 18 20v16c7 4 10 8 10 12H4c0-4 3-8 10-12V34Z" fill="#F59E0B" stroke="#B45309" strokeWidth="2" />
-          <circle cx="32" cy="70" r="4" fill="#92400E" />
-        </svg>
-      </div>
+      </g>
       {petals.map((petal) => (
-        <span
-          key={`${petal.left}-${petal.delay}`}
-          className="rcuet-sakura-fall absolute top-0 h-3 w-2 rounded-full"
-          style={{ left: petal.left, background: petal.tint, "--sakura-x": petal.x, animationDelay: petal.delay }}
+        <path
+          key={`${petal.x}-${petal.delay}`}
+          className="rcuet-sakura-fall"
+          d={`M${petal.x} 90c8 10 8 18 0 26-8-8-8-16 0-26Zm0 13c10-4 16 2 14 10-10-2-16-6-14-10Zm0 13c-10-4-16 2-14 10 10-2 16-6 14-10Z`}
+          fill={petal.tint}
+          style={{ "--sakura-x": petal.drift, animationDelay: petal.delay }}
         />
       ))}
-      <div className="absolute left-1/2 top-[34%] -translate-x-1/2">
-        <CatMark active={false} className="h-28 w-28" />
-      </div>
-      <div className="absolute left-1/2 top-[52%] w-52 -translate-x-1/2">
-        <div className="pointer-events-none absolute left-1/2 top-[-148px] h-[188px] w-12 -translate-x-1/2 overflow-hidden">
-          <div className="rcuet-coin-toss absolute bottom-1 left-1/2 h-8 w-8">
-            <LuckyCoin />
-          </div>
-        </div>
-        <div className="rcuet-saisen-impact relative z-10">
-          <SaisenBox />
-          <span
-            className="rcuet-bell-ripple absolute left-1/2 top-2 h-20 w-20 rounded-full border-2"
-            style={{ borderColor: color, boxShadow: `0 0 16px ${color}`, animationDelay: "0.76s" }}
-          />
-        </div>
-      </div>
-    </div>
+      <circle className="rcuet-bell-ripple" cx="720" cy="330" r="28" fill="none" stroke={color} strokeWidth="3" style={{ animationDelay: "0.76s" }} />
+      <circle className="rcuet-bell-ripple" cx="720" cy="330" r="16" fill="none" stroke={color} strokeWidth="2" style={{ animationDelay: "0.88s" }} />
+    </svg>
   );
 }
 
@@ -378,10 +472,7 @@ export function ShrinePage() {
   const [spirit, setSpirit] = useState("mango");
   const [points, setPoints] = useState(readPoints);
   const [fortune, setFortune] = useState(MANGO_FORTUNES[0]);
-  const [dropHex, setDropHex] = useState(DROP_WEIGHTS[0].colorHex);
   const decks = useRef({ mango: {}, cat: {} });
-  const [ritual, setRitual] = useState(false);
-  const [ritualId, setRitualId] = useState(0);
   const [phase, setPhase] = useState("");
   const [pullId, setPullId] = useState(0);
   const [pending, setPending] = useState(null);
@@ -404,13 +495,6 @@ export function ShrinePage() {
       /* The list still shows for this visit. */
     }
   }, [wishes]);
-
-  useEffect(() => {
-    if (ritualId === 0) return undefined;
-    setRitual(true);
-    const timer = window.setTimeout(() => setRitual(false), 1300);
-    return () => window.clearTimeout(timer);
-  }, [ritualId]);
 
   const pullToken = useRef(0);
 
@@ -445,9 +529,7 @@ export function ShrinePage() {
       fortune: drawn.fortune,
       tier: drawn.tier,
     });
-    setDropHex(drawn.tier.colorHex);
     setPoints((value) => value + 1);
-    setRitualId((value) => value + 1);
     setPullId((value) => value + 1);
   };
 
@@ -464,7 +546,6 @@ export function ShrinePage() {
     const first = id === "mango" ? MANGO_FORTUNES[0] : CAT_FORTUNES[0];
     setSpirit(id);
     setFortune(first);
-    setDropHex(tierOf(first.level).colorHex);
     setCopied(false);
   };
 
@@ -530,41 +611,8 @@ export function ShrinePage() {
                 ? "Chuyên độ: thi cử, điểm số, qua môn và nhân phẩm học đường."
                 : "Chuyên độ: tài lộc, tình duyên, ví tiền rủng rỉnh và vạn sự hanh thông."}
             </p>
-            <div className="relative mt-4 grid min-h-48 place-items-center">
-              <span
-                className={`pointer-events-none absolute grid place-items-center transition duration-300 ${ritual ? "scale-110" : ""}`}
-                aria-hidden="true"
-              >
-                <span
-                  className={`rcuet-orbit-cw absolute h-44 w-44 rounded-full border border-dashed ${
-                    ritual ? "border-accent-500/60" : "border-accent-300/45 dark:border-accent-400/30"
-                  }`}
-                />
-                <span
-                  className={`rcuet-orbit-ccw absolute h-32 w-32 rounded-full border border-dashed ${
-                    ritual ? "border-accent-500/60" : "border-accent-400/35"
-                  }`}
-                />
-              </span>
-              {ritual && (
-                <span
-                  key={ritualId}
-                  className="rcuet-aura pointer-events-none absolute h-48 w-48 rounded-full"
-                  aria-hidden="true"
-                />
-              )}
-              {ritual && (
-                <span key={`fx-${ritualId}`} className="pointer-events-none absolute inset-0" aria-hidden="true">
-                  <span className="rcuet-sparkle-pop absolute left-[18%] top-[20%] text-sm text-accent-500">✦</span>
-                  <span className="rcuet-sparkle-pop absolute right-[16%] top-[18%] text-sm text-accent-400 [animation-delay:80ms]">✦</span>
-                  <span className="rcuet-sparkle-pop absolute bottom-[22%] left-[20%] text-sm text-accent-600 [animation-delay:140ms]">✦</span>
-                  <span className="rcuet-sparkle-pop absolute bottom-[18%] right-[18%] text-sm text-accent-300 [animation-delay:200ms]">✦</span>
-                  <span className="rcuet-incense-wave absolute bottom-6 left-1/2 h-16 w-px -translate-x-4 bg-gradient-to-t from-transparent via-accent-400 to-transparent" />
-                  <span className="rcuet-incense-wave absolute bottom-5 left-1/2 h-20 w-px bg-gradient-to-t from-transparent via-accent-300 to-transparent [animation-delay:90ms]" />
-                  <span className="rcuet-incense-wave absolute bottom-6 left-1/2 h-14 w-px translate-x-4 bg-gradient-to-t from-transparent via-accent-500 to-transparent [animation-delay:160ms]" />
-                </span>
-              )}
-              {spirit === "mango" ? <MangoMark active={ritual} /> : <CatMark active={ritual} />}
+            <div className="mt-4 grid min-h-48 place-items-center">
+              {spirit === "mango" ? <MangoMark active={false} /> : <CatMark active={false} />}
             </div>
             <div className="mt-5 flex justify-center">
               <button type="button" className="btn-primary" onClick={castWish}>
@@ -576,7 +624,7 @@ export function ShrinePage() {
 
           <div className="mt-6 space-y-5 lg:col-span-5 lg:mt-0">
             <section
-              key={`${spirit}-${ritualId}`}
+              key={`${spirit}-${pullId}`}
               className={`rounded-2xl border-2 bg-surface-card p-5 shadow-sm dark:shadow-none ${TIER_BADGE[fortune.level]} ${
                 fortune.level === "Thiên Mệnh"
                   ? "rcuet-ur-card rcuet-card-sheen"
@@ -648,14 +696,12 @@ export function ShrinePage() {
       </div>
     </main>
     {phase && pending && (
-      <div className={`fixed inset-0 z-50 overflow-hidden text-white ${phase === "reveal" && pending.fortune.level === "Đại Hung" ? "gacha-shake" : ""}`}>
-        <div className="gacha-sky absolute inset-0" />
-        <div className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.85) 1px, transparent 1.4px)", backgroundSize: "46px 46px" }} />
+      <div className={`fixed inset-0 z-50 h-screen w-screen overflow-hidden text-white ${phase === "reveal" && pending.fortune.level === "Đại Hung" ? "gacha-shake" : ""}`}>
         {phase === "ritual" && (
-          <div className="absolute inset-0 z-10" onClick={() => setPhase("reveal")}>
+          <div className="absolute inset-0" onClick={() => setPhase("reveal")}>
             <button
               type="button"
-              className="absolute right-5 top-5 z-20 rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white"
+              className="fixed right-6 top-6 z-30 rounded-full border border-white/40 bg-black/30 px-3 py-1.5 text-xs font-semibold tracking-wide text-white"
               onClick={(event) => {
                 event.stopPropagation();
                 setPhase("reveal");
@@ -663,21 +709,17 @@ export function ShrinePage() {
             >
               Bỏ qua ⏭
             </button>
-            <div className="flex h-full items-center justify-center px-4">
-              <div className="relative mx-auto h-[520px] w-full max-w-xl">
-                {spirit === "mango" ? (
-                  <MangoRitual key={pullId} color={pending.tier.colorHex} level={pending.fortune.level} />
-                ) : (
-                  <CatRitual key={pullId} color={pending.tier.colorHex} />
-                )}
-              </div>
-            </div>
+            {spirit === "mango" ? (
+              <MangoRitual key={pullId} color={pending.tier.colorHex} level={pending.fortune.level} />
+            ) : (
+              <CatRitual key={pullId} color={pending.tier.colorHex} />
+            )}
           </div>
         )}
         {phase === "reveal" && (
-          <div key={pullId} className="gacha-splash-zoom relative flex h-full items-center justify-center px-4">
+          <div key={pullId} className="gacha-splash-zoom relative flex h-full items-center justify-center bg-slate-950/75 px-4">
             <article
-              className={`w-full max-w-md rounded-3xl border-2 bg-slate-900/90 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8 ${
+              className={`w-full max-w-md rounded-3xl border-2 bg-slate-950/90 p-7 text-center shadow-2xl backdrop-blur-xl ${
                 pending.fortune.level === "Thiên Mệnh" ? "gacha-ur-rainbow" : ""
               } ${pending.fortune.level === "Đại Hung" ? "gacha-shake" : ""}`}
               style={{ borderColor: pending.tier.colorHex, boxShadow: `0 0 36px ${pending.tier.colorHex}` }}
