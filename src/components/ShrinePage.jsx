@@ -107,7 +107,7 @@ function MangoMark({ active }) {
   return (
     <svg
       viewBox="0 0 128 128"
-      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-wiggle" : ""}`}
+      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
       aria-hidden="true"
     >
       <path d="M62 24c2-8 7-13 13-15" fill="none" stroke="#78350F" strokeWidth="4" strokeLinecap="round" />
@@ -145,7 +145,7 @@ function CatMark({ active }) {
   return (
     <svg
       viewBox="0 0 128 128"
-      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-wiggle" : ""}`}
+      className={`mx-auto h-36 w-36 select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
       aria-hidden="true"
     >
       <path d="M32 52 24 22l26 16Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="3" strokeLinejoin="round" />
@@ -184,7 +184,7 @@ export function ShrinePage() {
   const [blessing, setBlessing] = useState("");
   const decks = useRef({ mango: [], cat: [] });
   const [ritual, setRitual] = useState(false);
-  const [ritualKey, setRitualKey] = useState(0);
+  const [ritualId, setRitualId] = useState(0);
   const [copied, setCopied] = useState(false);
   const [wishes, setWishes] = useState(readWishes);
   const [draft, setDraft] = useState("");
@@ -206,11 +206,11 @@ export function ShrinePage() {
   }, [wishes]);
 
   useEffect(() => {
-    if (ritualKey === 0) return undefined;
+    if (ritualId === 0) return undefined;
     setRitual(true);
-    const timer = window.setTimeout(() => setRitual(false), 1200);
+    const timer = window.setTimeout(() => setRitual(false), 1300);
     return () => window.clearTimeout(timer);
-  }, [ritualKey]);
+  }, [ritualId]);
 
   const pray = () => {
     const list = spirit === "mango" ? MANGO_FORTUNES : CAT_FORTUNES;
@@ -220,7 +220,7 @@ export function ShrinePage() {
     setBlessing(`Đã dâng ${gift.label} lên ${spirit === "mango" ? "Xoài Thần" : "Mèo Thần"}`);
     setPoints((value) => value + 1);
     setCopied(false);
-    setRitualKey((value) => value + 1);
+    setRitualId((value) => value + 1);
   };
 
   const chooseSpirit = (id) => {
@@ -288,12 +288,39 @@ export function ShrinePage() {
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
               {spirit === "mango" ? "Chuyên độ: qua môn, trúng tủ, điểm cao." : "Chuyên độ: code sạch bug, git push mượt, robot và mô hình chạy ổn."}
             </p>
-            <div key={ritualKey} className="relative mt-4 grid min-h-40 place-items-center">
+            <div className="relative mt-4 grid min-h-48 place-items-center">
+              <span
+                className={`pointer-events-none absolute grid place-items-center transition duration-300 ${ritual ? "scale-110" : ""}`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`rcuet-orbit-cw absolute h-44 w-44 rounded-full border border-dashed ${
+                    ritual ? "border-accent-500/60" : "border-accent-300/45 dark:border-accent-400/30"
+                  }`}
+                />
+                <span
+                  className={`rcuet-orbit-ccw absolute h-32 w-32 rounded-full border border-dashed ${
+                    ritual ? "border-accent-500/60" : "border-accent-400/35"
+                  }`}
+                />
+              </span>
               {ritual && (
-                <span className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3" aria-hidden="true">
-                  <span className="rcuet-smoke h-8 w-8 rounded-full bg-accent-300/50" />
-                  <span className="rcuet-smoke h-10 w-10 rounded-full bg-accent-400/40 [animation-delay:120ms]" />
-                  <span className="rcuet-smoke h-7 w-7 rounded-full bg-accent-700/30 [animation-delay:240ms]" />
+                <span
+                  key={ritualId}
+                  className="rcuet-aura pointer-events-none absolute h-48 w-48 rounded-full"
+                  aria-hidden="true"
+                />
+              )}
+              {ritual && (
+                <span key={`fx-${ritualId}`} className="pointer-events-none absolute inset-0" aria-hidden="true">
+                  <span className="rcuet-offering-fly absolute left-1/2 top-1/2 -ml-4 -mt-4 text-3xl">{OFFERINGS.find((item) => item.id === offering)?.label.split(" ")[0]}</span>
+                  <span className="rcuet-sparkle-pop absolute left-[18%] top-[20%] text-sm text-accent-500">✦</span>
+                  <span className="rcuet-sparkle-pop absolute right-[16%] top-[18%] text-sm text-accent-400 [animation-delay:80ms]">✦</span>
+                  <span className="rcuet-sparkle-pop absolute bottom-[22%] left-[20%] text-sm text-accent-600 [animation-delay:140ms]">✦</span>
+                  <span className="rcuet-sparkle-pop absolute bottom-[18%] right-[18%] text-sm text-accent-300 [animation-delay:200ms]">✦</span>
+                  <span className="rcuet-incense-wave absolute bottom-6 left-1/2 h-16 w-px -translate-x-4 bg-gradient-to-t from-transparent via-accent-400 to-transparent" />
+                  <span className="rcuet-incense-wave absolute bottom-5 left-1/2 h-20 w-px bg-gradient-to-t from-transparent via-accent-300 to-transparent [animation-delay:90ms]" />
+                  <span className="rcuet-incense-wave absolute bottom-6 left-1/2 h-14 w-px translate-x-4 bg-gradient-to-t from-transparent via-accent-500 to-transparent [animation-delay:160ms]" />
                 </span>
               )}
               {spirit === "mango" ? <MangoMark active={ritual} /> : <CatMark active={ritual} />}
@@ -323,10 +350,20 @@ export function ShrinePage() {
           </section>
 
           <div className="mt-6 space-y-5 lg:col-span-5 lg:mt-0">
-            <section className="rounded-2xl border border-surface-line bg-surface-card p-5 shadow-sm dark:shadow-none">
+            <section key={`${spirit}-${ritualId}`} className="rcuet-fortune-reveal rounded-2xl border border-surface-line bg-surface-card p-5 shadow-sm dark:shadow-none">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-300">Quẻ vía hôm nay</p>
-              <h2 className="mt-2 text-lg font-semibold">{fortune.level}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{fortune.text}</p>
+              <p
+                className={`mt-3 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                  fortune.level === "Cảnh Báo Nhẹ"
+                    ? "border-amber-400/70 bg-amber-100 text-amber-950 dark:bg-amber-400/15 dark:text-amber-100"
+                    : fortune.level === "Đại Cát"
+                      ? "border-accent-600 bg-gradient-to-r from-accent-700 to-accent-500 text-white"
+                      : "border-accent-300 bg-accent-50 text-accent-800 dark:border-accent-400/40 dark:bg-accent-500/15 dark:text-accent-200"
+                }`}
+              >
+                {fortune.level}
+              </p>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{fortune.text}</p>
               {blessing && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{blessing}</p>}
               <button type="button" className="btn mt-4" onClick={copyFortune}>
                 <Copy className="h-4 w-4" aria-hidden="true" />
