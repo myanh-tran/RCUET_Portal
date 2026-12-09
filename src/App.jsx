@@ -103,17 +103,20 @@ export default function App() {
     }, "replace");
   }, [area, catalog.tree]);
 
+  const revealSkipRef = useRef(null);
+
   useEffect(() => {
     if (!current || !catalog.tree) return;
     const trail = findPath(catalog.tree, current.id);
+    const skipId = revealSkipRef.current;
+    revealSkipRef.current = null;
     setExpanded((previous) => {
       let changed = false;
       const next = new Set(previous);
       for (const node of trail) {
-        if (!next.has(node.id)) {
-          next.add(node.id);
-          changed = true;
-        }
+        if (node.id === skipId || next.has(node.id)) continue;
+        next.add(node.id);
+        changed = true;
       }
       return changed ? next : previous;
     });
@@ -226,13 +229,16 @@ export default function App() {
   );
 
   const toggleExpanded = useCallback((id) => {
+    const closing = expanded.has(id);
+    // Selecting this folder would otherwise reopen it to reveal the path.
+    revealSkipRef.current = closing && id !== folderId ? id : null;
     setExpanded((previous) => {
       const next = new Set(previous);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, []);
+  }, [expanded, folderId]);
 
   const showBrowser = screen === "library" && Boolean(catalog.tree && current && index);
   const summaryFor = useCallback((id) => index?.summaryById.get(id), [index]);

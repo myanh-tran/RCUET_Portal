@@ -15,37 +15,38 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
   const open = expanded.has(node.id);
   const active = node.id === currentId;
   const fileCount = summaryFor(node.id)?.files || 0;
+  const canToggle = hasChildren && !rail;
+
+  const activate = () => {
+    onSelect(node.id);
+    if (canToggle) onToggle(node.id);
+  };
 
   return (
     <div>
-      <div className="flex items-stretch">
-        {!rail &&
-          (hasChildren ? (
-            <button
-              type="button"
-              className="flex w-7 shrink-0 items-center justify-center text-slate-400 hover:text-accent-700 dark:hover:text-accent-300"
-              aria-label={open ? `Thu gọn ${node.name}` : `Mở rộng ${node.name}`}
-              aria-expanded={open}
-              onClick={() => onToggle(node.id)}
-            >
-              <ChevronRight className={`h-4 w-4 transition-transform ${open ? "rotate-90" : ""}`} />
-            </button>
-          ) : (
-            <span className="w-7 shrink-0" />
-          ))}
-        <button
-          type="button"
-          onClick={() => onSelect(node.id)}
-          aria-current={active ? "page" : undefined}
-          title={node.name}
-          className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 text-left text-sm ${
-            rail ? "justify-center px-2" : "px-2"
-          } ${
-            active
-              ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
-              : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
-          }`}
-        >
+      <button
+        type="button"
+        onClick={activate}
+        aria-current={active ? "page" : undefined}
+        aria-expanded={canToggle ? open : undefined}
+        aria-label={canToggle ? `${open ? "Thu gọn" : "Mở rộng"} ${node.name}` : undefined}
+        title={node.name}
+        className={`group flex w-full min-w-0 items-center rounded-lg py-1.5 text-left text-sm ${
+          rail ? "justify-center px-2" : ""
+        } ${
+          active
+            ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
+            : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
+        }`}
+      >
+        {!rail && (
+          <span className="flex w-7 shrink-0 items-center justify-center text-slate-400 group-hover:text-accent-700 dark:group-hover:text-accent-300">
+            {hasChildren && (
+              <ChevronRight className={`h-4 w-4 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
+            )}
+          </span>
+        )}
+        <span className={`flex min-w-0 flex-1 items-center gap-2 ${rail ? "" : "px-2"}`}>
           {open && hasChildren ? (
             <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
@@ -57,8 +58,8 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
               {fileCount}
             </span>
           )}
-        </button>
-      </div>
+        </span>
+      </button>
       {!rail && open && hasChildren && (
         <div className="ml-4 border-l border-surface-line/70">
           {node.folders.map((child) => (
