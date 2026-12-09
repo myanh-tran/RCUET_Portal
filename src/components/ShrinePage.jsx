@@ -158,11 +158,11 @@ const TIER_BADGE = {
   "Đại Hung": "border-red-800 bg-red-100 text-red-950 dark:border-red-200 dark:bg-red-400/20 dark:text-red-50",
 };
 
-function MangoMark({ active, className = "mx-auto h-36 w-36" }) {
+function MangoMark({ className = "mx-auto h-36 w-36" }) {
   return (
     <svg
       viewBox="0 0 128 128"
-      className={`${className} select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
+      className={`${className} select-none drop-shadow-sm`}
       aria-hidden="true"
     >
       <path d="M62 24c2-8 7-13 13-15" fill="none" stroke="#78350F" strokeWidth="4" strokeLinecap="round" />
@@ -196,11 +196,11 @@ function MangoMark({ active, className = "mx-auto h-36 w-36" }) {
   );
 }
 
-function CatMark({ active, className = "mx-auto h-36 w-36" }) {
+function CatMark({ className = "mx-auto h-36 w-36" }) {
   return (
     <svg
       viewBox="0 0 128 128"
-      className={`${className} select-none drop-shadow-sm ${active ? "rcuet-spirit-bless" : ""}`}
+      className={`${className} select-none drop-shadow-sm`}
       aria-hidden="true"
     >
       <path d="M32 52 24 22l26 16Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="3" strokeLinejoin="round" />
