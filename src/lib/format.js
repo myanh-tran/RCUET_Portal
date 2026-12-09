@@ -20,6 +20,17 @@ export function formatCounts(summary) {
   return parts.join(" · ") || "Trống";
 }
 
+export function formatModified(value, now = Date.now()) {
+  if (value == null || value === "") return "";
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return "";
+  const days = Math.floor((now - time) / 86400000);
+  if (days <= 0) return "Hôm nay";
+  if (days === 1) return "Hôm qua";
+  if (days < 30) return `${days} ngày trước`;
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(time));
+}
+
 export function formatUpdatedAt(value) {
   if (value == null || value === "") return "";
   const date = new Date(value);

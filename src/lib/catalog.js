@@ -19,6 +19,15 @@ function isNode(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function readModified(file) {
+  // The live Apps Script catalog does not send a per-file date yet.
+  // When it adds modifiedTime (ISO string from Drive's modifiedTime), this stores it.
+  const raw = file.modifiedTime ?? file.updatedAt ?? file.modifiedDate ?? null;
+  if (typeof raw === "number" && Number.isFinite(raw)) return new Date(raw).toISOString();
+  if (typeof raw === "string" && raw.trim() && !Number.isNaN(Date.parse(raw))) return new Date(raw).toISOString();
+  return null;
+}
+
 function normalizeFile(file) {
   if (!isNode(file) || typeof file.id !== "string" || !file.id) return null;
   if (isJunkFile(file.name) || isJunkFile(cleanName(file.name))) return null;
@@ -30,6 +39,7 @@ function normalizeFile(file) {
     name: cleanName(file.name) || "Tệp không tên",
     mimeType: typeof file.mimeType === "string" ? file.mimeType : "",
     size: readSize(file.size),
+    modifiedTime: readModified(file),
     viewUrl: trustedGoogleUrl(file.viewUrl || file.url, fallbackView),
     previewUrl: trustedGoogleUrl(file.previewUrl, fallbackPreview),
     downloadUrl: trustedGoogleUrl(file.downloadUrl, fallbackDownload),

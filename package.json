@@ -15,10 +15,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/lib/catalog.test.js src/lib/viewer.test.js src/lib/bookmarks.test.js src/lib/recents.test.js src/lib/palette.test.js src/lib/pomodoro.test.js src/lib/auth.test.js src/lib/events.test.js src/lib/gate.test.js src/lib/calendar.test.js"
+    "test": "node --test src/lib/catalog.test.js src/lib/viewer.test.js src/lib/bookmarks.test.js src/lib/recents.test.js src/lib/palette.test.js src/lib/pomodoro.test.js src/lib/auth.test.js src/lib/events.test.js src/lib/gate.test.js src/lib/calendar.test.js src/lib/sort.test.js"
   },
   "dependencies": {
     "firebase": "^11.10.0",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

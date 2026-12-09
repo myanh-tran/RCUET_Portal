@@ -71,6 +71,7 @@ test("normalizes the live API wrapper and the documented tree", () => {
     "https://drive.google.com/uc?export=download&id=f1",
   );
   assert.equal(catalog.tree.folders[0].folders[0].files[1].size, 512);
+  assert.equal(catalog.tree.folders[0].folders[0].files[0].modifiedTime, null);
 
   const direct = normalizeCatalog(sample.data);
   assert.equal(direct.tree.id, "root");
