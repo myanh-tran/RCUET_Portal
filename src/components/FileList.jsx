@@ -13,10 +13,10 @@ const COLUMNS = [
 
 const CELL = {
   check: "w-11 px-3 text-left",
-  name: "w-full min-w-0 px-3 text-left",
-  type: "whitespace-nowrap px-3 text-left",
-  size: "whitespace-nowrap px-3 text-left tabular-nums",
-  date: "whitespace-nowrap px-3 text-left tabular-nums",
+  name: "px-3 text-left",
+  type: "w-20 whitespace-nowrap px-3 text-left",
+  size: "w-28 whitespace-nowrap px-3 text-left tabular-nums",
+  date: "w-36 whitespace-nowrap px-3 text-left tabular-nums",
   mark: "w-11 px-1 text-center",
 };
 
@@ -30,7 +30,7 @@ function SortHeading({ column, label, align, sortMode, onSort }) {
   const active = columnOfSort(sortMode) === column;
   const ascending = !String(sortMode).endsWith("-desc");
   return (
-    <th scope="col" aria-sort={active ? (ascending ? "ascending" : "descending") : "none"} className={CELL[column]}>
+    <th scope="col" aria-sort={active ? (ascending ? "ascending" : "descending") : "none"} className={`overflow-hidden ${CELL[column]}`}>
       <button type="button" onClick={() => onSort(column)} className={sortButtonClass(align, active)}>
         {align === "end" && active && (
           <span aria-hidden="true" className="font-sans text-sm normal-case tracking-normal">
@@ -107,9 +107,9 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
                 aria-label={`Chọn ${file.name}`}
               />
               <button type="button" onClick={() => onOpen(file)} className="flex min-w-0 flex-1 items-center gap-3 text-left" title={file.name}>
-                <FileTypeTile file={file} className="h-8 w-8" />
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{file.name}</span>
+                <FileTypeTile file={file} className="h-8 w-8 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block min-w-0 flex-1 truncate font-medium">{file.name}</span>
                   <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                     <FileBadge file={file} />
                     <span className="font-mono tabular-nums">{file.size != null ? formatBytes(file.size) : "—"}</span>
@@ -123,7 +123,7 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
         })}
       </ul>
       <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full table-fixed border-collapse text-sm">
           <thead className="border-b border-surface-line bg-surface-card">
             <tr>
               <th scope="col" className={CELL.check}>
@@ -151,10 +151,10 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
                       aria-label={`Chọn ${file.name}`}
                     />
                   </td>
-                  <td className={`py-2 ${CELL.name}`}>
+                  <td className={`overflow-hidden py-2 ${CELL.name}`}>
                     <button type="button" onClick={() => onOpen(file)} className="flex w-full min-w-0 items-center gap-3 text-left" title={file.name}>
-                      <FileTypeTile file={file} className="h-8 w-8" />
-                      <span className="truncate font-medium">{file.name}</span>
+                      <FileTypeTile file={file} className="h-8 w-8 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate font-medium">{file.name}</span>
                     </button>
                   </td>
                   <td className={`py-2 ${CELL.type}`}>
