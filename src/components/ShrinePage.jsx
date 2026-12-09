@@ -11,56 +11,86 @@ const OFFERINGS = [
   { id: "noodles", label: "🍜 Mì tôm cuối tháng" },
 ];
 
+const DROP_WEIGHTS = [
+  { level: "Thiên Mệnh", weight: 3, stars: "UR ★★★★★★", colorHex: "#FDE68A" },
+  { level: "Đại Cát", weight: 12, stars: "SSR ★★★★★", colorHex: "#FBBF24" },
+  { level: "Thượng Cát", weight: 20, stars: "SR ★★★★", colorHex: "#C084FC" },
+  { level: "Trung Cát", weight: 30, stars: "R ★★★", colorHex: "#38BDF8" },
+  { level: "Bình An", weight: 20, stars: "N ★★", colorHex: "#34D399" },
+  { level: "Tiểu Hung", weight: 10, stars: "⚠️ CẢNH BÁO", colorHex: "#FB923C" },
+  { level: "Đại Hung", weight: 5, stars: "☠️ BÁO ĐỘNG", colorHex: "#EF4444" },
+];
+
 const MANGO_FORTUNES = [
-  { level: "Đại Cát", text: "Xoài Thần độ toàn tập: ôn đúng 3 trang cuối slide, đề thi hỏi y hệt không lệch một chữ!" },
-  { level: "Đại Cát", text: "Tài lộc gõ cửa: tiền học bổng, tiền lương và tiền hoàn thuế rủ nhau về tài khoản cùng một ngày!" },
-  { level: "Đại Cát", text: "Tình duyên nở rộ: người bạn thích thầm bỗng chủ động nhắn tin hỏi bài rồi rủ đi uống trà sữa." },
-  { level: "Đại Cát", text: "Chuyển từ D+ lên B+ ngoạn mục nhờ điểm chuyên cần và bài tập lớn gánh còng lưng." },
-  { level: "Đại Cát", text: "Trắc nghiệm 40 câu lụi tới đâu đúng tới đó, nhân phẩm bùng nổ rực rỡ!" },
-  { level: "Thượng Cát", text: "Ví tiền rủng rỉnh bất ngờ: cuối tháng rồi mà vẫn đủ ngân sách ăn lẩu không cần nhìn giá." },
+  { level: "Thiên Mệnh", text: "Thiên mệnh giáng lâm: ôn đúng 3 trang cuối slide, đề thi hỏi y hệt từ câu đầu tới câu cuối không lệch một chữ!" },
+  { level: "Thiên Mệnh", text: "Vận đỏ chạm đỉnh: học bổng loại xuất sắc, lương gia sư và tiền thưởng rủ nhau ting ting trong cùng một ngày!" },
+  { level: "Thiên Mệnh", text: "Nhân phẩm bùng nổ: 40 câu trắc nghiệm lụi tới đâu trúng tới đó, điểm tổng kết vọt thẳng lên A+ ngoạn mục!" },
+  { level: "Đại Cát", text: "Cú lội ngược dòng thần thánh: từ mấp mé D+ bứt phá lên B+ nhờ bài tập lớn và điểm chuyên cần gánh còng lưng." },
+  { level: "Đại Cát", text: "Tín chỉ kỳ này bấm phát ăn ngay, mượt như lụa, không dính cảnh xoay vòng tròn lúc 12h trưa." },
+  { level: "Đại Cát", text: "Tình duyên nở rộ: người bạn thích thầm chủ động nhắn tin hỏi bài rồi rủ đi uống trà sữa full topping." },
+  { level: "Đại Cát", text: "Bài thuyết trình nhóm trôi chảy bất ngờ, giảng viên gật gù khen hay và không hỏi vặn câu nào." },
+  { level: "Đại Cát", text: "Nhận được kèo việc nhẹ lương cao đúng chuyên ngành, đủ tự thưởng món đồ công nghệ mơ ước bấy lâu." },
+  { level: "Thượng Cát", text: "Đề cương dài 80 trang nhưng bạn đọc lướt 15 phút lại trúng ngay câu tự luận 4 điểm." },
+  { level: "Thượng Cát", text: "Ví tiền rủng rỉnh bất ngờ: cuối tháng rồi mà vẫn dư dả đi ăn lẩu cùng hội bạn không cần nhìn giá." },
   { level: "Thượng Cát", text: "Vận đào hoa chớm nở: đi họp CLB hay ngồi thư viện vô tình bắt gặp ánh mắt biết cười." },
-  { level: "Thượng Cát", text: "Đề cương dài 80 trang nhưng bạn đọc lướt 15 phút lại trúng ngay câu 4 điểm." },
-  { level: "Thượng Cát", text: "Tín chỉ kỳ này đăng ký một phát ăn ngay, không dính cảnh xoay vòng tròn lúc 12h trưa." },
-  { level: "Thượng Cát", text: "Nhận được kèo job/gia sư nhẹ nhàng mà thu nhập cao, đủ tự thưởng món đồ mình thích từ lâu." },
-  { level: "Thượng Cát", text: "Bài thuyết trình nhóm trôi chảy bất ngờ, giảng viên gật gù không hỏi vặn câu nào." },
-  { level: "Cát Lành", text: "Săn sale thành công món đồ cần thiết với giá rẻ hơn một nửa, tiết kiệm được một khoản kha khá." },
-  { level: "Cát Lành", text: "Có người âm thầm quan tâm và nhắc bạn đi ngủ sớm, ăn uống đầy đủ giữa mùa deadline." },
-  { level: "Cát Lành", text: "Thư viện còn đúng một chỗ ngồi gần ổ cắm và điều hòa mát rượi." },
-  { level: "Cát Lành", text: "Slide bài giảng hôm nay dễ hiểu lạ thường, đọc một lần thông suốt cả chương." },
-  { level: "Cát Lành", text: "Điểm danh đúng buổi bạn đi học đầy đủ, buổi trốn ngủ thì giảng viên lại quên điểm danh." },
-  { level: "Cát Lành", text: "Lịch thi cuối kỳ giãn cách đẹp như mơ, không bị dồn 2 môn khó trong cùng một ngày." },
-  { level: "Cảnh Báo Nhẹ", text: "Cẩn thận cháy ví vì mấy đơn hàng lúc 1h sáng, hãy khóa app mua sắm trước khi đi ngủ!" },
-  { level: "Cảnh Báo Nhẹ", text: "Đừng nhắn tin cho người cũ hay tỏ tình lúc đang thiếu ngủ vì chạy deadline, dễ nói nhầm lắm." },
-  { level: "Cảnh Báo Nhẹ", text: "Đừng tin lời đứa bạn bảo 'tao chưa học gì đâu', tối nay nó cày tới 3h sáng đấy!" },
-  { level: "Cảnh Báo Nhẹ", text: "Đừng chủ quan với môn 2 tín chỉ, chính nó mới là thứ kéo GPA xuống nhanh nhất." },
-  { level: "Cảnh Báo Nhẹ", text: "Giữ chặt ví tiền và thẻ xe, hôm nay sao chiếu mệnh hơi dễ rơi đồ lặt vặt." },
+  { level: "Thượng Cát", text: "Săn sale thành công món đồ cần thiết với giá rẻ hơn một nửa, tiết kiệm được một khoản kha khá." },
+  { level: "Thượng Cát", text: "Thầy cô dễ tính bất ngờ, chấm điểm nương tay giúp cả phòng thi thở phào nhẹ nhõm." },
+  { level: "Thượng Cát", text: "Gặp được đồng đội gánh team cực khỏe trong môn bài tập lớn, chia việc đâu ra đấy." },
+  { level: "Trung Cát", text: "Thư viện còn đúng một chỗ ngồi gần ổ cắm và điều hòa mát rượi." },
+  { level: "Trung Cát", text: "Slide bài giảng hôm nay dễ hiểu lạ thường, đọc một lần thông suốt cả chương." },
+  { level: "Trung Cát", text: "Điểm danh đúng buổi bạn đi học đầy đủ, buổi trốn ngủ thì giảng viên lại quên điểm danh." },
+  { level: "Trung Cát", text: "Lịch thi cuối kỳ giãn cách đẹp như mơ, không bị dồn 2 môn khó trong cùng một ngày." },
+  { level: "Trung Cát", text: "Có người âm thầm quan tâm và nhắc bạn đi ngủ sớm, ăn uống đầy đủ giữa mùa deadline." },
+  { level: "Trung Cát", text: "Hôm nay ngủ dậy đúng giờ không cần báo thức, tinh thần tỉnh táo cày bài cực vào." },
+  { level: "Bình An", text: "Một ngày bình yên không biến cố: đi học đúng giờ, về nhà an toàn, cơm nước đầy đủ." },
+  { level: "Bình An", text: "Xe còn đầy xăng, thẻ gửi xe nằm gọn trong túi, không phải lục tung balo tìm đồ." },
+  { level: "Bình An", text: "Hàng quán quen hôm nay vắng khách, gọi đồ 5 phút là có ngay không phải xếp hàng." },
+  { level: "Bình An", text: "Thời tiết chiều nay mát mẻ dễ chịu, cực hợp để đi dạo hoặc ngồi hóng gió giải khuây." },
+  { level: "Bình An", text: "Bài tập về nhà vừa sức, làm xong sớm trước 11h đêm để lên giường ngủ ngon." },
+  { level: "Tiểu Hung", text: "Đừng tin lời đứa bạn bảo 'tao chưa học gì đâu', tối qua nó cày xong 3 bộ đề rồi đấy!" },
+  { level: "Tiểu Hung", text: "Cẩn thận quên mang ô hoặc áo mưa, chiều nay trời rất dễ đổ mưa rào bất chợt." },
+  { level: "Tiểu Hung", text: "Hơi đau ví nhẹ vì lỡ tay bấm đặt đồ ăn đêm hoặc chốt đơn lúc nửa đêm." },
+  { level: "Tiểu Hung", text: "Coi chừng nhầm phòng học hoặc nhầm ca thi, nhớ mở cổng đào tạo kiểm tra lại trước khi đi." },
+  { level: "Đại Hung", text: "Báo động đỏ: đặt báo thức 7h sáng nhưng lại chọn nhầm sang 7h tối! Hãy kiểm tra đồng hồ ngay." },
+  { level: "Đại Hung", text: "Sao quả tạ chiếu thẳng vào ví: mấy đơn hàng lúc 1h sáng sắp trừ sạch tiền ăn cuối tháng!" },
+  { level: "Đại Hung", text: "Nguy cơ trượt vỏ chuối ở môn 2 tín chỉ vì chủ quan quên hạn nộp bài tập lớn trên hệ thống." },
+  { level: "Đại Hung", text: "Cẩn thận rơi thẻ xe, chìa khóa hoặc tai nghe — hôm nay sao chiếu mệnh hơi dễ thất lạc đồ." },
 ];
 
 const CAT_FORTUNES = [
-  { level: "Đại Cát", text: "Submit code một phát xanh toàn bộ test case, không dính WA, không TLE, không tràn số!" },
+  { level: "Thiên Mệnh", text: "Kỳ tích lập trình: viết một lèo 300 dòng code, biên dịch 0 warning và submit xanh toàn bộ test case ngay lần đầu!" },
+  { level: "Thiên Mệnh", text: "Thần Rùa độ phần cứng: robot đứng vững ngay lần chạy thực tế đầu tiên, không rung lắc, không cháy mạch!" },
+  { level: "Thiên Mệnh", text: "Mô hình train qua đêm hội tụ đẹp như sách giáo khoa, loss giảm thẳng tắp, accuracy phá kỷ lục!" },
+  { level: "Đại Cát", text: "Git push một mạch lên nhánh chính, CI/CD xanh lét từ đầu tới cuối, không một xung đột merge nào." },
   { level: "Đại Cát", text: "Mèo Thần vẫy tay gọi lộc: dự án freelance chốt đơn nhanh gọn, khách chuyển khoản cọc trong 5 phút!" },
   { level: "Đại Cát", text: "Tình yêu hệ kỹ thuật: tìm được người sẵn sàng ngồi nghe bạn kể chuyện fix bug mà vẫn thấy dễ thương." },
-  { level: "Đại Cát", text: "Robot đứng vững ngay lần chạy thực tế đầu tiên, không rung lắc, không cháy mạch!" },
-  { level: "Đại Cát", text: "Mô hình train qua đêm hội tụ đẹp như sách giáo khoa, loss giảm thẳng tắp!" },
-  { level: "Đại Cát", text: "Git push một mạch lên nhánh chính, CI xanh lét, không xung đột merge nào." },
+  { level: "Đại Cát", text: "Tối ưu thuật toán từ độ phức tạp bậc hai xuống tuyến tính chỉ sau một ngụm cà phê." },
+  { level: "Đại Cát", text: "Server deploy một phát ăn ngay, không lỗi CORS, không chết port đúng lúc đang thuyết trình demo." },
   { level: "Thượng Cát", text: "Con bug hành bạn suốt 3 ngày hóa ra chỉ là thiếu một dấu chấm phẩy và đã được tìm ra." },
-  { level: "Thượng Cát", text: "Tiền thưởng hoặc phụ cấp nghiên cứu sắp về, đủ nâng cấp gear hoặc khao cả team một chầu." },
-  { level: "Thượng Cát", text: "Crush nhờ bạn cài win hoặc sửa lỗi code — cơ hội ngàn năm có một để ghi điểm tuyệt đối!" },
-  { level: "Thượng Cát", text: "Tối ưu thuật toán từ O(N^2) xuống O(N log N) chỉ sau một cốc trà sữa." },
-  { level: "Thượng Cát", text: "Server deploy một phát ăn ngay, không lỗi CORS, không chết port lúc thuyết trình." },
-  { level: "Thượng Cát", text: "Segfault hôm qua chỉ là thử thách. Hôm nay con trỏ đã biết đường về nhà." },
-  { level: "Cát Lành", text: "Linter im re, 0 error, 0 warning sau một lần bấm format." },
-  { level: "Cát Lành", text: "Chưa có người yêu nhưng bù lại ví không bị hụt tiền đi chơi cuối tuần, tài khoản vẫn dương!" },
-  { level: "Cát Lành", text: "Được đồng đội hoặc tiền bối bao một ly cà phê đúng lúc đang cạn năng lượng." },
-  { level: "Cát Lành", text: "Pull request được review và approve ngay trong nốt nhạc, tối nay được ngủ trước 12h!" },
-  { level: "Cát Lành", text: "Tìm thấy đúng thư viện giải quyết gọn bài toán trong 5 dòng code." },
-  { level: "Cát Lành", text: "Code viết từ tháng trước mở lại vẫn đọc hiểu được, không cần tự hỏi 'ai viết đoạn này vậy'." },
-  { level: "Cảnh Báo Nhẹ", text: "Tuyệt đối không refactor hay 'sửa nhẹ cho đẹp' trước giờ demo 10 phút!" },
-  { level: "Cảnh Báo Nhẹ", text: "Đừng vì mải nhắn tin với crush mà quên mất terminal đang chạy vòng lặp vô tận." },
-  { level: "Cảnh Báo Nhẹ", text: "Cẩn thận tràn số int khi nhân hai số 10^9, nhớ ép kiểu long long ngay từ dòng đầu." },
-  { level: "Cảnh Báo Nhẹ", text: "Đừng git push --force lên nhánh chung khi cả nhóm đang ngủ say." },
-  { level: "Cảnh Báo Nhẹ", text: "Đừng vội mua thêm khóa học hay key API mới khi mấy cái mua tháng trước còn chưa đụng tới." },
-  { level: "Cảnh Báo Nhẹ", text: "Nhớ bấm Ctrl+S và commit code lên GitHub, đừng đặt hết niềm tin vào ổ cứng lúc sát deadline." },
+  { level: "Thượng Cát", text: "Crush nhờ bạn sửa lỗi code hoặc cài môi trường — cơ hội ngàn năm có một để ghi điểm tuyệt đối!" },
+  { level: "Thượng Cát", text: "Tiền thưởng nghiên cứu hoặc phụ cấp dự án sắp về, đủ nâng cấp gear hoặc khao cả team một chầu." },
+  { level: "Thượng Cát", text: "Segfault hôm qua chỉ là thử thách nhỏ. Hôm nay con trỏ đã ngoan ngoãn biết đường về nhà." },
+  { level: "Thượng Cát", text: "Tìm thấy đúng thư viện giải quyết gọn bài toán khó chỉ trong 5 dòng code." },
+  { level: "Thượng Cát", text: "Pull request được review và approve ngay trong nốt nhạc, tối nay được ngủ trước 12h!" },
+  { level: "Trung Cát", text: "Linter im re, 0 error, 0 warning sau một lần bấm format." },
+  { level: "Trung Cát", text: "Code viết từ tháng trước mở lại vẫn đọc hiểu được, không cần tự hỏi 'ai viết đoạn này vậy'." },
+  { level: "Trung Cát", text: "Chưa có người yêu nhưng bù lại ví không bị hụt tiền đi chơi cuối tuần, tài khoản vẫn dương!" },
+  { level: "Trung Cát", text: "Được đồng đội hoặc tiền bối bao một ly cà phê đúng lúc đang cạn năng lượng." },
+  { level: "Trung Cát", text: "Tài liệu kỹ thuật đọc phát hiểu ngay, ví dụ chạy mượt không cần phải mò StackOverflow." },
+  { level: "Trung Cát", text: "Mạng Wi-Fi phòng lab hôm nay khỏe bất thường, tải package hay docker image nhanh vù vù." },
+  { level: "Bình An", text: "Hệ thống chạy ổn định, không crash, không rò rỉ bộ nhớ, log sạch sẽ bình yên." },
+  { level: "Bình An", text: "Môi trường ảo, biến môi trường và GPU nhận đầy đủ driver ngay khi khởi động máy." },
+  { level: "Bình An", text: "Pin laptop và chuột không dây vẫn còn đầy, đủ sức chiến hết buổi tối." },
+  { level: "Bình An", text: "Hôm nay không ai gọi gấp lúc nửa đêm để báo server lỗi hay sửa gấp slide." },
+  { level: "Bình An", text: "Dữ liệu đầu vào sạch đẹp, không dính ký tự lạ hay định dạng lỗi thời gian." },
+  { level: "Tiểu Hung", text: "Cẩn thận tràn số nguyên khi nhân hai số lớn — nhớ ép kiểu long long ngay từ dòng đầu tiên!" },
+  { level: "Tiểu Hung", text: "Đừng vì mải nhắn tin với crush mà quên mất terminal đang chạy vòng lặp vô tận." },
+  { level: "Tiểu Hung", text: "Coi chừng nhầm nhánh main với nhánh dev trước khi gõ lệnh commit." },
+  { level: "Tiểu Hung", text: "Đừng vội mua thêm khóa học hay key API mới khi mấy cái mua tháng trước còn chưa đụng tới." },
+  { level: "Đại Hung", text: "Báo động đỏ: tuyệt đối không sửa code hay refactor trước giờ demo 10 phút kẻo sập toàn tập!" },
+  { level: "Đại Hung", text: "Cảnh báo mất trắng: Windows sắp tự khởi động lại để cập nhật trong khi bạn chưa bấm Ctrl+S và chưa git push!" },
+  { level: "Đại Hung", text: "Đừng chạy lệnh xóa file hoặc git push --force lúc đang thiếu ngủ, Mèo Thần cũng không cứu kịp đâu!" },
+  { level: "Đại Hung", text: "Nguy cơ cắm ngược cực nguồn hoặc lỏng dây tín hiệu — nhớ kiểm tra kỹ mạch trước khi cấp điện!" },
 ];
 
 function shuffle(items) {
@@ -82,6 +112,28 @@ function drawFortune(list, deck, previousText) {
     deck.push(...nextDeck);
   }
   return deck.pop();
+}
+
+function rollTier() {
+  const total = DROP_WEIGHTS.reduce((sum, tier) => sum + tier.weight, 0);
+  let roll = Math.random() * total;
+  for (const tier of DROP_WEIGHTS) {
+    roll -= tier.weight;
+    if (roll < 0) return tier;
+  }
+  return DROP_WEIGHTS[DROP_WEIGHTS.length - 1];
+}
+
+function drawGachaFortune(list, decks, previousText) {
+  const tier = rollTier();
+  const pool = list.filter((item) => item.level === tier.level);
+  const source = pool.length ? pool : list;
+  if (!decks[tier.level]) decks[tier.level] = [];
+  return { fortune: drawFortune(source, decks[tier.level], previousText), tier };
+}
+
+function tierOf(level) {
+  return DROP_WEIGHTS.find((tier) => tier.level === level) || DROP_WEIGHTS[0];
 }
 
 function readPoints() {
@@ -182,7 +234,8 @@ export function ShrinePage() {
   const [points, setPoints] = useState(readPoints);
   const [fortune, setFortune] = useState(MANGO_FORTUNES[0]);
   const [blessing, setBlessing] = useState("");
-  const decks = useRef({ mango: [], cat: [] });
+  const [dropHex, setDropHex] = useState(DROP_WEIGHTS[0].colorHex);
+  const decks = useRef({ mango: {}, cat: {} });
   const [ritual, setRitual] = useState(false);
   const [ritualId, setRitualId] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -214,9 +267,10 @@ export function ShrinePage() {
 
   const pray = () => {
     const list = spirit === "mango" ? MANGO_FORTUNES : CAT_FORTUNES;
-    const next = drawFortune(list, decks.current[spirit], fortune.text);
+    const drawn = drawGachaFortune(list, decks.current[spirit], fortune.text);
     const gift = OFFERINGS.find((item) => item.id === offering);
-    setFortune(next);
+    setFortune(drawn.fortune);
+    setDropHex(drawn.tier.colorHex);
     setBlessing(`Đã dâng ${gift.label} lên ${spirit === "mango" ? "Xoài Thần" : "Mèo Thần"}`);
     setPoints((value) => value + 1);
     setCopied(false);
@@ -225,8 +279,10 @@ export function ShrinePage() {
 
   const chooseSpirit = (id) => {
     if (id === spirit) return;
+    const first = id === "mango" ? MANGO_FORTUNES[0] : CAT_FORTUNES[0];
     setSpirit(id);
-    setFortune(id === "mango" ? MANGO_FORTUNES[0] : CAT_FORTUNES[0]);
+    setFortune(first);
+    setDropHex(tierOf(first.level).colorHex);
     setBlessing("");
     setCopied(false);
   };
@@ -313,6 +369,8 @@ export function ShrinePage() {
               )}
               {ritual && (
                 <span key={`fx-${ritualId}`} className="pointer-events-none absolute inset-0" aria-hidden="true">
+                  <span className="rcuet-meteor-fall absolute right-6 top-2 h-0.5 w-20 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${dropHex})`, boxShadow: `0 0 12px ${dropHex}` }} />
+                  <span className="rcuet-nova-burst absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${dropHex}99, transparent 70%)` }} />
                   <span className="rcuet-offering-fly absolute left-1/2 top-1/2 -ml-4 -mt-4 text-3xl">{OFFERINGS.find((item) => item.id === offering)?.label.split(" ")[0]}</span>
                   <span className="rcuet-sparkle-pop absolute left-[18%] top-[20%] text-sm text-accent-500">✦</span>
                   <span className="rcuet-sparkle-pop absolute right-[16%] top-[18%] text-sm text-accent-400 [animation-delay:80ms]">✦</span>
@@ -350,18 +408,25 @@ export function ShrinePage() {
           </section>
 
           <div className="mt-6 space-y-5 lg:col-span-5 lg:mt-0">
-            <section key={`${spirit}-${ritualId}`} className="rcuet-fortune-reveal rounded-2xl border border-surface-line bg-surface-card p-5 shadow-sm dark:shadow-none">
+            <section
+              key={`${spirit}-${ritualId}`}
+              className={`rounded-2xl border bg-surface-card p-5 shadow-sm dark:shadow-none ${
+                fortune.level === "Thiên Mệnh"
+                  ? "rcuet-ur-card rcuet-card-sheen"
+                  : fortune.level === "Đại Cát"
+                    ? "rcuet-card-sheen rcuet-fortune-reveal"
+                    : fortune.level === "Đại Hung"
+                      ? "rcuet-shake"
+                      : "rcuet-fortune-reveal"
+              }`}
+              style={{ borderColor: tierOf(fortune.level).colorHex }}
+            >
               <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-300">Quẻ vía hôm nay</p>
               <p
-                className={`mt-3 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                  fortune.level === "Cảnh Báo Nhẹ"
-                    ? "border-amber-400/70 bg-amber-100 text-amber-950 dark:bg-amber-400/15 dark:text-amber-100"
-                    : fortune.level === "Đại Cát"
-                      ? "border-accent-600 bg-gradient-to-r from-accent-700 to-accent-500 text-white"
-                      : "border-accent-300 bg-accent-50 text-accent-800 dark:border-accent-400/40 dark:bg-accent-500/15 dark:text-accent-200"
-                }`}
+                className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold"
+                style={{ borderColor: tierOf(fortune.level).colorHex, color: tierOf(fortune.level).colorHex }}
               >
-                {fortune.level}
+                {tierOf(fortune.level).stars} {fortune.level}
               </p>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{fortune.text}</p>
               {blessing && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{blessing}</p>}
