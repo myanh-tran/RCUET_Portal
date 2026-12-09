@@ -7,21 +7,21 @@ import { FileBadge, FileTypeTile } from "./FileType.jsx";
 const COLUMNS = [
   { id: "name", label: "Tên", align: "start" },
   { id: "type", label: "Loại", align: "start" },
-  { id: "size", label: "Kích thước", align: "end" },
-  { id: "date", label: "Ngày cập nhật", align: "end" },
+  { id: "size", label: "Kích thước", align: "start" },
+  { id: "date", label: "Ngày cập nhật", align: "start" },
 ];
 
 const CELL = {
-  check: "px-3 text-left",
-  name: "px-3 text-left",
-  type: "px-3 text-left",
-  size: "px-3 text-right tabular-nums",
-  date: "px-3 text-right tabular-nums",
-  mark: "px-1 text-center",
+  check: "w-11 px-3 text-left",
+  name: "w-full min-w-0 px-3 text-left",
+  type: "whitespace-nowrap px-3 text-left",
+  size: "whitespace-nowrap px-3 text-left tabular-nums",
+  date: "whitespace-nowrap px-3 text-left tabular-nums",
+  mark: "w-11 px-1 text-center",
 };
 
 function sortButtonClass(align, active) {
-  return `flex w-full items-center gap-1 whitespace-nowrap py-2.5 text-xs font-semibold uppercase tracking-wide ${
+  return `m-0 flex w-full appearance-none items-center gap-1 whitespace-nowrap border-0 bg-transparent px-0 py-2.5 text-xs font-semibold uppercase ${
     align === "end" ? "justify-end text-right" : "justify-start text-left"
   } ${active ? "text-accent-700 dark:text-accent-300" : "text-slate-500 hover:text-accent-700 dark:hover:text-accent-300"}`;
 }
@@ -123,15 +123,7 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
         })}
       </ul>
       <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[44rem] table-fixed border-collapse text-sm">
-          <colgroup>
-            <col className="w-11" />
-            <col />
-            <col className="w-[6.5rem]" />
-            <col className="w-[8rem]" />
-            <col className="w-[9.5rem]" />
-            <col className="w-11" />
-          </colgroup>
+        <table className="w-full border-collapse text-sm">
           <thead className="border-b border-surface-line bg-surface-card">
             <tr>
               <th scope="col" className={CELL.check}>
