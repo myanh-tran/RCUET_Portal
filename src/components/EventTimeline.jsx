@@ -29,8 +29,8 @@ export function EventTimeline({ events, loading, error, onRetry, now = Date.now(
 
       {loading && ordered.length === 0 && (
         <div className="space-y-3" aria-hidden="true">
-          <div className="skeleton h-28 rounded-2xl" />
-          <div className="skeleton h-28 rounded-2xl" />
+          <div className="skeleton h-28 rounded-xl" />
+          <div className="skeleton h-28 rounded-xl" />
         </div>
       )}
 
@@ -44,7 +44,7 @@ export function EventTimeline({ events, loading, error, onRetry, now = Date.now(
       )}
 
       {!loading && ordered.length === 0 && !error && (
-        <p className="rounded-2xl border border-dashed border-surface-line px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        <p className="rounded-xl border border-dashed border-surface-line px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
           Chưa có sự kiện.
         </p>
       )}
@@ -77,7 +77,7 @@ function EventGroup({ label, events, now, activeId, muted = false }) {
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <article
-                className={`rounded-2xl border bg-surface-card p-4 shadow-card ${
+                className={`rounded-xl border bg-surface-card p-4 shadow-card ${
                   status.upcoming ? "border-accent-300 dark:border-accent-700/50" : "border-surface-line"
                 } ${active ? "ring-2 ring-accent-700 dark:ring-accent-300" : ""}`}
               >

@@ -31,7 +31,7 @@ export function RecentList({ items, onOpenFolder, onOpenFile, onRemove, onClear 
           Xóa hết
         </button>
       </div>
-      <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
+      <ul className="panel overflow-hidden rounded-xl border border-surface-line bg-surface-card">
         {items.map((item) => (
           <li
             key={item.id}

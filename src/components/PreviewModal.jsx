@@ -20,12 +20,12 @@ export function PreviewModal({ file, onClose, marked, onToggleMark, accessToken 
   }, [file.id]);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80" onClick={onClose}>
+    <div className="motion-fade fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="preview-title"
-        className="panel flex h-dvh w-full flex-col overflow-hidden bg-surface-card shadow-2xl sm:h-[calc(100dvh-1rem)] sm:w-[calc(100vw-1rem)] sm:rounded-2xl"
+        className="motion-pop panel flex h-dvh w-full flex-col overflow-hidden bg-surface-card shadow-pop sm:h-[calc(100dvh-1rem)] sm:w-[calc(100vw-1rem)] sm:rounded-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex shrink-0 items-center gap-3 border-b border-surface-line px-3 py-2.5 sm:px-4">

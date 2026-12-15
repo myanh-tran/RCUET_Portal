@@ -5,7 +5,8 @@ export const CACHE_KEY = "rcuet-portal-cache-v1";
 
 export const THEME_KEY = "rcuet-theme";
 
-export const PALETTE_KEY = "rcuet-palette";
+// v2: the brand palette became the default; the old key saved "rose" for every visitor.
+export const PALETTE_KEY = "rcuet-palette-v2";
 
 export const WASH_KEY = "rcuet-bg-wash";
 
@@ -21,5 +22,3 @@ export const EVENTS_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/1s5sEFvNQaRNhKuY5hCGD7nUFB4BBh0jnsFXCqcoZudo/gviz/tq?tqx=out:csv";
 
 export const EVENTS_CACHE_KEY = "rcuet-events-cache-v1";
-
-export const EVENT_BANNER_KEY = "rcuet-event-banner-dismissed";

@@ -78,12 +78,12 @@ export function ContributeDialog({ folderPath = "", user, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/70 p-3 sm:items-center" onClick={onClose}>
+    <div className="motion-fade fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-3 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-surface-line bg-surface-card p-5 shadow-2xl"
+        className="motion-pop-sheet panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-line bg-surface-card p-5 shadow-pop"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -97,12 +97,12 @@ export function ContributeDialog({ folderPath = "", user, onClose }) {
         </div>
 
         {done ? (
-          <p className="mt-6 rounded-2xl border border-surface-line bg-accent-50 px-4 py-5 text-sm leading-6 text-slate-700 dark:bg-accent-500/10 dark:text-slate-100">
+          <p className="mt-6 rounded-xl border border-surface-line bg-accent-50 px-4 py-5 text-sm leading-6 text-slate-700 dark:bg-accent-500/10 dark:text-slate-100">
             Cảm ơn bạn! Đóng góp đã được ghi nhận vào hàng chờ duyệt của CLB.
           </p>
         ) : (
           <form className="mt-5 space-y-4" onSubmit={submit}>
-            <div className="flex rounded-xl border border-surface-line p-1" role="tablist" aria-label="Loại đóng góp">
+            <div className="flex rounded-lg border border-surface-line bg-surface-page p-1" role="tablist" aria-label="Loại đóng góp">
               {[
                 ["submit", "Gửi tài liệu"],
                 ["request", "Báo thiếu tài liệu"],
@@ -113,7 +113,7 @@ export function ContributeDialog({ folderPath = "", user, onClose }) {
                   role="tab"
                   aria-selected={mode === id}
                   className={`h-9 flex-1 rounded-lg text-sm font-semibold ${
-                    mode === id ? "bg-accent-700/10 text-accent-700 dark:bg-accent-400/15 dark:text-accent-300" : "text-slate-600 dark:text-slate-300"
+                    mode === id ? "bg-surface-card text-slate-900 shadow-xs dark:bg-white/10 dark:text-white" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                   }`}
                   onClick={() => {
                     setMode(id);

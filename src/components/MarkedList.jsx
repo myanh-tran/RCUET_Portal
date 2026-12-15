@@ -52,7 +52,7 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
             Thư mục
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{folders.length}</span>
           </h2>
-          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
+          <ul className="panel overflow-hidden rounded-xl border border-surface-line bg-surface-card">
             {folders.map((item) => (
               <li key={item.id} className="border-b border-surface-line/70 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
@@ -93,7 +93,7 @@ export function MarkedList({ items, onOpenFolder, onOpenFile, onToggle }) {
             Tài liệu
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{files.length}</span>
           </h2>
-          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
+          <ul className="panel overflow-hidden rounded-xl border border-surface-line bg-surface-card">
             {files.map((item) => (
               <li key={item.id} className="border-b border-surface-line/70 px-2 py-2 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">

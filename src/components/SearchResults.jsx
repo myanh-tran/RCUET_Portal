@@ -24,7 +24,7 @@ export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onT
             Thư mục
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{results.folders.length}</span>
           </h2>
-          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
+          <ul className="panel overflow-hidden rounded-xl border border-surface-line bg-surface-card">
             {results.folders.map((folder) => (
               <li key={folder.id} className="border-b border-surface-line/70 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">
@@ -60,7 +60,7 @@ export function SearchResults({ results, onOpenFile, onOpenFolder, isMarked, onT
             Tài liệu
             <span className="ml-2 font-mono text-xs font-medium normal-case tracking-normal">{results.files.length}</span>
           </h2>
-          <ul className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
+          <ul className="panel overflow-hidden rounded-xl border border-surface-line bg-surface-card">
             {results.files.map((file) => (
               <li key={file.id} className="border-b border-surface-line/70 px-3 py-3 last:border-b-0 hover:bg-accent-50/80 dark:hover:bg-accent-500/10">
                 <div className="flex items-start gap-1">

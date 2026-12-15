@@ -88,7 +88,7 @@ export function FileList({ files, onOpen, isMarked, onToggleMark, selected, onTo
   const someSelected = files.some((file) => selected.has(file.id));
 
   return (
-    <div className="panel overflow-hidden rounded-2xl border border-surface-line bg-surface-card">
+    <div className="panel overflow-hidden rounded-xl border border-surface-line bg-surface-card">
       <div className="flex gap-1 overflow-x-auto border-b border-surface-line px-3 py-2 sm:hidden">
         {COLUMNS.map((column) => (
           <SortButton key={column.id} column={column.id} label={column.label} sortMode={sortMode} onSort={onSort} />

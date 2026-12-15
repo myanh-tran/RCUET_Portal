@@ -9,7 +9,7 @@ export function PomodoroPanel({ timer, onClose }) {
 
   return (
     <section
-      className="panel fixed right-3 top-[4.75rem] z-[65] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-surface-line bg-surface-card p-4 shadow-card"
+      className="panel fixed right-3 top-[4.75rem] z-[65] w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-surface-line bg-surface-card p-4 shadow-card"
       aria-label="Đồng hồ Pomodoro"
     >
       <div className="flex items-start justify-between gap-3">

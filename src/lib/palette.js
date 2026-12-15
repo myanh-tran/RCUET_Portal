@@ -1,4 +1,7 @@
+export const DEFAULT_PALETTE = "rcuet";
+
 export const PALETTES = [
+  { id: "rcuet", label: "RCUET", swatch: "#17525c" },
   { id: "rose", label: "Hồng", swatch: "#9d174d" },
   { id: "mint", label: "Mint", swatch: "#065f46" },
   { id: "lavender", label: "Lavender", swatch: "#5b21b6" },
@@ -24,7 +27,7 @@ const IDS = new Set(PALETTES.map((item) => item.id));
 
 export function normalizePalette(value) {
   const mapped = ALIASES[value] || value;
-  return IDS.has(mapped) ? mapped : "rose";
+  return IDS.has(mapped) ? mapped : DEFAULT_PALETTE;
 }
 
 export function normalizeWash(value) {

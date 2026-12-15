@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PALETTE_KEY, WASH_KEY } from "../lib/config.js";
 import { compressBackground, deleteBackgroundBlob, loadBackgroundBlob, saveBackgroundBlob } from "../lib/background.js";
-import { normalizePalette, normalizeWash, PALETTES } from "../lib/palette.js";
+import { DEFAULT_PALETTE, normalizePalette, normalizeWash, PALETTES } from "../lib/palette.js";
+
+const LEGACY_PALETTE_KEY = "rcuet-palette";
 
 function readPalette() {
   try {
-    return normalizePalette(localStorage.getItem(PALETTE_KEY));
+    const saved = localStorage.getItem(PALETTE_KEY);
+    if (saved) return normalizePalette(saved);
+    // The old key stored "rose" for every visitor; keep only a deliberate other choice.
+    const legacy = normalizePalette(localStorage.getItem(LEGACY_PALETTE_KEY));
+    return legacy === "rose" ? DEFAULT_PALETTE : legacy;
   } catch {
-    return "rose";
+    return DEFAULT_PALETTE;
   }
 }
 

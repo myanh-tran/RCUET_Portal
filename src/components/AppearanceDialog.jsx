@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef } from "react";
-import { ImagePlus, Trash2, X } from "lucide-react";
+import { ImagePlus, Moon, Sun, Trash2, X } from "lucide-react";
 import { PALETTES } from "../lib/palette.js";
+import { Segmented } from "./ui.jsx";
 
 export function AppearanceDialog({
+  theme,
+  onToggleTheme,
   palette,
   onPalette,
   backgroundUrl,
@@ -34,12 +37,12 @@ export function AppearanceDialog({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/70 p-3 sm:items-center" onClick={onClose}>
+    <div className="motion-fade fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-3 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-surface-line bg-surface-card p-5 shadow-2xl"
+        className="motion-pop-sheet panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-line bg-surface-card p-5 shadow-pop"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -55,7 +58,7 @@ export function AppearanceDialog({
         </div>
 
         <div
-          className="relative mt-4 overflow-hidden rounded-2xl border border-surface-line"
+          className="relative mt-4 overflow-hidden rounded-xl border border-surface-line"
           style={backgroundUrl ? { backgroundImage: `url("${backgroundUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
         >
           <div className="bg-surface-page/70 p-4 backdrop-blur">
@@ -66,8 +69,24 @@ export function AppearanceDialog({
           </div>
         </div>
 
+        <div className="mt-5">
+          <p className="text-sm font-semibold">Chế độ</p>
+          <Segmented
+            className="mt-2"
+            label="Chế độ sáng tối"
+            value={theme}
+            onChange={(id) => {
+              if (id !== theme) onToggleTheme();
+            }}
+            items={[
+              { id: "light", label: "Sáng", icon: Sun },
+              { id: "dark", label: "Tối", icon: Moon },
+            ]}
+          />
+        </div>
+
         <fieldset className="mt-5">
-          <legend className="text-sm font-semibold">Theme pastel</legend>
+          <legend className="text-sm font-semibold">Bảng màu</legend>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
             {PALETTES.map((item) => {
               const selected = item.id === palette;

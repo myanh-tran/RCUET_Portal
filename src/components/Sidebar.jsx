@@ -127,7 +127,7 @@ export function Sidebar({
       {mobileOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          className="motion-fade fixed inset-0 z-40 bg-slate-950/50 xl:hidden"
           aria-label="Đóng danh sách thư mục"
           onClick={onClose}
         />
@@ -135,18 +135,18 @@ export function Sidebar({
       <aside
         id="folder-sidebar"
         ref={asideRef}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col overflow-x-hidden border-r border-surface-line bg-surface-sidebar panel-side transition-[transform,width] duration-200 motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        } ${collapsed ? "lg:w-[4.5rem]" : "lg:w-80"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20.5rem,calc(100vw-3rem))] flex-col overflow-x-hidden border-r border-surface-line bg-surface-card panel-side transition-[transform,width] duration-200 ease-out motion-reduce:transition-none xl:static xl:z-auto xl:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
+        } ${collapsed ? "xl:w-[4.25rem]" : "xl:w-72"}`}
       >
-        <div className="flex items-center justify-between px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between px-4 py-3 xl:hidden">
           <p className="text-sm font-semibold">Thư mục</p>
           <button type="button" className="btn h-9 w-9 px-0" onClick={onClose} aria-label="Đóng danh sách thư mục">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className={`hidden items-center lg:flex ${rail ? "justify-center px-2 py-3" : "justify-between px-3 pb-2 pt-4"}`}>
-          {!rail && <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Danh mục</p>}
+        <div className={`hidden items-center xl:flex ${rail ? "justify-center px-2 py-3" : "justify-between px-3 pb-2 pt-4"}`}>
+          {!rail && <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Thư mục</p>}
           <button
             type="button"
             className="btn h-9 w-9 px-0"

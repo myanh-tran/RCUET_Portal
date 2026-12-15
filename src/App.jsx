@@ -1,68 +1,98 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CalendarDays, Home, Library, ShieldCheck, Sparkles, Timer } from "lucide-react";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
-import { Breadcrumb } from "./components/Breadcrumb.jsx";
-import { ContributeDialog } from "./components/ContributeDialog.jsx";
+import { AppSidebar, MobileTabBar, MobileTopBar } from "./components/AppShell.jsx";
 import { CalendarPage } from "./components/CalendarPage.jsx";
+import { ContributeDialog } from "./components/ContributeDialog.jsx";
+import { CorePage } from "./components/CorePage.jsx";
 import { ErrorScreen } from "./components/ErrorScreen.jsx";
-import { EventBanner } from "./components/EventBanner.jsx";
 import { HomePage } from "./components/HomePage.jsx";
+import { LibraryPage } from "./components/LibraryPage.jsx";
 import { LoginGate } from "./components/LoginGate.jsx";
-import { FolderBrowser } from "./components/FolderBrowser.jsx";
-import { Header } from "./components/Header.jsx";
-import { MarkedList } from "./components/MarkedList.jsx";
-import { StudyPage } from "./components/StudyPage.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
-import { RecentList } from "./components/RecentList.jsx";
-import { SearchResults } from "./components/SearchResults.jsx";
 import { ShrinePage } from "./components/ShrinePage.jsx";
-import { Sidebar } from "./components/Sidebar.jsx";
 import { Skeleton } from "./components/Skeleton.jsx";
-import { SyncBanner } from "./components/SyncBanner.jsx";
+import { StudyPage } from "./components/StudyPage.jsx";
 import { useAppearance } from "./hooks/useAppearance.js";
 import { useBookmarks } from "./hooks/useBookmarks.js";
 import { useCatalog } from "./hooks/useCatalog.js";
+import { useCollection, useCoreRole } from "./hooks/useCore.js";
 import { useEvents } from "./hooks/useEvents.js";
 import { useGoogleAuth } from "./hooks/useGoogleAuth.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
 import { usePomodoro } from "./hooks/usePomodoro.js";
-import { useStudyRoom } from "./hooks/useStudyRoom.js";
 import { useRecents } from "./hooks/useRecents.js";
+import { useStudyRoom } from "./hooks/useStudyRoom.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
 import { findFolder, findPath, indexCatalog, searchCatalog } from "./lib/catalog.js";
-import { nextUpcomingEvent } from "./lib/events.js";
+import { mergeEvents } from "./lib/core.js";
+import { CORE_COLLECTIONS } from "./lib/coreStore.js";
+import { calendarDaysUntil, nextUpcomingEvent } from "./lib/events.js";
 import { libraryHint } from "./lib/gate.js";
-import { resolveRecents } from "./lib/recents.js";
-import { formatCountdown } from "./lib/pomodoro.js";
 import { readLocationState, writeLocationState } from "./lib/location.js";
+import { formatCountdown, listHistory } from "./lib/pomodoro.js";
+import { resolveRecents } from "./lib/recents.js";
+
+const PAGE_TITLES = {
+  home: "Trang chủ",
+  library: "Thư viện",
+  gate: "Thư viện",
+  pending: "Thư viện",
+  calendar: "Lịch sự kiện",
+  study: "Phòng học",
+  shrine: "Góc xin vía",
+  core: "Khu core",
+};
+
+function areaFrom(location) {
+  if (location.study) return "study";
+  if (location.shrine) return "shrine";
+  if (location.calendar) return "calendar";
+  if (location.core) return "core";
+  if (location.library) return "library";
+  return "home";
+}
+
+function isTyping(target) {
+  return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+}
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const appearance = useAppearance();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const catalog = useCatalog();
-  const events = useEvents();
+  const sheetEvents = useEvents();
   const bookmarks = useBookmarks();
   const recents = useRecents();
   const pomodoro = usePomodoro();
   const auth = useGoogleAuth();
+  const core = useCoreRole(auth);
+  const posts = useCollection(CORE_COLLECTIONS.posts, auth.configured);
+  const clubEvents = useCollection(CORE_COLLECTIONS.events, auth.configured);
+  const events = useMemo(
+    () => ({
+      loading: sheetEvents.loading,
+      error: sheetEvents.error,
+      reload: sheetEvents.reload,
+      events: mergeEvents(sheetEvents.events, clubEvents.items),
+    }),
+    [sheetEvents.loading, sheetEvents.error, sheetEvents.reload, sheetEvents.events, clubEvents.items],
+  );
   const desktop = useMediaQuery("(min-width: 1024px)");
+  const wide = useMediaQuery("(min-width: 1280px)");
   const searchRef = useRef(null);
+  const focusSearchSoon = useRef(false);
   const [folderId, setFolderId] = useState(() => readLocationState().folderId);
   const [query, setQuery] = useState(() => readLocationState().query);
   const [marksView, setMarksView] = useState(() => readLocationState().marks);
   const [recentView, setRecentView] = useState(() => readLocationState().recent);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const [folderPanelOpen, setFolderPanelOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
-  const [area, setArea] = useState(() => {
-    const location = readLocationState();
-    if (location.study) return "study";
-    if (location.shrine) return "shrine";
-    if (location.calendar) return "calendar";
-    if (location.library) return "library";
-    return "home";
-  });
+  const [area, setArea] = useState(() => areaFrom(readLocationState()));
   const study = useStudyRoom(pomodoro, auth, area === "study");
   const [focusAt, setFocusAt] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
@@ -73,22 +103,34 @@ export default function App() {
     if (!catalog.tree) return null;
     return findFolder(catalog.tree, folderId) || catalog.tree;
   }, [catalog.tree, folderId]);
-  const path = useMemo(
-    () => (catalog.tree && current ? findPath(catalog.tree, current.id) : []),
-    [catalog.tree, current],
-  );
+  const path = useMemo(() => (catalog.tree && current ? findPath(catalog.tree, current.id) : []), [catalog.tree, current]);
   const searching = query.trim().length > 0;
   const showingMarks = marksView && !recentView && !searching;
   const showingRecent = recentView && !searching;
-  const results = useMemo(
-    () => (index && searching ? searchCatalog(index, query) : null),
-    [index, searching, query],
-  );
+  const results = useMemo(() => (index && searching ? searchCatalog(index, query) : null), [index, searching, query]);
   const markedItems = useMemo(() => resolveBookmarks(bookmarks.items, index), [bookmarks.items, index]);
   const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
-  const bannerEvent = useMemo(() => nextUpcomingEvent(events.events), [events.events]);
-  const hint = auth.user ? libraryHint(auth.user.email) : "";
-  const screen = area === "study" ? "study" : area === "shrine" ? "shrine" : area === "calendar" ? "calendar" : area === "home" ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
+  const hint = auth.user && !hintHidden ? libraryHint(auth.user.email) : "";
+  const screen = area !== "library" ? area : !auth.ready ? "pending" : auth.user ? "library" : "gate";
+
+  const pomodoroToday = useMemo(() => listHistory(pomodoro.history).find((row) => row.label === "Hôm nay")?.count || 0, [pomodoro.history]);
+  const stats = useMemo(() => {
+    const now = new Date();
+    const thisMonth = events.events.filter((event) => {
+      const date = new Date(event.startsAt);
+      return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+    }).length;
+    const next = nextUpcomingEvent(events.events);
+    const days = next ? calendarDaysUntil(next.startsAt, Date.now()) : null;
+    return {
+      files: index ? index.files.length : null,
+      folders: index ? Math.max(index.folders.length - 1, 0) : null,
+      eventsThisMonth: thisMonth,
+      nextEventHint: next ? `${next.title} · ${days === 0 ? "hôm nay" : days === 1 ? "ngày mai" : `còn ${days} ngày`}` : "Chưa có sự kiện sắp tới",
+      workMinutes: pomodoro.settings.workMinutes,
+      marks: bookmarks.items.length,
+    };
+  }, [index, events.events, pomodoro.settings.workMinutes, bookmarks.items.length]);
 
   useEffect(() => {
     if (area !== "library" || !catalog.tree) return;
@@ -96,13 +138,16 @@ export default function App() {
     const requested = params.get("folder");
     if (!requested || findFolder(catalog.tree, requested)) return;
     setFolderId(catalog.tree.id);
-    writeLocationState({
-      library: true,
-      folderId: catalog.tree.id,
-      query: params.get("q") || "",
-      marks: params.get("marks") === "1",
-      recent: params.get("recent") === "1",
-    }, "replace");
+    writeLocationState(
+      {
+        library: true,
+        folderId: catalog.tree.id,
+        query: params.get("q") || "",
+        marks: params.get("marks") === "1",
+        recent: params.get("recent") === "1",
+      },
+      "replace",
+    );
   }, [area, catalog.tree]);
 
   const revealSkipRef = useRef(null);
@@ -131,7 +176,7 @@ export default function App() {
       setQuery(next.query);
       setMarksView(next.marks);
       setRecentView(next.recent);
-      setArea(next.study ? "study" : next.shrine ? "shrine" : next.calendar ? "calendar" : next.library ? "library" : "home");
+      setArea(areaFrom(next));
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -139,13 +184,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (desktop) setMobileOpen(false);
+    if (desktop) setNavOpen(false);
   }, [desktop]);
 
   useEffect(() => {
+    if (wide) setFolderPanelOpen(false);
+  }, [wide]);
+
+  useEffect(() => {
     const label = searching ? `Tìm “${query.trim()}”` : showingRecent ? "Gần đây" : showingMarks ? "Đã đánh dấu" : current?.name;
-    document.title = screen === "study" ? "Phòng học · RCUET Portal" : screen === "shrine" ? "Góc xin vía · RCUET Portal" : screen === "calendar" ? "Lịch sự kiện · RCUET Portal" : screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
+    const title = screen === "library" ? label : screen === "home" ? "" : PAGE_TITLES[screen];
+    document.title = title ? `${title} · RCUET Portal` : "RCUET Portal";
   }, [searching, showingMarks, showingRecent, query, current, screen]);
+
+  useEffect(() => {
+    if (screen !== "library" || !focusSearchSoon.current) return;
+    focusSearchSoon.current = false;
+    window.requestAnimationFrame(() => searchRef.current?.focus());
+  }, [screen, catalog.tree]);
 
   const changeQuery = useCallback(
     (value) => {
@@ -157,53 +213,27 @@ export default function App() {
     [folderId],
   );
 
-  useEffect(() => {
-    const onKey = (event) => {
-      const target = event.target;
-      const typing =
-        target instanceof HTMLElement &&
-        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-      if (event.key === "/" && screen === "library" && !event.metaKey && !event.ctrlKey && !event.altKey && !typing) {
-        event.preventDefault();
-        searchRef.current?.focus();
-        return;
-      }
-      if (event.key !== "Escape") return;
-      if (appearanceOpen) return;
-      if (contributeContext) {
-        setContributeContext(null);
-        return;
-      }
-      if (preview) {
-        setPreview(null);
-        return;
-      }
-      if (mobileOpen) {
-        setMobileOpen(false);
-        return;
-      }
-      if (query) changeQuery("");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, contributeContext, screen]);
-
-  const selectFolder = useCallback((id) => {
-    setFolderId(id);
-    setQuery("");
-    setMarksView(false);
-    setRecentView(false);
-    setMobileOpen(false);
-    setPreview(null);
-    recents.touch({ id, kind: "folder" });
-    writeLocationState({ library: true, folderId: id, query: "", marks: false, recent: false }, "push");
-  }, [recents]);
+  const selectFolder = useCallback(
+    (id) => {
+      setFolderId(id);
+      setQuery("");
+      setMarksView(false);
+      setRecentView(false);
+      setFolderPanelOpen(false);
+      setPreview(null);
+      recents.touch({ id, kind: "folder" });
+      writeLocationState({ library: true, folderId: id, query: "", marks: false, recent: false }, "push");
+    },
+    [recents],
+  );
 
   const openMarks = useCallback(() => {
+    setArea("library");
+    setNavOpen(false);
     setQuery("");
     setMarksView(true);
     setRecentView(false);
-    setMobileOpen(false);
+    setFolderPanelOpen(false);
     setPreview(null);
     writeLocationState({ library: true, folderId, query: "", marks: true, recent: false }, "push");
   }, [folderId]);
@@ -212,7 +242,7 @@ export default function App() {
     setQuery("");
     setRecentView(true);
     setMarksView(false);
-    setMobileOpen(false);
+    setFolderPanelOpen(false);
     setPreview(null);
     writeLocationState({ library: true, folderId, query: "", marks: false, recent: true }, "push");
   }, [folderId]);
@@ -226,199 +256,210 @@ export default function App() {
     [recents],
   );
 
-  const toggleExpanded = useCallback((id) => {
-    const closing = expanded.has(id);
-    // Selecting this folder would otherwise reopen it to reveal the path.
-    revealSkipRef.current = closing && id !== folderId ? id : null;
-    setExpanded((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, [expanded, folderId]);
+  const toggleExpanded = useCallback(
+    (id) => {
+      const closing = expanded.has(id);
+      // Selecting this folder would otherwise reopen it to reveal the path.
+      revealSkipRef.current = closing && id !== folderId ? id : null;
+      setExpanded((previous) => {
+        const next = new Set(previous);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
+    },
+    [expanded, folderId],
+  );
 
-  const showBrowser = screen === "library" && Boolean(catalog.tree && current && index);
   const summaryFor = useCallback((id) => index?.summaryById.get(id), [index]);
 
-  const goHome = useCallback(() => {
-    setArea("home");
-    setMobileOpen(false);
-    writeLocationState({ library: false }, "push");
+  const go = useCallback((next, location) => {
+    setArea(next);
+    setNavOpen(false);
+    setPreview(null);
+    writeLocationState(location, "push");
   }, []);
 
   const openLibrary = useCallback(() => {
-    setArea("library");
-    setMobileOpen(false);
-    writeLocationState({
-      library: true,
-      folderId,
-      query,
-      marks: marksView,
-      recent: recentView,
-    }, "push");
-  }, [folderId, query, marksView, recentView]);
+    go("library", { library: true, folderId, query, marks: marksView, recent: recentView });
+  }, [go, folderId, query, marksView, recentView]);
 
-  const openCalendar = useCallback((startsAt = 0) => {
-    setArea("calendar");
-    setMobileOpen(false);
-    if (startsAt) setFocusAt(startsAt);
-    writeLocationState({ calendar: true }, "push");
-  }, []);
+  const openCalendar = useCallback(
+    (startsAt = 0) => {
+      if (startsAt) setFocusAt(startsAt);
+      go("calendar", { calendar: true });
+    },
+    [go],
+  );
 
-  const openShrine = useCallback(() => {
-    setArea("shrine");
-    setMobileOpen(false);
-    writeLocationState({ shrine: true }, "push");
-  }, []);
+  const navigate = useCallback(
+    (id) => {
+      if (id === "home") go("home", { library: false });
+      else if (id === "library") openLibrary();
+      else if (id === "marks") openMarks();
+      else if (id === "calendar") openCalendar();
+      else if (id === "study") go("study", { study: true });
+      else if (id === "shrine") go("shrine", { shrine: true });
+      else if (id === "core") go("core", { core: true });
+    },
+    [go, openLibrary, openMarks, openCalendar],
+  );
 
-  const openStudy = useCallback(() => {
-    setArea("study");
-    setMobileOpen(false);
-    setPreview(null);
-    writeLocationState({ study: true }, "push");
-  }, []);
+  const openSearch = useCallback(() => {
+    setNavOpen(false);
+    if (screen === "library") {
+      searchRef.current?.focus();
+      return;
+    }
+    focusSearchSoon.current = true;
+    openLibrary();
+  }, [screen, openLibrary]);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTyping(event.target) && !appearanceOpen && !preview && !contributeContext) {
+        event.preventDefault();
+        openSearch();
+        return;
+      }
+      if (event.key !== "Escape") return;
+      if (appearanceOpen) return;
+      if (contributeContext) {
+        setContributeContext(null);
+        return;
+      }
+      if (preview) {
+        setPreview(null);
+        return;
+      }
+      if (folderPanelOpen) {
+        setFolderPanelOpen(false);
+        return;
+      }
+      if (screen === "library" && query) changeQuery("");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview, folderPanelOpen, query, changeQuery, appearanceOpen, contributeContext, screen, openSearch]);
+
+  const libraryActive = screen === "library" || screen === "gate" || screen === "pending";
+  const nav = [
+    { label: null, items: [{ id: "home", label: "Trang chủ", icon: Home, active: screen === "home" }] },
+    {
+      label: "Học tập",
+      items: [
+        { id: "library", label: "Thư viện", icon: Library, active: libraryActive, badge: index ? index.files.length : undefined },
+        { id: "study", label: "Phòng học", icon: Timer, active: screen === "study" },
+      ],
+    },
+    {
+      label: "Câu lạc bộ",
+      items: [
+        { id: "calendar", label: "Lịch sự kiện", icon: CalendarDays, active: screen === "calendar" },
+        { id: "shrine", label: "Góc xin vía", icon: Sparkles, active: screen === "shrine" },
+      ],
+    },
+  ];
+  if (core.isCore || screen === "core") {
+    nav.push({ label: "Ban điều hành", items: [{ id: "core", label: "Khu core", icon: ShieldCheck, active: screen === "core" }] });
+  }
+  const tabs = [
+    { id: "home", label: "Trang chủ", icon: Home, active: screen === "home" },
+    { id: "library", label: "Thư viện", icon: Library, active: libraryActive },
+    { id: "calendar", label: "Lịch", icon: CalendarDays, active: screen === "calendar" },
+    { id: "study", label: "Phòng học", icon: Timer, active: screen === "study" },
+    { id: "shrine", label: "Xin vía", icon: Sparkles, active: screen === "shrine" },
+  ];
+
+  const pomodoroInfo = {
+    label: formatCountdown(pomodoro.remaining),
+    status: pomodoro.status,
+    mode: pomodoro.mode,
+    today: pomodoroToday,
+    onOpen: () => navigate("study"),
+  };
+
+  const showBrowser = screen === "library" && Boolean(catalog.tree && current && index);
 
   return (
-    <div className="flex h-dvh flex-col">
-      <Header
+    <div className="flex h-dvh">
+      <AppSidebar
+        desktop={desktop}
+        mobileOpen={navOpen}
+        onCloseMobile={() => setNavOpen(false)}
+        onNavigate={(item) => navigate(item.id)}
+        nav={nav}
+        auth={auth}
+        pomodoro={pomodoroInfo}
+        onSearch={openSearch}
+        onSettings={() => {
+          setNavOpen(false);
+          setAppearanceOpen(true);
+        }}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onCustomize={() => setAppearanceOpen(true)}
-        onPomodoro={openStudy}
-        pomodoroOpen={screen === "study"}
-        pomodoroLabel={formatCountdown(pomodoro.remaining)}
-        auth={auth}
-        query={query}
-        onQuery={changeQuery}
-        savedAt={catalog.savedAt}
-        sourceUpdatedAt={catalog.sourceUpdatedAt}
-        refreshing={catalog.refreshing}
-        onRefresh={catalog.refresh}
-        onMenu={() => setMobileOpen(true)}
-        mobileOpen={mobileOpen}
-        searchDisabled={!catalog.tree}
-        inputRef={searchRef}
-        browsing={screen === "library"}
-        onHome={goHome}
-        area={screen === "study" ? "study" : screen === "gate" ? "gate" : screen === "library" ? "library" : screen === "calendar" ? "calendar" : screen === "shrine" ? "shrine" : "home"}
-        onLibrary={openLibrary}
-        onCalendar={() => openCalendar()}
-        onShrine={openShrine}
       />
-      {screen === "home" && (
-        <EventBanner event={bannerEvent} onOpen={() => openCalendar(bannerEvent?.startsAt || 0)} />
-      )}
-      {screen === "home" && <HomePage events={events} onEnter={openLibrary} onOpenCalendar={openCalendar} onOpenShrine={openShrine} notice={auth.error} />}
-      {screen === "calendar" && <CalendarPage events={events} focusAt={focusAt} />}
-      {screen === "shrine" && <ShrinePage />}
-      {screen === "study" && <StudyPage room={study} auth={auth} />}
-      {screen === "gate" && <LoginGate auth={auth} onHome={goHome} />}
-      {screen === "pending" && <Skeleton />}
 
-      {screen === "library" && !showBrowser && catalog.phase === "error" && (
-        <ErrorScreen message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
-      )}
-      {screen === "library" && !showBrowser && catalog.phase !== "error" && <Skeleton />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileTopBar title={PAGE_TITLES[screen]} onMenu={() => setNavOpen(true)} auth={auth} theme={theme} onToggleTheme={toggleTheme} />
 
-      {showBrowser && (
-        <div className="flex min-h-0 flex-1">
-          <Sidebar
+        {screen === "home" && (
+          <HomePage auth={auth} events={events} posts={posts} stats={stats} pomodoro={pomodoroInfo} onNavigate={navigate} onOpenCalendar={openCalendar} />
+        )}
+        {screen === "calendar" && <CalendarPage events={events} focusAt={focusAt} />}
+        {screen === "shrine" && <ShrinePage />}
+        {screen === "study" && <StudyPage room={study} auth={auth} />}
+        {screen === "core" && <CorePage auth={auth} core={core} posts={posts} clubEvents={clubEvents} />}
+        {screen === "gate" && <LoginGate auth={auth} onHome={() => navigate("home")} />}
+        {screen === "pending" && <Skeleton />}
+
+        {screen === "library" && !showBrowser && catalog.phase === "error" && (
+          <ErrorScreen message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
+        )}
+        {screen === "library" && !showBrowser && catalog.phase !== "error" && <Skeleton />}
+
+        {showBrowser && (
+          <LibraryPage
+            catalog={catalog}
             tree={catalog.tree}
-            currentId={current.id}
+            current={current}
+            path={path}
+            index={index}
             expanded={expanded}
             onToggle={toggleExpanded}
             onSelect={selectFolder}
-            mobileOpen={mobileOpen}
-            onClose={() => setMobileOpen(false)}
-            desktop={desktop}
+            wide={wide}
+            folderPanelOpen={folderPanelOpen}
+            onOpenFolderPanel={() => setFolderPanelOpen(true)}
+            onCloseFolderPanel={() => setFolderPanelOpen(false)}
             summaryFor={summaryFor}
-            fileCount={index.files.length}
-            folderCount={Math.max(index.folders.length - 1, 0)}
-            marksCount={bookmarks.items.length}
-            marksActive={showingMarks}
+            bookmarks={bookmarks}
+            recents={recents}
+            markedItems={markedItems}
+            recentItems={recentItems}
+            showingMarks={showingMarks}
+            showingRecent={showingRecent}
+            searching={searching}
+            results={results}
+            query={query}
+            onQuery={changeQuery}
+            searchRef={searchRef}
             onShowMarks={openMarks}
-            recentsCount={recents.items.length}
-            recentsActive={showingRecent}
             onShowRecents={openRecents}
-            onContribute={() => setContributeContext({ folderPath: path.map((node) => node.name).join(" / ") })}
+            onOpenFile={openFile}
+            onContribute={(folderPath) => setContributeContext({ folderPath })}
+            hint={hint}
+            onHideHint={() => setHintHidden(true)}
           />
-          <main className="scroll-thin min-w-0 flex-1 overflow-y-auto overscroll-contain pb-16 sm:pb-0">
-            {hint && !hintHidden && (
-              <p className="flex items-start gap-3 border-b border-surface-line bg-surface-card px-4 py-2 text-xs leading-5 text-slate-600 dark:text-slate-300 sm:px-6">
-                <span className="min-w-0 flex-1">{hint}</span>
-                <button type="button" className="shrink-0 font-medium text-accent-700 dark:text-accent-300" onClick={() => setHintHidden(true)}>
-                  Đóng
-                </button>
-              </p>
-            )}
-            <div className="panel-header sticky top-0 z-10 border-b border-surface-line bg-surface-header/95 px-4 py-3 backdrop-blur sm:px-6">
-              {searching && results ? (
-                <div>
-                  <h1 className="truncate text-sm font-semibold">Kết quả cho “{results.query}”</h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {results.folders.length} thư mục · {results.files.length} tài liệu
-                  </p>
-                </div>
-              ) : showingRecent ? (
-                <div>
-                  <h1 className="text-sm font-semibold">Gần đây</h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{recents.items.length} mục</p>
-                </div>
-              ) : showingMarks ? (
-                <div>
-                  <h1 className="text-sm font-semibold">Đã đánh dấu</h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{bookmarks.items.length} mục</p>
-                </div>
-              ) : (
-                <Breadcrumb path={path} onSelect={selectFolder} />
-              )}
-            </div>
-            <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
-              <SyncBanner message={catalog.syncError} onRetry={catalog.refresh} refreshing={catalog.refreshing} />
-              {searching && results ? (
-                <SearchResults
-                  results={results}
-                  onOpenFile={openFile}
-                  onOpenFolder={selectFolder}
-                  isMarked={bookmarks.has}
-                  onToggleMark={bookmarks.toggle}
-                />
-              ) : showingRecent ? (
-                <RecentList
-                  items={recentItems}
-                  onOpenFolder={selectFolder}
-                  onOpenFile={openFile}
-                  onRemove={recents.remove}
-                  onClear={recents.clear}
-                />
-              ) : showingMarks ? (
-                <MarkedList
-                  items={markedItems}
-                  onOpenFolder={selectFolder}
-                  onOpenFile={openFile}
-                  onToggle={bookmarks.toggle}
-                />
-              ) : (
-                <FolderBrowser
-                  folder={current}
-                  pathLabel={path.map((node) => node.name).join(" / ")}
-                  summary={index.summaryById.get(current.id)}
-                  summaryFor={summaryFor}
-                  onSelect={selectFolder}
-                  onOpenFile={openFile}
-                  isMarked={bookmarks.has}
-                  onToggleMark={bookmarks.toggle}
-                  onContribute={(folderPath) => setContributeContext({ folderPath })}
-                />
-              )}
-            </div>
-          </main>
-        </div>
-      )}
+        )}
+      </div>
+
+      <MobileTabBar tabs={tabs} onNavigate={(item) => navigate(item.id)} />
 
       {appearanceOpen && (
         <AppearanceDialog
+          theme={theme}
+          onToggleTheme={toggleTheme}
           palette={appearance.palette}
           onPalette={appearance.setPalette}
           backgroundUrl={appearance.backgroundUrl}
@@ -431,13 +472,7 @@ export default function App() {
           onClose={() => setAppearanceOpen(false)}
         />
       )}
-      {contributeContext && (
-        <ContributeDialog
-          folderPath={contributeContext.folderPath}
-          user={auth.user}
-          onClose={() => setContributeContext(null)}
-        />
-      )}
+      {contributeContext && <ContributeDialog folderPath={contributeContext.folderPath} user={auth.user} onClose={() => setContributeContext(null)} />}
       {preview && (
         <PreviewModal
           file={preview}
