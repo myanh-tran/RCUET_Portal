@@ -69,8 +69,43 @@ Trên Vercel, thêm các biến này trong Project Settings → Environment Vari
 ### Bật Firestore trước khi merge/deploy
 
 1. Mở Firebase Console của project hiện có → Firestore Database → Create database (production mode).
-2. Mở Rules, tích hợp riêng khối `match /studyLeaderboard/{uid}` trong `firestore.study.rules` vào bên trong `match /databases/{database}/documents` hiện tại. Không xóa luật của các collection đang dùng, không giữ luật wildcard cho phép ghi tùy ý. Với database mới chỉ dùng bảng này, có thể dùng toàn bộ file.
+2. Mở Rules và dán nội dung `firestore.rules` (gồm bảng xếp hạng Pomodoro và khu core). Nếu database đã có luật cho collection khác, giữ lại các khối đó; không giữ luật wildcard cho phép ghi tùy ý.
 3. Publish Rules, kiểm tra bằng Firebase Emulator/Rules Playground và hai tài khoản thử: không được sửa điểm người khác, tăng thời gian vượt heartbeat hoặc chạy hai phiên đồng thời.
 4. Kiểm tra bản Vercel Preview: Start → Pause → Resume; reset giữa phiên; chạy hai tab/tài khoản; ngắt mạng; đổi tab nội bộ; lọc ngày/tuần/tháng. Chỉ merge khi các kiểm tra đạt.
 
 Không cần thêm biến môi trường: web dùng cùng Firebase project như Authentication. Chỉ tạo database/rules khi đã xác nhận quyền truy cập và chính sách dữ liệu của CLB.
+
+## Khu core
+
+Trang `?core=1` (tab **Core** hiện ra khi tài khoản là core) cho ban core:
+
+- **Bài đăng**: viết, sửa, xóa. Bài hiện công khai ở trang chủ.
+- **Sự kiện**: thêm, sửa, xóa. Hiện trên lịch cùng sự kiện từ Google Sheet; sự kiện trong Sheet vẫn sửa trong Sheet.
+- **File nội bộ**: lưu link file quan trọng (nhân sự, biên bản, kế hoạch, tài chính…). Chỉ core đọc được danh sách. File vẫn nằm trên Drive, nên chia sẻ file trên Drive cho riêng ban core.
+- **Thành viên core**: thêm hoặc gỡ email core. Không tự gỡ được chính mình.
+
+Quyền được kiểm tra bằng Firestore Rules trong `firestore.rules`, không chỉ ẩn nút trên giao diện.
+
+### Thêm core đầu tiên
+
+1. Publish `firestore.rules` như mục trên.
+2. Firebase Console → Firestore → Start collection `coreMembers`.
+3. Document ID là email Google viết thường (ví dụ `ten@vnu.edu.vn`), thêm field `name` (string), `addedBy` (string), `addedAt` (timestamp).
+4. Đăng nhập web bằng email đó, mở `?core=1`. Từ đây core thêm người khác ngay trên web.
+
+### Thử trên máy với Firebase Emulator
+
+Chạy Firebase giả ngay trên máy (đăng nhập và Firestore, dùng đúng `firestore.rules`), không đụng tới project thật của CLB. Cần Java 21 trở lên.
+
+```bash
+npm run emulators         # cửa sổ 1: Auth 9099, Firestore 8080, giao diện quản lý http://127.0.0.1:4000
+npm run seed:emulators    # cửa sổ 2, chạy một lần mỗi khi bật emulator
+npm run dev:emulator      # web dùng emulator, mở http://127.0.0.1:5173
+```
+
+Bấm **Đăng nhập**, cửa sổ Google giả hiện ra, chọn một tài khoản:
+
+- `admin@rcuet.test`: thành viên core, vào được Khu core.
+- `thanhvien@rcuet.test`: thành viên thường, bị chặn khỏi Khu core.
+
+Dữ liệu emulator mất khi tắt; chạy lại `npm run seed:emulators` để có bài đăng, sự kiện và file mẫu. `npm run dev` vẫn dùng cấu hình Firebase thật trong `.env`.

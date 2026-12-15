@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /studyLeaderboard/{uid} {
+      function own() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function valid(d) {
+        return d.keys().hasAll(['name','sessionId','status','totalMs','days','startedAt','updatedAt'])
+          && d.keys().hasOnly(['name','sessionId','status','totalMs','days','startedAt','updatedAt'])
+          && d.name is string && d.name.size() <= 200
+          && d.name == request.auth.token.get('name', 'Thành viên')
+          && d.sessionId is string && d.sessionId.size() == 36
+          && d.status in ['focus','break','idle']
+          && d.totalMs is int && d.totalMs >= 0
+          && d.days is map && d.startedAt is timestamp
+          && d.updatedAt == request.time;
+      }
+      function day() {
+        return string(int((request.time.toMillis() + 25200000) / 86400000));
+      }
+      function begin(d, old) {
+        return d.sessionId != old.sessionId
+          && (old.status == 'idle' || request.time >= old.updatedAt + duration.value(65, 's'))
+          && d.status in ['focus','break'] && d.startedAt == request.time
+          && d.totalMs == old.totalMs && d.days == old.days;
+      }
+      function advance(d, old) {
+        let delta = d.totalMs - old.totalMs;
+        let key = day();
+        return d.sessionId == old.sessionId && d.startedAt == old.startedAt
+          && old.status in ['focus','break'] && d.status in [old.status,'idle']
+          && request.time < old.updatedAt + duration.value(65, 's')
+          && delta >= 0 && delta <= request.time.toMillis() - old.updatedAt.toMillis()
+          && (old.status == 'focus' || delta == 0)
+          && (delta == 0 ? d.days == old.days :
+            d.days.diff(old.days).affectedKeys().hasOnly([key])
+            && d.days.get(key, -1) == old.days.get(key, 0) + delta);
+      }
+      allow read: if request.auth != null;
+      allow create: if own() && valid(request.resource.data)
+        && request.resource.data.status == 'focus'
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.totalMs == 0 && request.resource.data.days.size() == 0;
+      allow update: if own() && valid(request.resource.data)
+        && (begin(request.resource.data, resource.data) || advance(request.resource.data, resource.data));
+      allow delete: if own();
+    }
+
+    // ---- Ban core: ai có email trong coreMembers thì là core ----
+    function isCore() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/coreMembers/$(request.auth.token.email.lower()));
+    }
+    function textOk(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+    function created(d) {
+      return d.createdBy == request.auth.uid
+        && textOk(d.createdByName, 0, 200)
+        && d.createdAt == request.time
+        && d.updatedAt == request.time
+        && textOk(d.updatedBy, 0, 200);
+    }
+    function edited(d, old) {
+      return d.createdBy == old.createdBy
+        && d.createdByName == old.createdByName
+        && d.createdAt == old.createdAt
+        && d.updatedAt == request.time
+        && textOk(d.updatedBy, 0, 200);
+    }
+
+    match /coreMembers/{email} {
+      allow read: if isCore()
+        || (request.auth != null && request.auth.token.email.lower() == email);
+      allow create: if isCore()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['name','addedBy','addedAt'])
+        && request.resource.data.keys().hasAll(['name','addedBy','addedAt'])
+        && textOk(request.resource.data.name, 0, 200)
+        && request.resource.data.addedBy == request.auth.token.email.lower()
+        && request.resource.data.addedAt == request.time;
+      allow delete: if isCore() && email != request.auth.token.email.lower();
+    }
+
+    match /posts/{id} {
+      function post(d) {
+        return d.keys().hasOnly(['title','body','createdBy','createdByName','createdAt','updatedAt','updatedBy'])
+          && textOk(d.title, 1, 200) && textOk(d.body, 1, 20000);
+      }
+      allow read: if true;
+      allow create: if isCore() && post(request.resource.data) && created(request.resource.data);
+      allow update: if isCore() && post(request.resource.data) && edited(request.resource.data, resource.data);
+      allow delete: if isCore();
+    }
+
+    match /clubEvents/{id} {
+      function clubEvent(d) {
+        return d.keys().hasOnly(['title','date','time','place','description','createdBy','createdByName','createdAt','updatedAt','updatedBy'])
+          && textOk(d.title, 1, 200)
+          && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.time is string && d.time.matches('([0-9]{2}:[0-9]{2})?')
+          && textOk(d.place, 0, 200) && textOk(d.description, 0, 2000);
+      }
+      allow read: if true;
+      allow create: if isCore() && clubEvent(request.resource.data) && created(request.resource.data);
+      allow update: if isCore() && clubEvent(request.resource.data) && edited(request.resource.data, resource.data);
+      allow delete: if isCore();
+    }
+
+    match /coreFiles/{id} {
+      function coreFile(d) {
+        return d.keys().hasOnly(['name','url','category','note','createdBy','createdByName','createdAt','updatedAt','updatedBy'])
+          && textOk(d.name, 1, 200)
+          && textOk(d.url, 9, 2000) && d.url.matches('https://.+')
+          && d.category in ['Nhân sự','Biên bản họp','Kế hoạch','Tài chính','Khác']
+          && textOk(d.note, 0, 1000);
+      }
+      allow read: if isCore();
+      allow create: if isCore() && coreFile(request.resource.data) && created(request.resource.data);
+      allow update: if isCore() && coreFile(request.resource.data) && edited(request.resource.data, resource.data);
+      allow delete: if isCore();
+    }
+  }
+}

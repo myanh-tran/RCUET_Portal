@@ -7,15 +7,17 @@ export function readLocationState() {
   const study = params.get("study") === "1";
   const shrine = !study && params.get("shrine") === "1";
   const calendar = !study && !shrine && params.get("calendar") === "1";
-  const library = !study && !shrine && !calendar && (params.get("library") === "1" || Boolean(folderId) || Boolean(query.trim()) || marks || recent);
-  return { study, shrine, calendar, library, folderId, query, marks, recent };
+  const core = !study && !shrine && !calendar && params.get("core") === "1";
+  const library = !study && !shrine && !calendar && !core && (params.get("library") === "1" || Boolean(folderId) || Boolean(query.trim()) || marks || recent);
+  return { study, shrine, calendar, core, library, folderId, query, marks, recent };
 }
 
-export function writeLocationState({ study = false, shrine = false, calendar = false, library = false, folderId, query, marks = false, recent = false }, mode) {
+export function writeLocationState({ study = false, shrine = false, calendar = false, core = false, library = false, folderId, query, marks = false, recent = false }, mode) {
   const url = new URL(window.location.href);
   url.searchParams.delete("shrine");
   url.searchParams.delete("study");
   url.searchParams.delete("calendar");
+  url.searchParams.delete("core");
   url.searchParams.delete("library");
   url.searchParams.delete("folder");
   url.searchParams.delete("q");
@@ -27,6 +29,8 @@ export function writeLocationState({ study = false, shrine = false, calendar = f
     url.searchParams.set("shrine", "1");
   } else if (calendar) {
     url.searchParams.set("calendar", "1");
+  } else if (core) {
+    url.searchParams.set("core", "1");
   } else if (library) {
     url.searchParams.set("library", "1");
     if (folderId) url.searchParams.set("folder", folderId);
@@ -38,7 +42,7 @@ export function writeLocationState({ study = false, shrine = false, calendar = f
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (next === current) return;
-  const state = { study, shrine, calendar, library, folderId: folderId || null, query: String(query || "").trim() };
+  const state = { study, shrine, calendar, core, library, folderId: folderId || null, query: String(query || "").trim() };
   if (mode === "push") window.history.pushState(state, "", next);
   else window.history.replaceState(state, "", next);
 }

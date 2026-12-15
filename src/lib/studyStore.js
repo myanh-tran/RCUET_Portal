@@ -1,5 +1,5 @@
-import { getFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp } from "firebase/firestore";
-import { getFirebaseAuth } from "./firebaseApp.js";
+import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from "firebase/firestore";
+import { getFirebaseAuth, getFirebaseDb } from "./firebaseApp.js";
 import { dayKey, LEASE_MS } from "./studyTime.js";
 
 const COLLECTION = "studyLeaderboard";
@@ -7,7 +7,7 @@ const COLLECTION = "studyLeaderboard";
 function database() {
   const auth = getFirebaseAuth();
   if (!auth?.currentUser) throw new Error("Hãy đăng nhập bằng Google.");
-  return getFirestore(auth.app);
+  return getFirebaseDb();
 }
 
 export function listenToStudyRoom(onChange, onError) {
