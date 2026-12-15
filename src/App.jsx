@@ -10,7 +10,7 @@ import { LoginGate } from "./components/LoginGate.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
 import { MarkedList } from "./components/MarkedList.jsx";
-import { PomodoroPanel } from "./components/PomodoroPanel.jsx";
+import { AfkCheck, StudyPage } from "./components/StudyPage.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
 import { RecentList } from "./components/RecentList.jsx";
 import { SearchResults } from "./components/SearchResults.jsx";
@@ -25,6 +25,7 @@ import { useEvents } from "./hooks/useEvents.js";
 import { useGoogleAuth } from "./hooks/useGoogleAuth.js";
 import { useMediaQuery } from "./hooks/useMediaQuery.js";
 import { usePomodoro } from "./hooks/usePomodoro.js";
+import { useStudyRoom } from "./hooks/useStudyRoom.js";
 import { useRecents } from "./hooks/useRecents.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { resolveBookmarks } from "./lib/bookmarks.js";
@@ -45,7 +46,6 @@ export default function App() {
   const recents = useRecents();
   const pomodoro = usePomodoro();
   const auth = useGoogleAuth();
-  const [pomodoroOpen, setPomodoroOpen] = useState(false);
   const desktop = useMediaQuery("(min-width: 1024px)");
   const searchRef = useRef(null);
   const [folderId, setFolderId] = useState(() => readLocationState().folderId);
@@ -57,11 +57,13 @@ export default function App() {
   const [expanded, setExpanded] = useState(() => new Set());
   const [area, setArea] = useState(() => {
     const location = readLocationState();
+    if (location.study) return "study";
     if (location.shrine) return "shrine";
     if (location.calendar) return "calendar";
     if (location.library) return "library";
     return "home";
   });
+  const study = useStudyRoom(pomodoro, auth, area === "study");
   const [focusAt, setFocusAt] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
   const [contributeContext, setContributeContext] = useState(null);
@@ -86,7 +88,7 @@ export default function App() {
   const recentItems = useMemo(() => resolveRecents(recents.items, index), [recents.items, index]);
   const bannerEvent = useMemo(() => nextUpcomingEvent(events.events), [events.events]);
   const hint = auth.user ? libraryHint(auth.user.email) : "";
-  const screen = area === "shrine" ? "shrine" : area === "calendar" ? "calendar" : area === "home" ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
+  const screen = area === "study" ? "study" : area === "shrine" ? "shrine" : area === "calendar" ? "calendar" : area === "home" ? "home" : !auth.ready ? "pending" : auth.user ? "library" : "gate";
 
   useEffect(() => {
     if (area !== "library" || !catalog.tree) return;
@@ -129,7 +131,7 @@ export default function App() {
       setQuery(next.query);
       setMarksView(next.marks);
       setRecentView(next.recent);
-      setArea(next.shrine ? "shrine" : next.calendar ? "calendar" : next.library ? "library" : "home");
+      setArea(next.study ? "study" : next.shrine ? "shrine" : next.calendar ? "calendar" : next.library ? "library" : "home");
       setPreview(null);
     };
     window.addEventListener("popstate", onPop);
@@ -142,7 +144,7 @@ export default function App() {
 
   useEffect(() => {
     const label = searching ? `Tìm “${query.trim()}”` : showingRecent ? "Gần đây" : showingMarks ? "Đã đánh dấu" : current?.name;
-    document.title = screen === "shrine" ? "Góc xin vía · RCUET Portal" : screen === "calendar" ? "Lịch sự kiện · RCUET Portal" : screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
+    document.title = screen === "study" ? "Phòng học · RCUET Portal" : screen === "shrine" ? "Góc xin vía · RCUET Portal" : screen === "calendar" ? "Lịch sự kiện · RCUET Portal" : screen === "gate" ? "Đăng nhập · RCUET Portal" : screen === "home" ? "RCUET Portal" : label ? `${label} · RCUET Portal` : "RCUET Portal";
   }, [searching, showingMarks, showingRecent, query, current, screen]);
 
   const changeQuery = useCallback(
@@ -172,10 +174,6 @@ export default function App() {
         setContributeContext(null);
         return;
       }
-      if (pomodoroOpen) {
-        setPomodoroOpen(false);
-        return;
-      }
       if (preview) {
         setPreview(null);
         return;
@@ -188,7 +186,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, contributeContext, pomodoroOpen, screen]);
+  }, [preview, mobileOpen, query, changeQuery, appearanceOpen, contributeContext, screen]);
 
   const selectFolder = useCallback((id) => {
     setFolderId(id);
@@ -274,14 +272,21 @@ export default function App() {
     writeLocationState({ shrine: true }, "push");
   }, []);
 
+  const openStudy = useCallback(() => {
+    setArea("study");
+    setMobileOpen(false);
+    setPreview(null);
+    writeLocationState({ study: true }, "push");
+  }, []);
+
   return (
     <div className="flex h-dvh flex-col">
       <Header
         theme={theme}
         onToggleTheme={toggleTheme}
         onCustomize={() => setAppearanceOpen(true)}
-        onPomodoro={() => setPomodoroOpen((open) => !open)}
-        pomodoroOpen={pomodoroOpen}
+        onPomodoro={openStudy}
+        pomodoroOpen={screen === "study"}
         pomodoroLabel={formatCountdown(pomodoro.remaining)}
         auth={auth}
         query={query}
@@ -296,7 +301,7 @@ export default function App() {
         inputRef={searchRef}
         browsing={screen === "library"}
         onHome={goHome}
-        area={screen === "gate" ? "gate" : screen === "library" ? "library" : screen === "calendar" ? "calendar" : screen === "shrine" ? "shrine" : "home"}
+        area={screen === "study" ? "study" : screen === "gate" ? "gate" : screen === "library" ? "library" : screen === "calendar" ? "calendar" : screen === "shrine" ? "shrine" : "home"}
         onLibrary={openLibrary}
         onCalendar={() => openCalendar()}
         onShrine={openShrine}
@@ -307,6 +312,7 @@ export default function App() {
       {screen === "home" && <HomePage events={events} onEnter={openLibrary} onOpenCalendar={openCalendar} onOpenShrine={openShrine} notice={auth.error} />}
       {screen === "calendar" && <CalendarPage events={events} focusAt={focusAt} />}
       {screen === "shrine" && <ShrinePage />}
+      {screen === "study" && <StudyPage room={study} auth={auth} />}
       {screen === "gate" && <LoginGate auth={auth} onHome={goHome} />}
       {screen === "pending" && <Skeleton />}
 
@@ -411,7 +417,7 @@ export default function App() {
         </div>
       )}
 
-      {pomodoroOpen && <PomodoroPanel timer={pomodoro} onClose={() => setPomodoroOpen(false)} />}
+      <AfkCheck room={study} />
       {appearanceOpen && (
         <AppearanceDialog
           palette={appearance.palette}

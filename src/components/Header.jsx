@@ -63,6 +63,10 @@ export function Header({
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Xin vía</span>
       </button>
+      <button type="button" className={tabClass(area === "study")} onClick={onPomodoro} aria-label="Pomodoro" aria-current={area === "study" ? "page" : undefined}>
+        <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Pomodoro</span>
+      </button>
     </>
   );
 

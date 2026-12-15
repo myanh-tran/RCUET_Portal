@@ -56,3 +56,21 @@ Trên Vercel, thêm các biến này trong Project Settings → Environment Vari
 4. Thêm biến `VITE_FIREBASE_*` nếu bật đăng nhập Google. Bấm **Deploy**.
 
 `vercel.json` đã khai báo build Vite và rewrite mọi đường dẫn về `index.html`. Vercel ưu tiên file tĩnh có sẵn (JS, CSS, favicon) trước khi áp rewrite, nên deep link `?folder=` và `?q=` vẫn mở được ứng dụng.
+
+## Phòng học Pomodoro
+
+- Mở tab Pomodoro hoặc `?study=1`, đăng nhập Google rồi bắt đầu một phiên học.
+- Bảng xếp hạng chỉ tạo hồ sơ khi bắt đầu phiên tập trung. Tên lấy từ tài khoản Google, không lưu email. Mọi người đã đăng nhập có thể đọc bảng.
+- Thời gian tập trung được cộng theo heartbeat khoảng 20 giây và khi dừng/đặt lại; thời gian nghỉ, chờ xác nhận AFK và mất kết nối dài không tính. Ngày/tuần/tháng dùng giờ Việt Nam, tuần bắt đầu thứ Hai.
+- Sau 8–12 phút tập trung, timer tạm dừng và yêu cầu xác nhận. Người học có thể đọc tài liệu hoặc học trên giấy giữa các lần xác nhận; không theo dõi bàn phím/chuột.
+- Một tài khoản chỉ có một phiên đang hoạt động; tài khoản mất kết nối sẽ hết hạn sau 65 giây. Không thể chống hoàn toàn người cố ý sửa client hoặc tự động bấm xác nhận; cần xác thực phía máy chủ nếu dùng cho mục đích có thưởng.
+- Đóng/reload tab hoặc mất mạng đột ngột có thể mất phần thời gian chưa gửi heartbeat cuối; không tự bù thời gian offline. Đồng hồ tiếp tục khi chuyển giữa các trang trong cùng Portal.
+
+### Bật Firestore trước khi merge/deploy
+
+1. Mở Firebase Console của project hiện có → Firestore Database → Create database (production mode).
+2. Mở Rules, tích hợp riêng khối `match /studyLeaderboard/{uid}` trong `firestore.study.rules` vào bên trong `match /databases/{database}/documents` hiện tại. Không xóa luật của các collection đang dùng, không giữ luật wildcard cho phép ghi tùy ý. Với database mới chỉ dùng bảng này, có thể dùng toàn bộ file.
+3. Publish Rules, kiểm tra bằng Firebase Emulator/Rules Playground và hai tài khoản thử: không được sửa điểm người khác, tăng thời gian vượt heartbeat hoặc chạy hai phiên đồng thời.
+4. Kiểm tra bản Vercel Preview: Start → Pause → Resume; reset giữa phiên; AFK; chạy hai tab/tài khoản; ngắt mạng; đổi tab nội bộ; lọc ngày/tuần/tháng. Chỉ merge khi các kiểm tra đạt.
+
+Không cần thêm biến môi trường: web dùng cùng Firebase project như Authentication. Chỉ tạo database/rules khi đã xác nhận quyền truy cập và chính sách dữ liệu của CLB.
