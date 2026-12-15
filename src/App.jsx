@@ -10,7 +10,7 @@ import { LoginGate } from "./components/LoginGate.jsx";
 import { FolderBrowser } from "./components/FolderBrowser.jsx";
 import { Header } from "./components/Header.jsx";
 import { MarkedList } from "./components/MarkedList.jsx";
-import { AfkCheck, StudyPage } from "./components/StudyPage.jsx";
+import { StudyPage } from "./components/StudyPage.jsx";
 import { PreviewModal } from "./components/PreviewModal.jsx";
 import { RecentList } from "./components/RecentList.jsx";
 import { SearchResults } from "./components/SearchResults.jsx";
@@ -417,7 +417,6 @@ export default function App() {
         </div>
       )}
 
-      <AfkCheck room={study} />
       {appearanceOpen && (
         <AppearanceDialog
           palette={appearance.palette}

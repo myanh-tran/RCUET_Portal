@@ -7,10 +7,6 @@ export function dayKey(now = Date.now()) {
   return String(Math.floor((now + VN_OFFSET) / DAY_MS));
 }
 
-export function afkDelay(random = Math.random) {
-  return (8 * 60 + Math.floor(random() * 241)) * 1000;
-}
-
 export function sessionStatus(row, now = Date.now()) {
   const updated = row?.updatedAt?.toMillis?.() || 0;
   return now - updated < LEASE_MS && ["focus", "break"].includes(row.status) ? row.status : "idle";
@@ -18,7 +14,7 @@ export function sessionStatus(row, now = Date.now()) {
 
 export function creditFor(run, at) {
   if (run.mode !== "work") return 0;
-  const elapsed = Math.min(at, run.deadline, run.checkAt) - run.last;
+  const elapsed = Math.min(at, run.deadline) - run.last;
   return Math.max(0, Math.min(LEASE_MS, Math.floor(elapsed)));
 }
 

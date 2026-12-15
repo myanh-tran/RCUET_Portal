@@ -1,18 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { afkDelay, creditFor, dayKey, sessionStatus, studyTotal } from "./studyTime.js";
+import { creditFor, dayKey, sessionStatus, studyTotal } from "./studyTime.js";
 
-test("focus credits partial work, but never breaks or unverified AFK time", () => {
-  const run = { mode: "work", last: 1000, deadline: 50000, checkAt: 30000 };
+test("focus credits partial work, but never breaks or beyond the deadline", () => {
+  const run = { mode: "work", last: 1000, deadline: 50000 };
   assert.equal(creditFor(run, 16000), 15000);
-  assert.equal(creditFor(run, 40000), 29000);
+  assert.equal(creditFor(run, 40000), 39000);
   assert.equal(creditFor({ ...run, mode: "break" }, 16000), 0);
   assert.equal(creditFor({ ...run, deadline: 10000 }, 16000), 9000);
   assert.equal(creditFor(run, 500), 0);
-});
-test("AFK prompt varies from 8 to 12 minutes", () => {
-  assert.equal(afkDelay(() => 0), 480000);
-  assert.equal(afkDelay(() => 0.9999), 720000);
 });
 test("presence expires when the lease stops renewing", () => {
   const row = { status: "focus", updatedAt: { toMillis: () => 100000 } };

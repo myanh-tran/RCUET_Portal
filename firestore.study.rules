@@ -33,7 +33,6 @@ service cloud.firestore {
           && request.time < old.updatedAt + duration.value(65, 's')
           && delta >= 0 && delta <= request.time.toMillis() - old.updatedAt.toMillis()
           && (old.status == 'focus' || delta == 0)
-          && (old.status != 'focus' || request.time <= old.startedAt + duration.value(13, 'm'))
           && (delta == 0 ? d.days == old.days :
             d.days.diff(old.days).affectedKeys().hasOnly([key])
             && d.days.get(key, -1) == old.days.get(key, 0) + delta);

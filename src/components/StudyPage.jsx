@@ -16,7 +16,7 @@ export function StudyPage({ room, auth }) {
   })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "vi") || a.id.localeCompare(b.id));
   const active = ranked.filter((row) => row.presence === "focus").length;
   const me = rows.find((row) => row.id === auth.user?.uid);
-  const locked = busy || running || room.checking;
+  const locked = busy || running;
 
   if (!auth.user) return (
     <main className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 pb-20 pt-8">
@@ -48,15 +48,15 @@ export function StudyPage({ room, auth }) {
               <p className="text-sm font-semibold text-accent-700 dark:text-accent-300">{timer.mode === "work" ? "Tập trung" : "Nghỉ ngơi"}</p>
               <div className="mx-auto my-6 flex aspect-square w-full max-w-[17rem] flex-col items-center justify-center rounded-full border-4 border-accent-400/40 bg-surface-page">
                 <p className="font-mono text-5xl font-semibold tabular-nums tracking-tight sm:text-6xl">{formatCountdown(timer.remaining)}</p>
-                <p className="mt-2 text-xs text-slate-500">{room.checking ? "Chờ xác nhận" : running ? "Đang chạy" : "Tạm dừng / sẵn sàng"}</p>
+                <p className="mt-2 text-xs text-slate-500">{running ? "Đang chạy" : "Tạm dừng / sẵn sàng"}</p>
               </div>
               <div className="flex justify-center gap-2">
-                <button type="button" className="btn-primary min-w-32" disabled={busy || room.checking}
+                <button type="button" className="btn-primary min-w-32" disabled={busy}
                   onClick={running ? timer.pause : timer.start}>
                   {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   {running ? "Tạm dừng" : "Bắt đầu"}
                 </button>
-                <button type="button" className="btn" disabled={busy || room.checking} onClick={timer.reset}><RotateCcw className="h-4 w-4" /> Đặt lại</button>
+                <button type="button" className="btn" disabled={busy} onClick={timer.reset}><RotateCcw className="h-4 w-4" /> Đặt lại</button>
               </div>
               {error && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
             </div>
@@ -69,7 +69,7 @@ export function StudyPage({ room, auth }) {
               </label>
             </div>
             <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={timer.settings.sound} onChange={(e) => timer.setSound(e.target.checked)} /> Âm thanh khi hết giờ</label>
-            <p className="mt-4 border-t border-surface-line pt-4 text-sm text-slate-500">Hôm nay: <strong>{formatStudyTime(studyTotal(me || {}, "day", now))}</strong> học đã đồng bộ. Khi bắt đầu, tên Google của bạn xuất hiện với những người đã đăng nhập. Timer sẽ yêu cầu xác nhận ngẫu nhiên sau 8–12 phút tập trung.</p>
+            <p className="mt-4 border-t border-surface-line pt-4 text-sm text-slate-500">Hôm nay: <strong>{formatStudyTime(studyTotal(me || {}, "day", now))}</strong> học đã đồng bộ. Khi bắt đầu, tên Google của bạn xuất hiện với những người đã đăng nhập.</p>
           </section>
           <section className="rounded-3xl border border-surface-line bg-surface-card p-4 shadow-card sm:p-6">
             <h2 className="flex items-center gap-2 text-xl font-semibold"><Trophy className="h-5 w-5 text-accent-700 dark:text-accent-300" /> Bảng xếp hạng</h2>
@@ -94,20 +94,5 @@ export function StudyPage({ room, auth }) {
         </div>
       </div>
     </main>
-  );
-}
-
-export function AfkCheck({ room }) {
-  if (!room.checking) return null;
-  return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="afk-title">
-      <section className="w-full max-w-sm rounded-3xl border border-surface-line bg-surface-card p-6 text-center shadow-card">
-        <Timer className="mx-auto mb-3 h-10 w-10 text-accent-700 dark:text-accent-300" />
-        <h2 id="afk-title" className="text-xl font-semibold">Bạn vẫn đang học chứ?</h2>
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Timer đã tạm dừng. Xác nhận để tiếp tục; thời gian chờ sẽ không được cộng.</p>
-        <button className="btn-primary mt-6 w-full" onClick={room.confirm} disabled={room.busy}>Mình vẫn đang học</button>
-        <button className="btn mt-2 w-full" onClick={room.dismiss} disabled={room.busy}>Dừng học</button>
-      </section>
-    </div>
   );
 }

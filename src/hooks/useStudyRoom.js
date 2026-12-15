@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { claimStudySession, listenToStudyRoom, updateStudySession } from "../lib/studyStore.js";
-import { afkDelay, creditFor, HEARTBEAT_MS, LEASE_MS } from "../lib/studyTime.js";
+import { creditFor, HEARTBEAT_MS, LEASE_MS } from "../lib/studyTime.js";
 
 function explain(error) {
   if (error?.code === "permission-denied") return "Không thể đồng bộ phiên học. Kiểm tra Firestore Rules hoặc thử lại sau.";
@@ -15,7 +15,6 @@ export function useStudyRoom(timer, auth, visible) {
   const writing = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [checking, setChecking] = useState(false);
   const [rows, setRows] = useState([]);
   const [boardError, setBoardError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -76,7 +75,6 @@ export function useStudyRoom(timer, auth, visible) {
     if (active.remaining <= 0) return;
     writing.current = true;
     setBusy(true);
-    setChecking(false);
     setError("");
     try {
       const id = crypto.randomUUID();
@@ -87,7 +85,6 @@ export function useStudyRoom(timer, auth, visible) {
       current.current = {
         id, user, mode: active.mode, last: at,
         deadline: at + active.remaining * 1000,
-        checkAt: active.mode === "work" ? at + afkDelay() : Infinity,
       };
       active.start();
     } catch (reason) {
@@ -104,7 +101,6 @@ export function useStudyRoom(timer, auth, visible) {
     if (reset) active.reset();
     else active.pause();
     if (current.current) void sync(true, performance.now());
-    setChecking(false);
   }, [sync]);
 
   useEffect(() => {
@@ -114,10 +110,6 @@ export function useStudyRoom(timer, auth, visible) {
       const at = performance.now();
       if (at >= run.deadline) {
         void sync(true, run.deadline);
-      } else if (at >= run.checkAt) {
-        latest.current.timer.pause();
-        setChecking(true);
-        void sync(true, run.checkAt);
       } else if (at - run.last >= HEARTBEAT_MS) {
         void sync(false, at);
       }
@@ -129,7 +121,6 @@ export function useStudyRoom(timer, auth, visible) {
     if (current.current && current.current.user.uid !== uid) {
       current.current = null;
       timer.reset();
-      setChecking(false);
     }
   }, [uid, timer.reset]);
 
@@ -142,8 +133,6 @@ export function useStudyRoom(timer, auth, visible) {
 
   return {
     timer: { ...timer, start, pause: () => stop(), reset: () => stop(true) },
-    rows, now, busy, error, boardError, loading, checking,
-    confirm: start,
-    dismiss: () => setChecking(false),
+    rows, now, busy, error, boardError, loading,
   };
 }
