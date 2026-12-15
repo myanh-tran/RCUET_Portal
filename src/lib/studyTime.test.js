@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { creditFor, dayKey, sessionStatus, studyTotal } from "./studyTime.js";
+import { creditFor, dayKey, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
 
 test("focus credits partial work, but never breaks or beyond the deadline", () => {
   const run = { mode: "work", last: 1000, deadline: 50000 };
@@ -28,4 +28,19 @@ test("daily, weekly, monthly, all-time totals use Vietnam calendar boundaries", 
   assert.equal(studyTotal(row, "month", monday), 5000);
   assert.equal(studyTotal(row, "all", monday), 10000);
   assert.notEqual(dayKey(Date.parse("2026-12-14T16:59:59Z")), dayKey(Date.parse("2026-12-14T17:00:00Z")));
+});
+
+test("a tick heartbeats on time and renews after the page slept past the lease", () => {
+  const run = { last: 1000, lastWall: 50000, deadline: 1000000, retryAt: 0, lapsed: false };
+  assert.equal(syncAction(run, 1000 + HEARTBEAT_MS - 1, 50000 + HEARTBEAT_MS - 1), "idle");
+  assert.equal(syncAction(run, 1000 + HEARTBEAT_MS, 50000 + HEARTBEAT_MS), "heartbeat");
+  // Frozen tab or sleep: no write landed within the lease. Wait for the old lease to expire, then renew.
+  assert.equal(syncAction(run, 1000 + LEASE_MS, 50000 + LEASE_MS), "wait");
+  assert.equal(syncAction(run, 1000 + LEASE_MS + RENEW_MARGIN_MS, 50000 + LEASE_MS + RENEW_MARGIN_MS), "renew");
+  // The wall clock alone is enough to notice a sleep the monotonic clock may have skipped.
+  assert.equal(syncAction(run, 1500, 50000 + LEASE_MS + RENEW_MARGIN_MS), "renew");
+  assert.equal(syncAction({ ...run, lapsed: true }, 1500, 50000 + LEASE_MS + RENEW_MARGIN_MS), "renew");
+  assert.equal(syncAction({ ...run, retryAt: 9000 }, 8000, 60000), "wait");
+  assert.equal(syncAction(run, 1000000, 60000), "finish");
+  assert.equal(syncAction(null, 0, 0), "idle");
 });

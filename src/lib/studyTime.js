@@ -1,5 +1,8 @@
 export const HEARTBEAT_MS = 20000;
 export const LEASE_MS = 65000;
+// After a lapse, wait this much past the lease before claiming a new session, so the old
+// one has surely expired on the server even if the device clock is a little off.
+export const RENEW_MARGIN_MS = 5000;
 export const DAY_MS = 86400000;
 const VN_OFFSET = 7 * 3600000;
 
@@ -10,6 +13,18 @@ export function dayKey(now = Date.now()) {
 export function sessionStatus(row, now = Date.now()) {
   const updated = row?.updatedAt?.toMillis?.() || 0;
   return now - updated < LEASE_MS && ["focus", "break"].includes(row.status) ? row.status : "idle";
+}
+
+// What the study room should do on a tick. at is performance.now(), now is Date.now().
+// A run is lapsed when no write landed within the lease: the page slept, the tab was frozen,
+// or the network dropped. That gap cannot be credited, so the run starts a new session.
+export function syncAction(run, at, now) {
+  if (!run) return "idle";
+  if (at >= run.deadline) return "finish";
+  if (run.retryAt && at < run.retryAt) return "wait";
+  const lapsed = run.lapsed || at - run.last >= LEASE_MS || now - run.lastWall >= LEASE_MS;
+  if (lapsed) return now - run.lastWall >= LEASE_MS + RENEW_MARGIN_MS ? "renew" : "wait";
+  return at - run.last >= HEARTBEAT_MS ? "heartbeat" : "idle";
 }
 
 export function creditFor(run, at) {

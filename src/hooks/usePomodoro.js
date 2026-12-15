@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { POMODORO_HISTORY_KEY, POMODORO_SETTINGS_KEY } from "../lib/config.js";
+import { startTicker } from "../lib/ticker.js";
 import {
   addWorkSession,
   defaultSettings,
@@ -82,15 +83,15 @@ export function usePomodoro() {
 
   useEffect(() => {
     if (status !== "running") return undefined;
-    const timer = window.setInterval(() => {
+    // A worker-driven tick keeps the phase end (and its chime) on time in background tabs.
+    return startTicker(() => {
       const left = Math.ceil((endsAt.current - Date.now()) / 1000);
       if (left > 0) {
         setRemaining(left);
         return;
       }
       finishPhase();
-    }, 200);
-    return () => window.clearInterval(timer);
+    }, 250);
   }, [status, finishPhase]);
 
   const start = useCallback(() => {
