@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PALETTE_KEY, WASH_KEY } from "../lib/config.js";
+import { LAYOUT_KEY, PALETTE_KEY, WASH_KEY } from "../lib/config.js";
 import { compressBackground, deleteBackgroundBlob, loadBackgroundBlob, saveBackgroundBlob } from "../lib/background.js";
-import { DEFAULT_PALETTE, normalizePalette, normalizeWash, PALETTES } from "../lib/palette.js";
+import { DEFAULT_PALETTE, normalizeLayout, normalizePalette, normalizeWash, PALETTES } from "../lib/palette.js";
 
 const LEGACY_PALETTE_KEY = "rcuet-palette";
 
@@ -25,7 +25,16 @@ function readWash() {
   }
 }
 
+function readLayout() {
+  try {
+    return normalizeLayout(localStorage.getItem(LAYOUT_KEY));
+  } catch {
+    return "sidebar";
+  }
+}
+
 export function useAppearance() {
+  const [layout, setLayoutState] = useState(readLayout);
   const [palette, setPaletteState] = useState(readPalette);
   const [wash, setWashState] = useState(readWash);
   const [backgroundUrl, setBackgroundUrl] = useState("");
@@ -138,5 +147,15 @@ export function useAppearance() {
     }
   }, [showBlob]);
 
-  return { palette, setPalette, wash, setWash, backgroundUrl, busy, error, upload, clearBackground };
+  const setLayout = useCallback((value) => {
+    const next = normalizeLayout(value);
+    setLayoutState(next);
+    try {
+      localStorage.setItem(LAYOUT_KEY, next);
+    } catch {
+      /* The layout still applies for this visit. */
+    }
+  }, []);
+
+  return { layout, setLayout, palette, setPalette, wash, setWash, backgroundUrl, busy, error, upload, clearBackground };
 }

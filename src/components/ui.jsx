@@ -24,7 +24,7 @@ export function PageHeader({ eyebrow, title, description, actions, children }) {
 
 export function Card({ title, action, children, className = "", bodyClassName = "", as: Tag = "section", ...rest }) {
   return (
-    <Tag className={`rounded-xl border border-surface-line bg-surface-card shadow-card ${className}`} {...rest}>
+    <Tag className={`panel rounded-xl border border-surface-line bg-surface-card shadow-card ${className}`} {...rest}>
       {(title || action) && (
         <div className="flex items-center justify-between gap-3 border-b border-surface-line px-4 py-3 sm:px-5">
           {title && <h2 className="text-sm font-semibold">{title}</h2>}
@@ -110,7 +110,7 @@ export function IconTile({ icon: Icon, tone = "accent" }) {
 export function Notice({ icon: Icon, title, children, actions }) {
   return (
     <main className="motion-page grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 pb-24 pt-8 lg:pb-8">
-      <section className="w-full max-w-md rounded-xl border border-surface-line bg-surface-card p-8 text-center shadow-card">
+      <section className="panel w-full max-w-md rounded-xl border border-surface-line bg-surface-card p-8 text-center shadow-card">
         {Icon && (
           <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300">
             <Icon className="h-6 w-6" aria-hidden="true" />

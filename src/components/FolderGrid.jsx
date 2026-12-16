@@ -13,7 +13,7 @@ export function FolderGrid({ folders, summaryFor, onOpen, isMarked, onToggleMark
         return (
           <div
             key={folder.id}
-            className="flex h-full items-start gap-2 rounded-xl border border-surface-line bg-surface-card panel p-3 text-left shadow-card transition-colors duration-150 ease-out hover:border-accent-400 dark:hover:border-accent-400/60"
+            className="panel flex h-full items-start gap-2 rounded-xl border border-surface-line bg-surface-card panel p-3 text-left shadow-card transition-colors duration-150 ease-out hover:border-accent-400 dark:hover:border-accent-400/60"
           >
             <button type="button" onClick={() => onOpen(folder.id)} className="flex min-w-0 flex-1 items-start gap-3 p-1 text-left">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 ring-1 ring-inset ring-accent-700/10 dark:bg-accent-500/15 dark:text-accent-300 dark:ring-accent-300/20">

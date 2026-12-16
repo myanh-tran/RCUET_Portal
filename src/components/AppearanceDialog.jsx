@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef } from "react";
-import { ImagePlus, Moon, Sun, Trash2, X } from "lucide-react";
+import { ImagePlus, Moon, PanelLeft, PanelTop, Sun, Trash2, X } from "lucide-react";
 import { PALETTES } from "../lib/palette.js";
 import { Segmented } from "./ui.jsx";
 
 export function AppearanceDialog({
   theme,
   onToggleTheme,
+  layout,
+  onLayout,
   palette,
   onPalette,
   backgroundUrl,
@@ -37,12 +39,12 @@ export function AppearanceDialog({
   }, []);
 
   return (
-    <div className="motion-fade fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-3 sm:items-center" onClick={onClose}>
+    <div className="motion-fade fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="motion-pop-sheet panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-line bg-surface-card p-5 shadow-pop"
+        className="motion-pop-sheet panel panel-strong max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-line bg-surface-card p-5 shadow-pop"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -67,6 +69,20 @@ export function AppearanceDialog({
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Chữ vẫn nổi trên nền nhờ lớp phủ mờ.</p>
             <span className="mt-3 inline-flex rounded-lg bg-accent-700 px-3 py-1.5 text-sm font-medium text-white">Mục đang chọn</span>
           </div>
+        </div>
+
+        <div className="mt-5">
+          <p className="text-sm font-semibold">Bố cục</p>
+          <Segmented
+            className="mt-2"
+            label="Bố cục"
+            value={layout}
+            onChange={onLayout}
+            items={[
+              { id: "sidebar", label: "Sidebar", icon: PanelLeft },
+              { id: "island", label: "Floating island", icon: PanelTop },
+            ]}
+          />
         </div>
 
         <div className="mt-5">

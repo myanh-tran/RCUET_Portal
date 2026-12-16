@@ -1,6 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clubEventToEvent, coreFileInput, eventInput, memberInput, mergeEvents, newestFirst, postInput } from "./core.js";
+import {
+  clubEventToEvent,
+  commentInput,
+  coreFileInput,
+  eventInput,
+  isReaction,
+  memberInput,
+  mergeEvents,
+  newestFirst,
+  oldestFirst,
+  postInput,
+  relativeTime,
+  summarizeReactions,
+} from "./core.js";
 
 test("postInput trims and requires title and body", () => {
   assert.deepEqual(postInput({ title: "  Thông báo ", body: " Nội dung " }), { title: "Thông báo", body: "Nội dung" });
@@ -51,4 +64,53 @@ test("club events join the sheet events in the calendar shape", () => {
 test("newestFirst sorts by createdAt and keeps pending writes", () => {
   const items = [{ id: "a", createdAt: { toMillis: () => 1 } }, { id: "b", createdAt: null }, { id: "c", createdAt: 5 }];
   assert.deepEqual(newestFirst(items).map((item) => item.id), ["c", "a", "b"]);
+});
+
+test("commentInput trims and limits a comment", () => {
+  assert.deepEqual(commentInput({ body: "  Hay quá  " }), { body: "Hay quá" });
+  assert.throws(() => commentInput({ body: "   " }), /bình luận/);
+  assert.throws(() => commentInput({ body: "x".repeat(1001) }), /1000/);
+});
+
+test("summarizeReactions counts each kind once per person and finds mine", () => {
+  const summary = summarizeReactions(
+    [
+      { id: "a", reaction: "love" },
+      { id: "b", reaction: "like" },
+      { id: "c", reaction: "love" },
+      { id: "d", reaction: "nope" },
+    ],
+    "c",
+  );
+  assert.deepEqual(
+    summary.counts.map((item) => [item.id, item.count]),
+    [
+      ["like", 1],
+      ["love", 2],
+    ],
+  );
+  assert.equal(summary.total, 3);
+  assert.equal(summary.mine, "love");
+  assert.equal(summarizeReactions([], "c").mine, null);
+  assert.equal(isReaction("party"), true);
+  assert.equal(isReaction("angry"), false);
+});
+
+test("oldestFirst puts the first comment on top", () => {
+  assert.deepEqual(
+    oldestFirst([{ id: "b", createdAt: 2 }, { id: "a", createdAt: 1 }]).map((item) => item.id),
+    ["a", "b"],
+  );
+});
+
+test("relativeTime reads like a notification", () => {
+  const now = new Date(2026, 11, 16, 12, 0).getTime();
+  assert.equal(relativeTime(now - 20_000, now), "vừa xong");
+  assert.equal(relativeTime(now - 5 * 60_000, now), "5 phút");
+  assert.equal(relativeTime(now - 3 * 3_600_000, now), "3 giờ");
+  assert.equal(relativeTime(now - 30 * 3_600_000, now), "hôm qua");
+  assert.equal(relativeTime(now - 4 * 86_400_000, now), "4 ngày");
+  assert.match(relativeTime(new Date(2026, 9, 2).getTime(), now), /2/);
+  assert.match(relativeTime(new Date(2025, 9, 2).getTime(), now), /2025/);
+  assert.equal(relativeTime(null, now), "");
 });

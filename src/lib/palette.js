@@ -30,6 +30,12 @@ export function normalizePalette(value) {
   return IDS.has(mapped) ? mapped : DEFAULT_PALETTE;
 }
 
+export const LAYOUTS = ["sidebar", "island"];
+
+export function normalizeLayout(value) {
+  return LAYOUTS.includes(value) ? value : "sidebar";
+}
+
 export function normalizeWash(value) {
   if (value == null || value === "") return 0.24;
   const number = Number(value);

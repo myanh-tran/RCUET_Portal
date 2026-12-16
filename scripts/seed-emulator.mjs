@@ -60,6 +60,15 @@ async function seedData() {
     body: "Đây là bài đăng mẫu trong môi trường thử nghiệm.\nBan core có thể sửa hoặc xóa bài này trong Khu core.",
     ...audit,
   });
+  // A comment and two reactions, so the feed shows its thread straight away.
+  await putDoc("posts/welcome/comments/sample", {
+    body: "Giao diện mới đẹp quá!",
+    createdBy: MEMBER.uid,
+    createdByName: MEMBER.name,
+    createdAt: now,
+  });
+  await putDoc(`posts/welcome/reactions/${MEMBER.uid}`, { reaction: "love", name: MEMBER.name, updatedAt: now });
+  await putDoc(`posts/welcome/reactions/${ADMIN.uid}`, { reaction: "party", name: ADMIN.name, updatedAt: now });
   await putDoc("clubEvents/sample", {
     title: "Họp ban core (thử nghiệm)",
     date: inDays(2),

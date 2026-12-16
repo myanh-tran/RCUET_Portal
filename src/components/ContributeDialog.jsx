@@ -78,12 +78,12 @@ export function ContributeDialog({ folderPath = "", user, onClose }) {
   };
 
   return (
-    <div className="motion-fade fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-3 sm:items-center" onClick={onClose}>
+    <div className="motion-fade fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="motion-pop-sheet panel max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-line bg-surface-card p-5 shadow-pop"
+        className="motion-pop-sheet panel panel-strong max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-line bg-surface-card p-5 shadow-pop"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

@@ -129,7 +129,7 @@ export function FolderBrowser({ folder, pathLabel = "", summary, summaryFor, onS
       )}
 
       {chosen.length > 0 && (
-        <div className="motion-sheet fixed inset-x-3 bottom-20 z-40 flex flex-wrap items-center gap-3 rounded-xl border border-surface-line bg-surface-card px-4 py-3 shadow-pop lg:bottom-4 sm:left-auto sm:right-6 sm:w-auto">
+        <div className="motion-sheet panel panel-strong fixed inset-x-3 bottom-20 z-40 flex flex-wrap items-center gap-3 rounded-xl border border-surface-line bg-surface-card px-4 py-3 shadow-pop lg:bottom-4 sm:left-auto sm:right-6 sm:w-auto">
           <p className="text-sm font-semibold">{chosen.length} đã chọn</p>
           {warning && <p className="text-xs text-amber-800 dark:text-amber-200">{warning}</p>}
           <button type="button" className="btn-primary" onClick={downloadSelected} disabled={Boolean(progress)}>

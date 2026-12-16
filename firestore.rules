@@ -93,6 +93,40 @@ service cloud.firestore {
       allow create: if isCore() && post(request.resource.data) && created(request.resource.data);
       allow update: if isCore() && post(request.resource.data) && edited(request.resource.data, resource.data);
       allow delete: if isCore();
+
+      // Signed-in members comment and react under their own name; core can clear anything.
+      function member() {
+        return request.auth != null && request.auth.token.email_verified == true;
+      }
+      function ownName(value) {
+        return value == request.auth.token.get('name', 'Thành viên');
+      }
+      function postExists() {
+        return exists(/databases/$(database)/documents/posts/$(id));
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if member() && postExists()
+          && request.resource.data.keys().hasOnly(['body','createdBy','createdByName','createdAt'])
+          && request.resource.data.keys().hasAll(['body','createdBy','createdByName','createdAt'])
+          && textOk(request.resource.data.body, 1, 1000)
+          && request.resource.data.createdBy == request.auth.uid
+          && ownName(request.resource.data.createdByName)
+          && request.resource.data.createdAt == request.time;
+        allow delete: if (member() && resource.data.createdBy == request.auth.uid) || isCore();
+      }
+
+      match /reactions/{uid} {
+        allow read: if true;
+        allow create, update: if member() && request.auth.uid == uid && postExists()
+          && request.resource.data.keys().hasOnly(['reaction','name','updatedAt'])
+          && request.resource.data.keys().hasAll(['reaction','name','updatedAt'])
+          && request.resource.data.reaction in ['like','love','haha','wow','sad','party']
+          && ownName(request.resource.data.name)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if (member() && request.auth.uid == uid) || isCore();
+      }
     }
 
     match /clubEvents/{id} {

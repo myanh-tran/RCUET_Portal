@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Clock, Folder, FolderOpen, PanelLeftClose, PanelLeftOpen, Star, X } from "lucide-react";
 import { SIDEBAR_KEY } from "../lib/config.js";
 
+const EMPTY_SET = new Set();
+
 function readCollapsed() {
   try {
     return localStorage.getItem(SIDEBAR_KEY) === "1";
@@ -10,10 +12,30 @@ function readCollapsed() {
   }
 }
 
-function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summaryFor, rail }) {
+/** Two characters that tell folders apart in the collapsed rail: "Năm 1" → "N1". */
+export function railLabel(name) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  const digits = words.find((word) => /^\d+$/.test(word));
+  if (digits) return `${words[0][0].toUpperCase()}${digits}`.slice(0, 3);
+  return words
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}
+
+/*
+ * branch says how a folder relates to the one being viewed:
+ *   "path"   – the open folder or one of its parents (highlighted),
+ *   "inside" – below the open folder, or everything when the library root is open (normal),
+ *   "off"    – elsewhere; below the top level these fade back so the open branch stands out.
+ */
+function TreeNode({ node, depth, currentId, pathIds, branch, expanded, onToggle, onSelect, summaryFor, rail }) {
   const hasChildren = node.folders.length > 0;
   const open = expanded.has(node.id);
   const active = node.id === currentId;
+  const onPath = !active && pathIds.has(node.id);
+  const dim = branch === "off" && depth > 0;
   const fileCount = summaryFor(node.id)?.files || 0;
   const canToggle = hasChildren && !rail;
 
@@ -21,6 +43,33 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
     onSelect(node.id);
     if (canToggle) onToggle(node.id);
   };
+
+  const childBranch = (child) => {
+    if (active || branch === "inside") return "inside";
+    return pathIds.has(child.id) ? "path" : "off";
+  };
+
+  if (rail) {
+    return (
+      <button
+        type="button"
+        onClick={activate}
+        aria-current={active ? "page" : undefined}
+        aria-label={node.name}
+        title={node.name}
+        className={`mb-0.5 flex w-full flex-col items-center gap-0.5 rounded-lg py-1.5 ${
+          active || onPath
+            ? "bg-accent-500/12 text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
+            : "text-slate-600 hover:bg-accent-50 dark:text-slate-300 dark:hover:bg-accent-500/10"
+        }`}
+      >
+        {active || onPath ? <FolderOpen className="h-4 w-4" aria-hidden="true" /> : <Folder className="h-4 w-4" aria-hidden="true" />}
+        <span className="font-mono text-[10px] font-semibold leading-none" aria-hidden="true">
+          {railLabel(node.name)}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <div>
@@ -31,43 +80,47 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
         aria-expanded={canToggle ? open : undefined}
         aria-label={canToggle ? `${open ? "Thu gọn" : "Mở rộng"} ${node.name}` : undefined}
         title={node.name}
-        className={`group flex w-full min-w-0 items-center rounded-lg py-1.5 text-left text-sm ${
-          rail ? "justify-center px-2" : ""
-        } ${
+        className={`group flex w-full min-w-0 items-center rounded-lg py-1.5 text-left text-sm transition-[color,opacity] duration-150 ease-out ${
           active
             ? "bg-accent-500/12 font-semibold text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
-            : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
+            : onPath
+              ? "font-medium text-accent-800 hover:bg-accent-50 dark:text-accent-300/90 dark:hover:bg-accent-500/10"
+              : dim
+                ? "text-slate-500 opacity-70 hover:bg-accent-50 hover:opacity-100 dark:text-slate-400 dark:hover:bg-accent-500/10"
+                : "text-slate-700 hover:bg-accent-50 dark:text-slate-200 dark:hover:bg-accent-500/10"
         }`}
       >
-        {!rail && (
-          <span className="flex w-7 shrink-0 items-center justify-center text-slate-400 group-hover:text-accent-700 dark:group-hover:text-accent-300">
-            {hasChildren && (
-              <ChevronRight className={`h-4 w-4 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
-            )}
-          </span>
-        )}
-        <span className={`flex min-w-0 flex-1 items-center gap-2 ${rail ? "" : "px-2"}`}>
+        <span className="flex w-7 shrink-0 items-center justify-center text-slate-400 group-hover:text-accent-700 dark:group-hover:text-accent-300">
+          {hasChildren && <ChevronRight className={`h-4 w-4 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />}
+        </span>
+        <span className="flex min-w-0 flex-1 items-center gap-2 px-2">
           {open && hasChildren ? (
             <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
             <Folder className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
-          <span className={rail ? "sr-only" : "truncate"}>{node.name}</span>
-          {fileCount > 0 && !rail && (
+          <span className="truncate">{node.name}</span>
+          {fileCount > 0 && (
             <span className={`ml-auto font-mono text-[11px] tabular-nums ${active ? "text-accent-700/70 dark:text-accent-300/80" : "text-slate-400"}`}>
               {fileCount}
             </span>
           )}
         </span>
       </button>
-      {!rail && open && hasChildren && (
-        <div className="ml-4 border-l border-surface-line/70">
+      {open && hasChildren && (
+        <div
+          className={`ml-4 border-l transition-colors duration-150 ease-out ${
+            active || onPath ? "border-accent-500/45 dark:border-accent-300/35" : "border-surface-line/70"
+          }`}
+        >
           {node.folders.map((child) => (
             <TreeNode
               key={child.id}
               node={child}
               depth={depth + 1}
               currentId={currentId}
+              pathIds={pathIds}
+              branch={childBranch(child)}
               expanded={expanded}
               onToggle={onToggle}
               onSelect={onSelect}
@@ -84,6 +137,7 @@ function TreeNode({ node, depth, currentId, expanded, onToggle, onSelect, summar
 export function Sidebar({
   tree,
   currentId,
+  pathIds = EMPTY_SET,
   expanded,
   onToggle,
   onSelect,
@@ -119,7 +173,8 @@ export function Sidebar({
     node.inert = !desktop && !mobileOpen;
   }, [desktop, mobileOpen]);
 
-  const rootActive = !marksActive && !recentsActive && currentId === tree.id;
+  const browsing = !marksActive && !recentsActive;
+  const rootActive = browsing && currentId === tree.id;
   const itemClass = rail ? "justify-center px-2" : "px-3";
 
   return (
@@ -193,7 +248,7 @@ export function Sidebar({
             <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className={rail ? "sr-only" : "truncate"}>Gần đây</span>
             {!rail && (
-              <span className={`ml-auto font-mono text-[11px] tabular-nums ${recentsActive ? "text-white/80" : "text-slate-400"}`}>
+              <span className={`ml-auto font-mono text-[11px] tabular-nums ${recentsActive ? "text-accent-700/70 dark:text-accent-300/80" : "text-slate-400"}`}>
                 {recentsCount}
               </span>
             )}
@@ -212,12 +267,15 @@ export function Sidebar({
             <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className={rail ? "sr-only" : "truncate"}>{tree.name}</span>
           </button>
+          {rail && <div className="mx-2 mb-1.5 border-t border-surface-line" aria-hidden="true" />}
           {tree.folders.map((node) => (
             <TreeNode
               key={node.id}
               node={node}
               depth={0}
-              currentId={marksActive || recentsActive ? "" : currentId}
+              currentId={browsing ? currentId : ""}
+              pathIds={browsing ? pathIds : EMPTY_SET}
+              branch={!browsing || currentId === tree.id ? "inside" : pathIds.has(node.id) ? "path" : "off"}
               expanded={expanded}
               onToggle={onToggle}
               onSelect={onSelect}

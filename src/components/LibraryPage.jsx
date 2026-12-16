@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { FolderTree, RefreshCw, Search, X } from "lucide-react";
 import { formatUpdatedAt } from "../lib/format.js";
 import { Breadcrumb } from "./Breadcrumb.jsx";
@@ -62,6 +63,7 @@ export function LibraryPage({
   hint,
   onHideHint,
 }) {
+  const pathIds = useMemo(() => new Set(path.map((node) => node.id)), [path]);
   const updated = formatUpdatedAt(catalog.savedAt);
   const driveUpdated = formatUpdatedAt(catalog.sourceUpdatedAt);
   const refreshTitle = catalog.refreshing
@@ -73,6 +75,7 @@ export function LibraryPage({
       <Sidebar
         tree={tree}
         currentId={current.id}
+        pathIds={pathIds}
         expanded={expanded}
         onToggle={onToggle}
         onSelect={onSelect}

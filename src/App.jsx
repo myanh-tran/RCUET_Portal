@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Home, Library, ShieldCheck, Sparkles, Timer } from "lucide-react";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
-import { AppSidebar, MobileTabBar, MobileTopBar } from "./components/AppShell.jsx";
+import { AppSidebar, IslandHeader, MobileTabBar, MobileTopBar } from "./components/AppShell.jsx";
 import { CalendarPage } from "./components/CalendarPage.jsx";
 import { ContributeDialog } from "./components/ContributeDialog.jsx";
 import { CorePage } from "./components/CorePage.jsx";
@@ -380,11 +380,12 @@ export default function App() {
   };
 
   const showBrowser = screen === "library" && Boolean(catalog.tree && current && index);
+  const island = appearance.layout === "island";
 
   return (
     <div className="flex h-dvh">
       <AppSidebar
-        desktop={desktop}
+        desktop={desktop && !island}
         mobileOpen={navOpen}
         onCloseMobile={() => setNavOpen(false)}
         onNavigate={(item) => navigate(item.id)}
@@ -401,10 +402,24 @@ export default function App() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileTopBar title={PAGE_TITLES[screen]} onMenu={() => setNavOpen(true)} auth={auth} theme={theme} onToggleTheme={toggleTheme} />
+        {island ? (
+          <IslandHeader
+            tabs={nav.flatMap((group) => group.items)}
+            auth={auth}
+            pomodoro={pomodoroInfo}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onSettings={() => setAppearanceOpen(true)}
+            onNavigate={(item) => navigate(item.id)}
+            onHome={() => navigate("home")}
+            onMenu={() => setNavOpen(true)}
+          />
+        ) : (
+          <MobileTopBar title={PAGE_TITLES[screen]} onMenu={() => setNavOpen(true)} auth={auth} theme={theme} onToggleTheme={toggleTheme} />
+        )}
 
         {screen === "home" && (
-          <HomePage auth={auth} events={events} posts={posts} stats={stats} pomodoro={pomodoroInfo} onNavigate={navigate} onOpenCalendar={openCalendar} />
+          <HomePage auth={auth} canModerate={core.isCore} events={events} posts={posts} stats={stats} pomodoro={pomodoroInfo} onNavigate={navigate} onOpenCalendar={openCalendar} />
         )}
         {screen === "calendar" && <CalendarPage events={events} focusAt={focusAt} />}
         {screen === "shrine" && <ShrinePage />}
@@ -460,6 +475,8 @@ export default function App() {
         <AppearanceDialog
           theme={theme}
           onToggleTheme={toggleTheme}
+          layout={appearance.layout}
+          onLayout={appearance.setLayout}
           palette={appearance.palette}
           onPalette={appearance.setPalette}
           backgroundUrl={appearance.backgroundUrl}

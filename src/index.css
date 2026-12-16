@@ -343,7 +343,8 @@ body.has-custom-bg::before {
 
 body.has-custom-bg .panel,
 body.has-custom-bg .panel-side,
-body.has-custom-bg .panel-header {
+body.has-custom-bg .panel-header,
+body.has-custom-bg .card-link {
   background-color: rgb(var(--card) / var(--glass, 0.68));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -355,6 +356,23 @@ body.has-custom-bg .panel-side {
 
 body.has-custom-bg .panel-header {
   background-color: rgb(var(--header) / var(--glass, 0.68));
+}
+
+/* Text set straight on the photo (the island layout's title) gets a halo in the page color. */
+body.has-custom-bg .on-backdrop {
+  text-shadow: 0 0 14px rgb(var(--page) / 0.95), 0 1px 3px rgb(var(--page) / 0.8);
+}
+
+/* Dialogs and floating bars hold text over anything: keep them nearly solid. */
+body.has-custom-bg .panel-strong {
+  background-color: rgb(var(--card) / max(var(--glass, 0.68), 0.9));
+}
+
+/* The frosted fill above outranks Tailwind's hover colors; give buttons theirs back. */
+body.has-custom-bg .btn:hover:not(:disabled),
+body.has-custom-bg .btn-island:hover:not(:disabled),
+body.has-custom-bg .card-link:hover {
+  background-color: rgb(var(--card) / 0.9);
 }
 
 body {
@@ -1522,6 +1540,11 @@ html.dark .skeleton::after {
   }
 
   /* Clickable cards: border and shadow respond, the card does not move. */
+  /* A round, floating control in the island layout (the island look comes from ISLAND in AppShell). */
+  .btn-island {
+    @apply inline-flex h-11 items-center justify-center gap-2 text-slate-700 transition-colors duration-150 ease-out hover:text-slate-900 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 dark:text-slate-200 dark:hover:text-white;
+  }
+
   .card-link {
     @apply rounded-xl border border-surface-line bg-surface-card shadow-card transition duration-150 ease-out hover:border-accent-400 hover:shadow-pop active:scale-[0.99] dark:hover:border-accent-400/60;
   }

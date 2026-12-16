@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { normalizePalette, normalizeWash, PALETTES } from "./palette.js";
+import { normalizeLayout, normalizePalette, normalizeWash, PALETTES } from "./palette.js";
 
 test("maps old accents onto pastel themes", () => {
   assert.equal(normalizePalette("rose"), "rose");
@@ -35,4 +35,10 @@ test("boot script knows every pastel id", () => {
   for (const palette of PALETTES) {
     assert.match(html, new RegExp(palette.id));
   }
+});
+
+test("the sidebar stays the default layout", () => {
+  assert.equal(normalizeLayout(null), "sidebar");
+  assert.equal(normalizeLayout("island"), "island");
+  assert.equal(normalizeLayout("nope"), "sidebar");
 });

@@ -214,7 +214,7 @@ function WeekGrid({ cursor, today, events, onSelect }) {
 
 function DayDetail({ day, events }) {
   return (
-    <section className="mt-4 rounded-xl border border-surface-line bg-surface-card p-4 shadow-card lg:mt-0">
+    <section className="panel mt-4 rounded-xl border border-surface-line bg-surface-card p-4 shadow-card lg:mt-0">
       <h3 className="flex items-center gap-2 text-sm font-semibold">
         <CalendarDays className="h-4 w-4 text-accent-700 dark:text-accent-300" aria-hidden="true" />
         {periodLabel(day, "day")}

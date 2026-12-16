@@ -10,7 +10,24 @@ export const LIMITS = {
   name: 200,
   note: 1000,
   url: 2000,
+  comment: 1000,
 };
+
+// Tapback-style reactions on announcements: one per person, tap again to take it back.
+export const REACTIONS = [
+  { id: "like", emoji: "👍", label: "Thích" },
+  { id: "love", emoji: "❤️", label: "Yêu thích" },
+  { id: "haha", emoji: "😂", label: "Haha" },
+  { id: "wow", emoji: "😮", label: "Wow" },
+  { id: "sad", emoji: "😢", label: "Buồn" },
+  { id: "party", emoji: "🎉", label: "Chúc mừng" },
+];
+
+const REACTION_IDS = new Set(REACTIONS.map((item) => item.id));
+
+export function isReaction(value) {
+  return REACTION_IDS.has(value);
+}
 
 export function normalizeEmail(value) {
   return String(value || "").trim().toLowerCase();
@@ -107,4 +124,45 @@ export function coreErrorMessage(reason) {
   if (code === "permission-denied") return "Không có quyền. Tài khoản này chưa là core hoặc Firestore Rules chưa được cập nhật.";
   if (code === "unavailable") return "Mất kết nối tới Firestore. Thử lại sau.";
   return reason?.message || "Có lỗi xảy ra. Thử lại sau.";
+}
+
+export function commentInput({ body } = {}) {
+  return { body: cleanText(body, LIMITS.comment, "bình luận", true) };
+}
+
+/**
+ * Reactions (one record per user: { id: uid, reaction }) as
+ * { counts: [{ id, emoji, label, count }] in REACTIONS order with count > 0, total, mine }.
+ */
+export function summarizeReactions(records, uid) {
+  const counts = new Map();
+  let mine = null;
+  for (const record of records) {
+    if (!isReaction(record?.reaction)) continue;
+    counts.set(record.reaction, (counts.get(record.reaction) || 0) + 1);
+    if (uid && record.id === uid) mine = record.reaction;
+  }
+  const list = REACTIONS.filter((item) => counts.has(item.id)).map((item) => ({ ...item, count: counts.get(item.id) }));
+  return { counts: list, total: list.reduce((sum, item) => sum + item.count, 0), mine };
+}
+
+export function oldestFirst(items) {
+  return [...items].sort((left, right) => timeOf(left.createdAt) - timeOf(right.createdAt));
+}
+
+/** "vừa xong", "5 phút", "3 giờ", "hôm qua", "4 ngày", then a date: the way a notification reads. */
+export function relativeTime(value, now = Date.now()) {
+  const time = timeOf(value);
+  if (!time) return "";
+  const seconds = Math.max(0, Math.round((now - time) / 1000));
+  if (seconds < 60) return "vừa xong";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} phút`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} giờ`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "hôm qua";
+  if (days < 7) return `${days} ngày`;
+  const sameYear = new Date(time).getFullYear() === new Date(now).getFullYear();
+  return new Intl.DateTimeFormat("vi-VN", sameYear ? { day: "numeric", month: "numeric" } : { day: "numeric", month: "numeric", year: "numeric" }).format(time);
 }

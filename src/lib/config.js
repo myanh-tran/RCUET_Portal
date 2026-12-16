@@ -12,6 +12,9 @@ export const WASH_KEY = "rcuet-bg-wash";
 
 export const SIDEBAR_KEY = "rcuet-sidebar-collapsed";
 
+// "sidebar" (default) or "island": a floating top bar instead of the left navigation.
+export const LAYOUT_KEY = "rcuet-layout";
+
 export const SORT_KEY = "rcuet-file-sort";
 
 export const POMODORO_HISTORY_KEY = "rcuet-pomodoro-history";

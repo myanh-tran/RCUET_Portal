@@ -13,7 +13,7 @@ import {
   postInput,
   timeOf,
 } from "../lib/core.js";
-import { CORE_COLLECTIONS, addCoreMember, createRecord, deleteRecord, removeCoreMember, updateRecord } from "../lib/coreStore.js";
+import { CORE_COLLECTIONS, addCoreMember, createRecord, deletePostWithThread, deleteRecord, removeCoreMember, updateRecord } from "../lib/coreStore.js";
 import { formatEventSchedule } from "../lib/events.js";
 import { Notice, Page, PageHeader, Segmented } from "./ui.jsx";
 
@@ -124,7 +124,9 @@ function RecordSection({ user, collectionName, fields, toInput, items, loading, 
   };
   const remove = async (item, label) => {
     if (!window.confirm(`Xóa “${label}”? Không hoàn tác được.`)) return;
-    const ok = await action.run(() => deleteRecord(collectionName, item.id));
+    const ok = await action.run(() =>
+      collectionName === CORE_COLLECTIONS.posts ? deletePostWithThread(item.id) : deleteRecord(collectionName, item.id),
+    );
     if (ok && draft?.id === item.id) setDraft(null);
   };
 

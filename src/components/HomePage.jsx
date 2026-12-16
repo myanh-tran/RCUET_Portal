@@ -148,7 +148,7 @@ function ShrineCard({ onOpen }) {
   );
 }
 
-export function HomePage({ auth, events, posts, stats, pomodoro, onNavigate, onOpenCalendar }) {
+export function HomePage({ auth, canModerate, events, posts, stats, pomodoro, onNavigate, onOpenCalendar }) {
   const name = givenName(auth.user);
   const title = auth.user ? `${greeting()}${name ? `, ${name}` : ""}` : "Chào mừng đến RCUET Portal";
 
@@ -221,7 +221,7 @@ export function HomePage({ auth, events, posts, stats, pomodoro, onNavigate, onO
       </div>
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">{posts && <PostFeed posts={posts} />}</div>
+        <div className="lg:col-span-2">{posts && <PostFeed posts={posts} auth={auth} canModerate={canModerate} />}</div>
         <div className="space-y-6">
           <UpcomingCard events={events} onOpenCalendar={onOpenCalendar} />
           <StudyCard pomodoro={pomodoro} onOpen={() => onNavigate("study")} />

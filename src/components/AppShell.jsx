@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LogIn, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, SlidersHorizontal, Sun, Timer, X } from "lucide-react";
+import { LogIn, LogOut, Menu, Moon, Palette, PanelLeftClose, PanelLeftOpen, Search, SlidersHorizontal, Sun, Timer, X } from "lucide-react";
 import { Avatar } from "./ui.jsx";
 import { Logo } from "./Logo.jsx";
 
@@ -288,5 +288,102 @@ export function MobileTabBar({ tabs, onNavigate }) {
         );
       })}
     </nav>
+  );
+}
+
+// ---- Floating island layout ----
+// The other layout option: no sidebar, a see-through top bar whose groups float as
+// separate rounded "islands" (logo, page tabs, account, timer, settings).
+
+const ISLAND = "panel rounded-2xl border border-surface-line bg-surface-card shadow-card";
+
+function IslandTab({ item, onNavigate }) {
+  const Icon = item.icon;
+  return (
+    <button
+      type="button"
+      onClick={() => onNavigate(item)}
+      aria-current={item.active ? "page" : undefined}
+      className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-colors duration-150 ease-out ${
+        item.active
+          ? "bg-accent-700/10 text-accent-700 dark:bg-accent-400/15 dark:text-accent-300"
+          : "text-slate-600 hover:bg-black/[0.04] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+      }`}
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {item.label}
+    </button>
+  );
+}
+
+function IslandAccount({ auth }) {
+  const { user, ready, busy, signIn, logOut, error } = auth;
+  if (!user) {
+    return (
+      <button type="button" className={`${ISLAND} btn-island px-3 text-sm font-semibold text-accent-700 dark:text-accent-300`} onClick={signIn} disabled={!ready || busy} title={error || undefined}>
+        <LogIn className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">{busy ? "Đang mở Google…" : "Đăng nhập"}</span>
+      </button>
+    );
+  }
+  const name = user.displayName || user.email || "Tài khoản";
+  return (
+    <div className={`${ISLAND} flex h-11 items-center gap-2 pl-1.5 pr-1`}>
+      <Avatar user={user} />
+      <span className="hidden max-w-[11rem] truncate text-sm font-semibold md:block" title={user.email || name}>
+        {name}
+      </span>
+      <button type="button" className="btn-ghost h-8 w-8 px-0" onClick={logOut} disabled={busy} aria-label="Đăng xuất" title="Đăng xuất">
+        <LogOut className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+export function IslandHeader({ tabs, auth, pomodoro, theme, onToggleTheme, onSettings, onNavigate, onHome, onMenu }) {
+  const running = pomodoro.status === "running";
+  const themeLabel = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
+  return (
+    <header className="flex shrink-0 items-center gap-2 px-3 pb-1 pt-3 sm:gap-3 sm:px-4">
+      <button type="button" className="btn-ghost h-11 w-11 shrink-0 px-0 lg:hidden" onClick={onMenu} aria-label="Mở menu">
+        <Menu className="h-5 w-5" />
+      </button>
+      <button type="button" className="flex min-w-0 shrink-0 items-center gap-2.5 text-left" onClick={onHome} aria-label="Về trang chủ">
+        <Logo className="h-11 w-11" />
+        <span className="hidden min-w-0 leading-tight sm:block">
+          <span className="on-backdrop block truncate text-base font-bold tracking-tight">RCUET Portal</span>
+          <span className="on-backdrop block truncate text-[11px] text-slate-500 dark:text-slate-400">Cổng tài liệu học tập</span>
+        </span>
+      </button>
+
+      <nav className={`${ISLAND} hidden items-center gap-0.5 p-1 lg:flex`} aria-label="Chuyển trang">
+        {tabs.map((item) => (
+          <IslandTab key={item.id} item={item} onNavigate={onNavigate} />
+        ))}
+      </nav>
+
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <IslandAccount auth={auth} />
+        <button
+          type="button"
+          className={`${ISLAND} btn-island px-3`}
+          onClick={pomodoro.onOpen}
+          title={running ? "Đang tập trung" : "Phòng học"}
+          aria-label={`Phòng học, ${pomodoro.label}`}
+        >
+          <span className="relative">
+            <Timer className="h-4 w-4" aria-hidden="true" />
+            {running && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />}
+          </span>
+          <span className="hidden font-mono text-sm font-semibold tabular-nums sm:inline">{pomodoro.label}</span>
+        </button>
+        <button type="button" className={`${ISLAND} btn-island w-11 px-0`} onClick={onSettings} aria-label="Tùy chỉnh giao diện" title="Tùy chỉnh giao diện">
+          <Palette className="h-4 w-4" />
+        </button>
+        <button type="button" className={`${ISLAND} btn-island hidden w-11 px-0 sm:inline-flex`} onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel}>
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+      </div>
+    </header>
   );
 }
