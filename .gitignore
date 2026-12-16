@@ -18,3 +18,16 @@ coverage
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Windows / OneDrive folder files
+Thumbs.db
+desktop.ini
+
+# Firebase deploy cache and exported emulator data
+.firebase
+emulator-data
+firebase-export-*
+
+# Any other log, and local Claude Code settings
+*.log
+.claude/settings.local.json
