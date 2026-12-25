@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock3, LogIn, Pause, Play, RotateCcw, Timer, Trophy, Users, Volume2, VolumeX } from "lucide-react";
-import { formatCountdown, phaseSeconds } from "../lib/pomodoro.js";
+import { formatCountdown, phaseSeconds, WORK_MINUTE_OPTIONS } from "../lib/pomodoro.js";
 import { formatStudyTime, rankStudyRows, studyTotal } from "../lib/studyTime.js";
 import { Avatar, Card, Notice, Page, PageHeader, Segmented } from "./ui.jsx";
 
@@ -12,7 +12,7 @@ const FILTERS = [
 ];
 const SORTS = [
   { id: "time", label: "Thời gian", icon: Trophy },
-  { id: "active", label: "Đang học trước", icon: Users },
+  { id: "active", label: "Đang học", icon: Users },
 ];
 const LABELS = { focus: "Đang học", break: "Đang nghỉ", idle: "Không hoạt động" };
 const DOTS = { focus: "bg-emerald-500", break: "bg-amber-500", idle: "bg-slate-300 dark:bg-slate-600" };
@@ -168,7 +168,25 @@ export function StudyPage({ room, auth }) {
           )}
 
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-surface-line pt-5">
-            <MinutesField label="Tập trung (phút)" value={timer.settings.workMinutes} max="120" disabled={!editable} onChange={timer.setWorkMinutes} />
+            <fieldset disabled={!editable} className="min-w-0">
+              <legend className="text-xs font-medium text-slate-500 dark:text-slate-400">Tập trung (phút)</legend>
+              <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-surface-line bg-surface-page p-1">
+                {WORK_MINUTE_OPTIONS.map((minutes) => {
+                  const selected = timer.settings.workMinutes === minutes;
+                  return (
+                    <button
+                      key={minutes}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => timer.setWorkMinutes(minutes)}
+                      className={`h-7 rounded-md text-sm font-semibold tabular-nums transition-colors disabled:opacity-60 ${selected ? "bg-accent-700 text-white" : "text-slate-600 hover:bg-surface-card dark:text-slate-300"}`}
+                    >
+                      {minutes}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <MinutesField label="Nghỉ (phút)" value={timer.settings.breakMinutes} max="60" disabled={!editable} onChange={timer.setBreakMinutes} />
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">
@@ -216,8 +234,8 @@ export function StudyPage({ room, auth }) {
                         <Avatar user={mine ? auth.user : { displayName: row.name }} size="h-14 w-14" />
                       </div>
                     </div>
-                    <div className="flex flex-1 flex-col items-center gap-1 px-2 py-3">
-                      <p title={row.name} className="w-full truncate text-xs font-semibold sm:text-sm">{row.name}</p>
+                    <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2.5 py-3">
+                      <p title={row.name} className="w-full flex-1 whitespace-normal break-words text-xs font-semibold leading-snug [overflow-wrap:anywhere] sm:text-sm">{row.name}</p>
                       <p className="flex items-center gap-1 font-mono text-xs font-semibold tabular-nums sm:text-sm">
                         <Clock3 className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
                         {formatStudyTime(row.score)}

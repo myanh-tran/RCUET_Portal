@@ -1,5 +1,6 @@
 export const DEFAULT_WORK_MINUTES = 25;
 export const DEFAULT_BREAK_MINUTES = 5;
+export const WORK_MINUTE_OPTIONS = Object.freeze([25, 50]);
 
 export function clampMinutes(value, fallback, max = 120) {
   const number = Number(value);
@@ -73,7 +74,7 @@ export function parseSettings(raw) {
   try {
     const parsed = JSON.parse(raw);
     return {
-      workMinutes: clampMinutes(parsed?.workMinutes, DEFAULT_WORK_MINUTES),
+      workMinutes: WORK_MINUTE_OPTIONS.includes(Number(parsed?.workMinutes)) ? Number(parsed.workMinutes) : DEFAULT_WORK_MINUTES,
       breakMinutes: clampMinutes(parsed?.breakMinutes, DEFAULT_BREAK_MINUTES, 60),
       sound: parsed?.sound !== false,
     };
