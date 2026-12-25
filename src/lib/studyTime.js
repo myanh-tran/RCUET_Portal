@@ -54,3 +54,17 @@ export function formatStudyTime(ms) {
   const minutes = Math.floor(seconds / 60) % 60;
   return hours ? `${hours} giờ ${minutes} phút` : minutes ? `${minutes} phút ${seconds % 60} giây` : `${seconds} giây`;
 }
+
+/** Keep ranks time-based even when the lobby is arranged by live presence. */
+export function rankStudyRows(rows, period, now = Date.now(), sort = "time") {
+  const ranked = rows.map((row) => ({
+    ...row,
+    score: studyTotal(row, period, now),
+    presence: sessionStatus(row, now),
+  })).sort((a, b) => b.score - a.score || String(a.name || "").localeCompare(String(b.name || ""), "vi") || String(a.id).localeCompare(String(b.id)))
+    .map((row, index) => ({ ...row, rank: index + 1 }));
+  if (sort === "active") {
+    ranked.sort((a, b) => Number(b.presence === "focus") - Number(a.presence === "focus") || a.rank - b.rank);
+  }
+  return ranked;
+}

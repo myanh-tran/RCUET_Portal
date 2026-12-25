@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { creditFor, dayKey, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
+import { creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
 
 test("focus credits partial work, but never breaks or beyond the deadline", () => {
   const run = { mode: "work", last: 1000, deadline: 50000 };
@@ -43,4 +43,19 @@ test("a tick heartbeats on time and renews after the page slept past the lease",
   assert.equal(syncAction({ ...run, retryAt: 9000 }, 8000, 60000), "wait");
   assert.equal(syncAction(run, 1000000, 60000), "finish");
   assert.equal(syncAction(null, 0, 0), "idle");
+});
+
+test("study lobby sorts by total or prioritizes only active learners without changing ranks", () => {
+  const now = 200000;
+  const rows = [
+    { id: "idle", name: "A", status: "idle", totalMs: 9000 },
+    { id: "focus", name: "B", status: "focus", totalMs: 4000, updatedAt: { toMillis: () => now - 1000 } },
+    { id: "break", name: "C", status: "break", totalMs: 6000, updatedAt: { toMillis: () => now - 1000 } },
+    { id: "expired", name: "D", status: "focus", totalMs: 8000, updatedAt: { toMillis: () => now - LEASE_MS } },
+    { id: "focus2", name: "E", status: "focus", totalMs: 7000, updatedAt: { toMillis: () => now - 1000 } },
+  ];
+  assert.deepEqual(rankStudyRows(rows, "all", now, "time").map(r => r.id), ["idle", "expired", "focus2", "break", "focus"]);
+  assert.deepEqual(rankStudyRows(rows, "all", now, "active").map(r => [r.id, r.rank]), [["focus2",3], ["focus",5], ["idle",1], ["expired",2], ["break",4]]);
+  assert.equal(rankStudyRows(rows, "day", now, "time")[0].score, 0);
+  assert.equal(rows[0].rank, undefined);
 });
