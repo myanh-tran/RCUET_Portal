@@ -24,6 +24,10 @@ const RANK_STYLE = [
 ];
 
 const SKIN_KEY = "rcuet.study.skin-preview.v1";
+const SKIN_TEST_ENABLED = import.meta.env.DEV || (
+  typeof window !== "undefined" &&
+  /^rcuet-portal-git-feature-study-lobby-grid-[a-z0-9-]+\.vercel\.app$/.test(window.location.hostname)
+);
 
 function initialSkin() {
   try {
@@ -89,6 +93,7 @@ export function StudyPage({ room, auth }) {
   const [period, setPeriod] = useState("day");
   const [sort, setSort] = useState("active");
   const [skin, setSkin] = useState(initialSkin);
+  const [testHours, setTestHours] = useState("real");
   function changeSkin(value) {
     setSkin(value);
     try { localStorage.setItem(SKIN_KEY, value); } catch { /* Storage may be blocked. */ }
@@ -230,6 +235,21 @@ export function StudyPage({ room, auth }) {
               {SKIN_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
             </select>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">Lên cấp theo giờ học hôm nay · Chỉ áp dụng trên trình duyệt này</span>
+            {SKIN_TEST_ENABLED && skin !== "avatar" && (
+              <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-surface-line bg-surface-card px-3 py-2">
+                <label htmlFor="study-skin-test-hours" className="text-xs font-medium">Giờ học giả lập</label>
+                <select
+                  id="study-skin-test-hours"
+                  value={testHours}
+                  onChange={(event) => setTestHours(event.target.value)}
+                  className="h-8 rounded-lg border border-surface-line bg-surface-page px-2 text-xs font-medium"
+                >
+                  <option value="real">Thời gian thật</option>
+                  {Array.from({ length: 13 }, (_, hours) => <option key={hours} value={String(hours)}>{hours} giờ</option>)}
+                </select>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">Chỉ đổi skin, không cộng giờ vào bảng xếp hạng.</span>
+              </div>
+            )}
           </div>
           {boardError ? (
             <Card bodyClassName="p-5"><p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{boardError}</p></Card>
@@ -249,7 +269,7 @@ export function StudyPage({ room, auth }) {
                 const mine = row.id === auth.user.uid;
                 const focused = row.presence === "focus";
                 const resting = row.presence === "break";
-                const level = skinLevel(studyTotal(row, "day", now));
+                const level = skinLevel(SKIN_TEST_ENABLED && testHours !== "real" ? Number(testHours) * 3600000 : studyTotal(row, "day", now));
                 return (
                   <li key={row.id} className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface-card text-center shadow-xs transition-colors ${focused ? "border-emerald-500/60" : resting ? "border-amber-400/50" : "border-surface-line"}`}>
                     <div className={`relative flex items-center justify-center px-2 pt-5 pb-3 ${skin === "avatar" ? "min-h-[102px]" : "min-h-[132px]"} ${focused ? "bg-emerald-500/10" : resting ? "bg-amber-500/10" : "bg-surface-page"}`}>
