@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { skinLevel, skinPosition } from "./studySkin.js";
 import { creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
 
 test("focus credits partial work, but never breaks or beyond the deadline", () => {
@@ -58,4 +59,21 @@ test("study lobby sorts by total or prioritizes only active learners without cha
   assert.deepEqual(rankStudyRows(rows, "all", now, "active").map(r => [r.id, r.rank]), [["focus2",3], ["focus",5], ["idle",1], ["expired",2], ["break",4]]);
   assert.equal(rankStudyRows(rows, "day", now, "time")[0].score, 0);
   assert.equal(rows[0].rank, undefined);
+});
+
+test("skin levels are based on completed daily hours and capped at 12", () => {
+  const hour = 3600000;
+  assert.equal(skinLevel(0), 1);
+  assert.equal(skinLevel(hour - 1), 1);
+  assert.equal(skinLevel(hour), 1);
+  assert.equal(skinLevel(2 * hour - 1), 1);
+  assert.equal(skinLevel(2 * hour), 2);
+  assert.equal(skinLevel(11 * hour), 11);
+  assert.equal(skinLevel(12 * hour), 12);
+  assert.equal(skinLevel(24 * hour), 12);
+  assert.equal(skinLevel(NaN), 1);
+  assert.equal(skinPosition(1), "0% 0%");
+  assert.equal(skinPosition(4), "100% 0%");
+  assert.equal(skinPosition(5), "0% 50%");
+  assert.equal(skinPosition(12), "100% 100%");
 });

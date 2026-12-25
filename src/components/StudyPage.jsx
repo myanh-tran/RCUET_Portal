@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Clock3, LogIn, Pause, Play, RotateCcw, Timer, Trophy, Users, Volume2, VolumeX } from "lucide-react";
 import { formatCountdown, phaseSeconds, WORK_MINUTE_OPTIONS } from "../lib/pomodoro.js";
 import { formatStudyTime, rankStudyRows, studyTotal } from "../lib/studyTime.js";
+import { skinLevel, skinPosition, SKIN_OPTIONS } from "../lib/studySkin.js";
 import { Avatar, Card, Notice, Page, PageHeader, Segmented } from "./ui.jsx";
 
 const FILTERS = [
@@ -21,6 +22,17 @@ const RANK_STYLE = [
   "bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-200",
   "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200",
 ];
+
+const SKIN_KEY = "rcuet.study.skin-preview.v1";
+
+function initialSkin() {
+  try {
+    const value = localStorage.getItem(SKIN_KEY);
+    return SKIN_OPTIONS.some((option) => option.id === value) ? value : "duck";
+  } catch {
+    return "duck";
+  }
+}
 
 const RADIUS = 108;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -76,6 +88,11 @@ function MinutesField({ label, value, max, disabled, onChange }) {
 export function StudyPage({ room, auth }) {
   const [period, setPeriod] = useState("day");
   const [sort, setSort] = useState("active");
+  const [skin, setSkin] = useState(initialSkin);
+  function changeSkin(value) {
+    setSkin(value);
+    try { localStorage.setItem(SKIN_KEY, value); } catch { /* Storage may be blocked. */ }
+  }
   const { timer, rows, now, busy, error, notice, boardError, loading } = room;
   const running = timer.status === "running";
   const ranked = rankStudyRows(rows, period, now, sort);
@@ -207,6 +224,13 @@ export function StudyPage({ room, auth }) {
             <Segmented className="max-w-full flex-1" items={FILTERS} value={period} onChange={setPeriod} label="Khoảng thời gian" size="sm" />
             <Segmented className="max-w-full flex-1" items={SORTS} value={sort} onChange={setSort} label="Sắp xếp thành viên" size="sm" />
           </div>
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <label htmlFor="study-skin" className="text-xs font-medium text-slate-500 dark:text-slate-400">Skin hiển thị</label>
+            <select id="study-skin" value={skin} onChange={(event) => changeSkin(event.target.value)} className="h-8 rounded-lg border border-surface-line bg-surface-card px-2 text-xs font-medium">
+              {SKIN_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+            </select>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Lên cấp theo giờ học hôm nay · Chỉ áp dụng trên trình duyệt này</span>
+          </div>
           {boardError ? (
             <Card bodyClassName="p-5"><p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{boardError}</p></Card>
           ) : loading ? (
@@ -225,14 +249,27 @@ export function StudyPage({ room, auth }) {
                 const mine = row.id === auth.user.uid;
                 const focused = row.presence === "focus";
                 const resting = row.presence === "break";
+                const level = skinLevel(studyTotal(row, "day", now));
                 return (
                   <li key={row.id} className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface-card text-center shadow-xs transition-colors ${focused ? "border-emerald-500/60" : resting ? "border-amber-400/50" : "border-surface-line"}`}>
-                    <div className={`relative flex min-h-[102px] items-center justify-center px-2 pt-5 pb-3 ${focused ? "bg-emerald-500/10" : resting ? "bg-amber-500/10" : "bg-surface-page"}`}>
+                    <div className={`relative flex items-center justify-center px-2 pt-5 pb-3 ${skin === "avatar" ? "min-h-[102px]" : "min-h-[132px]"} ${focused ? "bg-emerald-500/10" : resting ? "bg-amber-500/10" : "bg-surface-page"}`}>
                       <span title="Hạng theo thời gian học" className={`absolute left-2 top-2 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[11px] font-semibold tabular-nums ${RANK_STYLE[row.rank - 1] || "bg-surface-card text-slate-500 dark:text-slate-300"}`}>#{row.rank}</span>
                       {mine && <span className="absolute right-2 top-2 rounded-full bg-accent-700 px-2 py-0.5 text-[10px] font-semibold text-white">Bạn</span>}
-                      <div className={`rounded-full p-1.5 [&>span]:text-xl ${focused ? "ring-2 ring-emerald-500" : resting ? "ring-2 ring-amber-400" : "ring-1 ring-surface-line"}`}>
-                        <Avatar user={mine ? auth.user : { displayName: row.name }} size="h-14 w-14" />
-                      </div>
+                      {skin === "avatar" ? (
+                        <div className={`rounded-full p-1.5 [&>span]:text-xl ${focused ? "ring-2 ring-emerald-500" : resting ? "ring-2 ring-amber-400" : "ring-1 ring-surface-line"}`}>
+                          <Avatar user={mine ? auth.user : { displayName: row.name }} size="h-14 w-14" />
+                        </div>
+                      ) : (
+                        <div className="flex min-w-0 flex-col items-center gap-0.5">
+                          <div
+                            role="img"
+                            aria-label={`${SKIN_OPTIONS.find((option) => option.id === skin)?.label} cấp ${level}`}
+                            className="aspect-square w-24 max-w-full bg-no-repeat sm:w-28"
+                            style={{ backgroundImage: `url(/skins/${skin}.webp)`, backgroundSize: "400% 300%", backgroundPosition: skinPosition(level) }}
+                          />
+                          <span className="text-[10px] font-medium tabular-nums text-slate-500 dark:text-slate-400">Lv. {level}</span>
+                        </div>
+                      )}
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2.5 py-3">
                       <p title={row.name} className="w-full flex-1 whitespace-normal break-words text-xs font-semibold leading-snug [overflow-wrap:anywhere] sm:text-sm">{row.name}</p>
