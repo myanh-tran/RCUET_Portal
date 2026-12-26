@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Home, Library, ShieldCheck, Sparkles, Timer } from "lucide-react";
+import { AfkDialog } from "./components/AfkDialog.jsx";
 import { AppearanceDialog } from "./components/AppearanceDialog.jsx";
 import { AppSidebar, IslandHeader, MobileTabBar, MobileTopBar } from "./components/AppShell.jsx";
 import { CalendarPage } from "./components/CalendarPage.jsx";
@@ -94,6 +95,7 @@ export default function App() {
   const [expanded, setExpanded] = useState(() => new Set());
   const [area, setArea] = useState(() => areaFrom(readLocationState()));
   const study = useStudyRoom(pomodoro, auth, area === "study");
+  const afkOpen = Boolean(study.afk);
   const [focusAt, setFocusAt] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
   const [contributeContext, setContributeContext] = useState(null);
@@ -317,6 +319,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (event) => {
+      if (afkOpen) return;
       if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTyping(event.target) && !appearanceOpen && !preview && !contributeContext) {
         event.preventDefault();
         openSearch();
@@ -340,7 +343,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [preview, folderPanelOpen, query, changeQuery, appearanceOpen, contributeContext, screen, openSearch]);
+  }, [preview, folderPanelOpen, query, changeQuery, appearanceOpen, contributeContext, screen, openSearch, afkOpen]);
 
   const libraryActive = screen === "library" || screen === "gate" || screen === "pending";
   const nav = [
@@ -498,6 +501,9 @@ export default function App() {
           accessToken={auth.accessToken}
           onClose={() => setPreview(null)}
         />
+      )}
+      {afkOpen && (
+        <AfkDialog remaining={study.afk.remaining} busy={study.busy} onConfirm={study.confirmAfk} />
       )}
     </div>
   );

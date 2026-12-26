@@ -113,7 +113,7 @@ export function StudyPage({ room, auth }) {
     setSkin(value);
     try { localStorage.setItem(SKIN_KEY, value); } catch { /* Storage may be blocked. */ }
   }
-  const { timer, rows, now, busy, error, notice, boardError, loading, afk, confirmAfk, testAfk, notificationPermission, enableAfkNotifications } = room;
+  const { timer, rows, now, busy, error, notice, boardError, loading, afk, testAfk, notificationPermission, enableAfkNotifications } = room;
   const running = timer.status === "running";
   const ranked = rankStudyRows(rows, period, now, sort);
   const active = ranked.filter((row) => row.presence === "focus").length;
@@ -193,14 +193,6 @@ export function StudyPage({ room, auth }) {
               Đặt lại
             </button>
           </div>
-          {afk && (
-            <div role="alert" className="mt-4 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-center">
-              <p className="font-semibold text-sm">Bạn vẫn đang học chứ?</p>
-              <p className="mt-1 text-xs">Timer tạm dừng; xác nhận để tiếp tục. Thời gian chờ không được tính.</p>
-              <p className="my-2 font-mono text-2xl font-semibold tabular-nums">{formatCountdown(afk.remaining)}</p>
-              <button type="button" className="btn-primary w-full h-10" disabled={busy} onClick={confirmAfk}>Tôi vẫn đang học</button>
-            </div>
-          )}
           {notificationPermission === "default" && (
             <button type="button" className="btn-ghost mt-2 w-full text-xs" onClick={enableAfkNotifications}>Bật thông báo kiểm tra AFK</button>
           )}
