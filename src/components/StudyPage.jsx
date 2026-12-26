@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock3, LogIn, Pause, Play, RotateCcw, Timer, Trophy, Users, Volume2, VolumeX } from "lucide-react";
-import { formatCountdown, phaseSeconds, WORK_MINUTE_OPTIONS } from "../lib/pomodoro.js";
+import { clampMinutes, formatCountdown, phaseSeconds, MAX_WORK_MINUTES } from "../lib/pomodoro.js";
 import { formatStudyTime, rankStudyRows, studyTotal } from "../lib/studyTime.js";
 import { skinLevel, skinPosition, SKIN_OPTIONS } from "../lib/studySkin.js";
 import { Avatar, Card, Notice, Page, PageHeader, Segmented } from "./ui.jsx";
@@ -73,6 +73,7 @@ function TimerRing({ timer }) {
 }
 
 function MinutesField({ label, value, max, disabled, onChange }) {
+  const [draft, setDraft] = useState(null);
   return (
     <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
       {label}
@@ -81,9 +82,23 @@ function MinutesField({ label, value, max, disabled, onChange }) {
         type="number"
         min="1"
         max={max}
+        step="1"
         disabled={disabled}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
+        value={draft ?? value}
+        onFocus={() => setDraft(String(value))}
+        onChange={(event) => {
+          const next = event.target.value;
+          setDraft(next);
+          const number = Number(next);
+          if (next !== "" && Number.isInteger(number) && number >= 1 && number <= Number(max)) onChange(number);
+        }}
+        onBlur={() => {
+          if (draft !== null && !disabled) onChange(clampMinutes(draft, value, Number(max)));
+          setDraft(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
       />
     </label>
   );
@@ -190,25 +205,7 @@ export function StudyPage({ room, auth }) {
           )}
 
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-surface-line pt-5">
-            <fieldset disabled={!editable} className="min-w-0">
-              <legend className="text-xs font-medium text-slate-500 dark:text-slate-400">Tập trung (phút)</legend>
-              <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-surface-line bg-surface-page p-1">
-                {WORK_MINUTE_OPTIONS.map((minutes) => {
-                  const selected = timer.settings.workMinutes === minutes;
-                  return (
-                    <button
-                      key={minutes}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => timer.setWorkMinutes(minutes)}
-                      className={`h-7 rounded-md text-sm font-semibold tabular-nums transition-colors disabled:opacity-60 ${selected ? "bg-accent-700 text-white" : "text-slate-600 hover:bg-surface-card dark:text-slate-300"}`}
-                    >
-                      {minutes}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+            <MinutesField label="Tập trung (phút)" value={timer.settings.workMinutes} max={MAX_WORK_MINUTES} disabled={!editable} onChange={timer.setWorkMinutes} />
             <MinutesField label="Nghỉ (phút)" value={timer.settings.breakMinutes} max="60" disabled={!editable} onChange={timer.setBreakMinutes} />
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">

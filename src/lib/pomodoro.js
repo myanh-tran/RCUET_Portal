@@ -1,8 +1,9 @@
 export const DEFAULT_WORK_MINUTES = 25;
 export const DEFAULT_BREAK_MINUTES = 5;
-export const WORK_MINUTE_OPTIONS = Object.freeze([25, 50]);
+export const MAX_WORK_MINUTES = 120;
 
-export function clampMinutes(value, fallback, max = 120) {
+export function clampMinutes(value, fallback, max = MAX_WORK_MINUTES) {
+  if (value == null || (typeof value === "string" && value.trim() === "")) return fallback;
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.min(max, Math.max(1, Math.round(number)));
@@ -74,7 +75,7 @@ export function parseSettings(raw) {
   try {
     const parsed = JSON.parse(raw);
     return {
-      workMinutes: WORK_MINUTE_OPTIONS.includes(Number(parsed?.workMinutes)) ? Number(parsed.workMinutes) : DEFAULT_WORK_MINUTES,
+      workMinutes: clampMinutes(parsed?.workMinutes, DEFAULT_WORK_MINUTES, MAX_WORK_MINUTES),
       breakMinutes: clampMinutes(parsed?.breakMinutes, DEFAULT_BREAK_MINUTES, 60),
       sound: parsed?.sound !== false,
     };
