@@ -15,11 +15,40 @@ function loadBudget(uid, fallback) {
   return fallback ?? newAfkBudget();
 }
 
-function remindAfk(sound) {
-  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-    try { new Notification("RCUET · Bạn vẫn đang học chứ?", { body: "Mở phòng học và xác nhận trong 3 phút để tiếp tục.", tag: "rcuet-afk" }); } catch { /* Some mobile browsers do not support notifications here. */ }
-  }
-  if (!sound) return;
+const AFK_SOUND_URL = "/sounds/vine-boom.mp3";
+const AFK_SOUND_VOLUME = 0.6;
+let afkAudioContext;
+let afkAudioBuffer;
+let afkAudioLoading;
+
+// Unlock audio and preload the short MP3 while Start is a user gesture.
+// The same context can be used when a background AFK check appears later.
+function prepareAfkSound() {
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    if (!afkAudioContext || afkAudioContext.state === "closed") {
+      afkAudioContext = new Context();
+      afkAudioBuffer = null;
+      afkAudioLoading = null;
+    }
+    const context = afkAudioContext;
+    if (context.state === "suspended") void context.resume().catch(() => {});
+    if (!afkAudioBuffer && !afkAudioLoading) {
+      afkAudioLoading = fetch(AFK_SOUND_URL)
+        .then((response) => {
+          if (!response.ok) throw new Error("AFK sound unavailable");
+          return response.arrayBuffer();
+        })
+        .then((bytes) => context.decodeAudioData(bytes))
+        .then((buffer) => { if (afkAudioContext === context) afkAudioBuffer = buffer; })
+        .catch(() => { /* The HTML audio path below can still play. */ })
+        .finally(() => { if (afkAudioContext === context) afkAudioLoading = null; });
+    }
+  } catch { /* The in-app confirmation is always available. */ }
+}
+
+function fallbackAfkBeep() {
   try {
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
@@ -36,6 +65,33 @@ function remindAfk(sound) {
     oscillator.onended = () => { void context.close(); };
     void context.resume().catch(() => {});
   } catch { /* In-app confirmation still works. */ }
+}
+
+function playAfkSound() {
+  try {
+    if (afkAudioContext?.state === "running" && afkAudioBuffer) {
+      const source = afkAudioContext.createBufferSource();
+      const gain = afkAudioContext.createGain();
+      gain.gain.value = AFK_SOUND_VOLUME;
+      source.buffer = afkAudioBuffer;
+      source.connect(gain);
+      gain.connect(afkAudioContext.destination);
+      source.start();
+      return;
+    }
+    const audio = new Audio(AFK_SOUND_URL);
+    audio.volume = AFK_SOUND_VOLUME;
+    void audio.play().catch(fallbackAfkBeep);
+  } catch {
+    fallbackAfkBeep();
+  }
+}
+
+function remindAfk(sound) {
+  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+    try { new Notification("RCUET · Bạn vẫn đang học chứ?", { body: "Mở phòng học và xác nhận trong 3 phút để tiếp tục.", tag: "rcuet-afk" }); } catch { /* Some mobile browsers do not support notifications here. */ }
+  }
+  if (sound) playAfkSound();
 }
 const OFFLINE_NOTICE = "Mất kết nối. Timer vẫn chạy và sẽ đồng bộ lại khi có mạng.";
 const LAPSE_NOTICE = "Trang vừa bị tạm ngưng (máy ngủ hoặc tab nền), phần thời gian đó không được tính. Timer vẫn chạy tiếp.";
@@ -223,6 +279,7 @@ export function useStudyRoom(timer, auth, visible) {
       return;
     }
     if (active.remaining <= 0) return;
+    if (active.settings.sound && active.mode === "work") prepareAfkSound();
     if (active.mode === "work") {
       // Refresh on each claim so another tab's last successful stop is respected.
       persistBudget(account.user.uid, loadBudget(account.user.uid, budget.current.uid === account.user.uid ? budget.current.ms : undefined));
