@@ -2,7 +2,7 @@ export const SKIN_OPTIONS = [
   { id: "duck", label: "Micro Duck" },
   { id: "cat", label: "Mèo" },
   { id: "mage", label: "Pháp sư" },
-  { id: "warrior", label: "Hiệp sĩ" },
+  { id: "warrior", label: "Hắc Kỵ Sĩ" },
   { id: "avatar", label: "Avatar" },
 ];
 
