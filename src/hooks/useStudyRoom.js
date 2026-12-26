@@ -151,23 +151,35 @@ export function useStudyRoom(timer, auth, visible) {
       setLoading(false);
       return undefined;
     }
-    setLoading(true);
-    setBoardError("");
-    try {
-      return listenToStudyRoom(
-        (next) => {
-          setRows(next);
-          setLoading(false);
-        },
-        (reason) => {
-          setBoardError(explain(reason));
-          setLoading(false);
-        },
-      );
-    } catch (reason) {
-      setBoardError(explain(reason));
-      setLoading(false);
-    }
+    let unsubscribe = null;
+    let disposed = false;
+    const refresh = () => {
+      if (disposed) return;
+      if (document.visibilityState !== "visible") {
+        unsubscribe?.();
+        unsubscribe = null;
+        return;
+      }
+      if (unsubscribe) return;
+      setLoading(true);
+      setBoardError("");
+      try {
+        unsubscribe = listenToStudyRoom(
+          next => { if (!disposed) { setRows(next); setLoading(false); } },
+          reason => { if (!disposed) { setBoardError(explain(reason)); setLoading(false); } },
+        );
+      } catch (reason) {
+        setBoardError(explain(reason));
+        setLoading(false);
+      }
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      disposed = true;
+      unsubscribe?.();
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [uid, visible]);
 
   const fail = useCallback((run, reason) => {

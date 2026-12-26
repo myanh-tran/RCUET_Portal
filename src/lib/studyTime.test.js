@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { skinLevel, skinPosition, earnedGems, gemBalance, ownedSkins, equippedSkin } from "./studySkin.js";
-import { afkCheckDue, afkCredit, afkRemaining, AFK_MIN_MS, AFK_MAX_MS, newAfkBudget, parseAfkBudget, creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
+import { compactStudyDays, RETAIN_STUDY_DAYS, afkCheckDue, afkCredit, afkRemaining, AFK_MIN_MS, AFK_MAX_MS, newAfkBudget, parseAfkBudget, creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
 
 test("focus credits partial work, but never breaks or beyond the deadline", () => {
   const run = { mode: "work", last: 1000, deadline: 50000 };
@@ -109,4 +109,28 @@ test("Gem balance retroactively includes all completed lifetime hours and subtra
   assert.equal(gemBalance(19 * h, ["duck"]), 0);
   assert.deepEqual(ownedSkins(["avatar", "duck", "duck", "invalid"]), ["duck"]);
   assert.equal(equippedSkin("invalid"), "avatar");
+});
+
+test("compaction keeps a bounded recent calendar window and never changes lifetime gems", () => {
+  const now = Date.parse("2026-12-31T23:59:59+07:00");
+  const days = Object.fromEntries(Array.from({length: 1200}, (_, i) => [dayKey(now - i * 86400000), 3600000]));
+  const row = {days, totalMs:1200*3600000};
+  const compacted = {...row, days:compactStudyDays(days, now)};
+  assert.equal(Object.keys(compacted.days).length, RETAIN_STUDY_DAYS);
+  for (const period of ["day","week","month","all"]) assert.equal(studyTotal(compacted, period, now), studyTotal(row, period, now));
+  assert.equal(gemBalance(compacted.totalMs, ["duck"]), 1180);
+  assert.equal(Object.keys(row.days).length, 1200);
+});
+
+test("daily leaderboard clears at Vietnam midnight, keeps an ongoing learner and preserves lifetime ranking", () => {
+  const before = Date.parse("2026-12-31T23:59:59+07:00");
+  const after = before + 1000;
+  const row = {id:"old", name:"Old", status:"idle", totalMs:3600000, days:{[dayKey(before)]:3600000}};
+  assert.equal(rankStudyRows([row], "day", before).length, 1);
+  assert.equal(rankStudyRows([row], "day", after).length, 0);
+  assert.equal(rankStudyRows([row], "month", after).length, 0);
+  assert.equal(rankStudyRows([row], "all", after).length, 1);
+  const live = {...row, id:"live", status:"focus", updatedAt:{toMillis:()=>after}};
+  assert.equal(rankStudyRows([row,live], "day", after)[0].id, "live");
+  assert.equal(studyTotal(live,"day",after),0);
 });

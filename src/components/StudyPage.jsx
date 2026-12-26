@@ -235,7 +235,7 @@ export function StudyPage({ room, auth }) {
           ) : !ranked.length ? (
             <Card bodyClassName="p-8 text-center">
               <Users className="mx-auto mb-3 h-8 w-8 text-slate-400" aria-hidden="true" />
-              <p className="text-sm font-medium">Chưa có ai bắt đầu học</p>
+              <p className="text-sm font-medium">{period === "day" ? "Hôm nay chưa có ai bắt đầu học" : "Chưa có ai học trong khoảng thời gian này"}</p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Hãy là người đầu tiên!</p>
             </Card>
           ) : (

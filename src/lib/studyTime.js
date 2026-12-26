@@ -5,6 +5,13 @@ export const LEASE_MS = 65000;
 export const RENEW_MARGIN_MS = 5000;
 export const DAY_MS = 86400000;
 const VN_OFFSET = 7 * 3600000;
+// 31 days covers any calendar month; one extra day tolerates a boundary race.
+export const RETAIN_STUDY_DAYS = 32;
+
+export function compactStudyDays(days, now = Date.now()) {
+  const cutoff = Number(dayKey(now)) - RETAIN_STUDY_DAYS + 1;
+  return Object.fromEntries(Object.entries(days || {}).filter(([key]) => Number(key) >= cutoff));
+}
 
 export function dayKey(now = Date.now()) {
   return String(Math.floor((now + VN_OFFSET) / DAY_MS));
@@ -61,7 +68,7 @@ export function rankStudyRows(rows, period, now = Date.now(), sort = "time") {
     ...row,
     score: studyTotal(row, period, now),
     presence: sessionStatus(row, now),
-  })).sort((a, b) => b.score - a.score || String(a.name || "").localeCompare(String(b.name || ""), "vi") || String(a.id).localeCompare(String(b.id)))
+  })).filter(row => period === "all" || row.score > 0 || row.presence === "focus").sort((a, b) => b.score - a.score || String(a.name || "").localeCompare(String(b.name || ""), "vi") || String(a.id).localeCompare(String(b.id)))
     .map((row, index) => ({ ...row, rank: index + 1 }));
   if (sort === "active") {
     ranked.sort((a, b) => Number(b.presence === "focus") - Number(a.presence === "focus") || a.rank - b.rank);

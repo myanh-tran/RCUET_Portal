@@ -16,26 +16,41 @@ service cloud.firestore {
           && d.days is map && d.startedAt is timestamp
           && d.updatedAt == request.time;
       }
+      function dayNumber() {
+        return int((request.time.toMillis() + 25200000) / 86400000);
+      }
       function day() {
-        return string(int((request.time.toMillis() + 25200000) / 86400000));
+        return string(dayNumber());
+      }
+      // All days that can belong to a current month/week remain immutable,
+      // except for today's validated credit. Older entries may only be removed.
+      function protectedDays() {
+        let n = dayNumber();
+        return [string(n), string(n - 1), string(n - 2), string(n - 3), string(n - 4), string(n - 5), string(n - 6), string(n - 7), string(n - 8), string(n - 9), string(n - 10), string(n - 11), string(n - 12), string(n - 13), string(n - 14), string(n - 15), string(n - 16), string(n - 17), string(n - 18), string(n - 19), string(n - 20), string(n - 21), string(n - 22), string(n - 23), string(n - 24), string(n - 25), string(n - 26), string(n - 27), string(n - 28), string(n - 29), string(n - 30)];
+      }
+      function validDayChange(d, old, delta) {
+        let diff = d.days.diff(old.days);
+        let key = day();
+        return !diff.removedKeys().hasAny(protectedDays())
+          && (delta == 0
+            ? diff.addedKeys().size() == 0 && diff.changedKeys().size() == 0
+            : diff.addedKeys().hasOnly([key]) && diff.changedKeys().hasOnly([key])
+              && d.days.get(key, -1) == old.days.get(key, 0) + delta);
       }
       function begin(d, old) {
         return d.sessionId != old.sessionId
           && (old.status == 'idle' || request.time >= old.updatedAt + duration.value(65, 's'))
           && d.status in ['focus','break'] && d.startedAt == request.time
-          && d.totalMs == old.totalMs && d.days == old.days;
+          && d.totalMs == old.totalMs && validDayChange(d, old, 0);
       }
       function advance(d, old) {
         let delta = d.totalMs - old.totalMs;
-        let key = day();
         return d.sessionId == old.sessionId && d.startedAt == old.startedAt
           && old.status in ['focus','break'] && d.status in [old.status,'idle']
           && request.time < old.updatedAt + duration.value(65, 's')
           && delta >= 0 && delta <= request.time.toMillis() - old.updatedAt.toMillis()
           && (old.status == 'focus' || delta == 0)
-          && (delta == 0 ? d.days == old.days :
-            d.days.diff(old.days).affectedKeys().hasOnly([key])
-            && d.days.get(key, -1) == old.days.get(key, 0) + delta);
+          && validDayChange(d, old, delta);
       }
       allow read: if request.auth != null;
       allow create: if own() && valid(request.resource.data)

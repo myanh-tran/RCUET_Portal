@@ -1,8 +1,27 @@
 import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from "firebase/firestore";
 import { getFirebaseAuth, getFirebaseDb } from "./firebaseApp.js";
-import { dayKey, LEASE_MS } from "./studyTime.js";
+import { compactStudyDays, dayKey, LEASE_MS } from "./studyTime.js";
 
 const COLLECTION = "studyLeaderboard";
+
+// During a rolling deployment, older rules still reject pruning. Retry the
+// same atomic transaction without pruning only if the first tried to prune.
+async function writeStudyTransaction(db, write) {
+  let pruned = false;
+  const run = prune => runTransaction(db, tx => write(tx, days => {
+    const original = days || {};
+    if (!prune) return { ...original };
+    const compact = compactStudyDays(original);
+    if (Object.keys(compact).length < Object.keys(original).length) pruned = true;
+    return compact;
+  }));
+  try {
+    return await run(true);
+  } catch (error) {
+    if (pruned && error?.code === "permission-denied") return run(false);
+    throw error;
+  }
+}
 
 function database() {
   const auth = getFirebaseAuth();
@@ -21,7 +40,7 @@ export async function claimStudySession(user, sessionId, mode) {
   const ref = doc(db, COLLECTION, user.uid);
   const { claims } = await user.getIdTokenResult();
   const name = typeof claims.name === "string" ? claims.name : "Thành viên";
-  await runTransaction(db, async (transaction) => {
+  await writeStudyTransaction(db, async (transaction, compact) => {
     const snapshot = await transaction.get(ref);
     const row = snapshot.data();
     if (row && row.status !== "idle" && Date.now() - row.updatedAt.toMillis() < LEASE_MS) {
@@ -33,7 +52,7 @@ export async function claimStudySession(user, sessionId, mode) {
       sessionId,
       status: mode === "work" ? "focus" : "break",
       totalMs: row?.totalMs || 0,
-      days: row?.days || {},
+      days: compact(row?.days),
       startedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -43,14 +62,14 @@ export async function claimStudySession(user, sessionId, mode) {
 export async function updateStudySession(user, sessionId, credit, stop = false) {
   const db = database();
   const ref = doc(db, COLLECTION, user.uid);
-  await runTransaction(db, async (transaction) => {
+  await writeStudyTransaction(db, async (transaction, compact) => {
     const snapshot = await transaction.get(ref);
     const row = snapshot.data();
     if (!row || row.sessionId !== sessionId || row.status === "idle") {
       throw new Error("Phiên học đã kết thúc hoặc đang chạy ở thiết bị khác.");
     }
     const day = dayKey();
-    const days = { ...row.days };
+    const days = compact(row.days);
     if (credit > 0) days[day] = (days[day] || 0) + credit;
     transaction.update(ref, {
       days,
