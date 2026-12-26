@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { skinLevel, skinPosition } from "./studySkin.js";
-import { creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
+import { afkCheckDue, afkCredit, afkRemaining, AFK_MIN_MS, AFK_MAX_MS, newAfkBudget, parseAfkBudget, creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
 
 test("focus credits partial work, but never breaks or beyond the deadline", () => {
   const run = { mode: "work", last: 1000, deadline: 50000 };
@@ -76,4 +76,25 @@ test("skin levels are based on completed daily hours and capped at 12", () => {
   assert.equal(skinPosition(4), "100% 0%");
   assert.equal(skinPosition(5), "0% 50%");
   assert.equal(skinPosition(12), "100% 100%");
+});
+
+test("AFK budgets range from 25 to 45 minutes and zero survives a reload", () => {
+  assert.equal(newAfkBudget(() => 0), AFK_MIN_MS);
+  assert.equal(newAfkBudget(() => 0.999999999), AFK_MAX_MS);
+  assert.equal(parseAfkBudget("0"), 0);
+  assert.equal(parseAfkBudget("12000"), 12000);
+  assert.equal(parseAfkBudget(null, () => 0), AFK_MIN_MS);
+  assert.equal(parseAfkBudget("bad", () => 0), AFK_MIN_MS);
+});
+
+test("AFK caps credits at the challenge boundary and excludes breaks", () => {
+  const run = { mode: "work", last: 1000, deadline: 50000 };
+  assert.equal(afkCredit(run, 16000, 9000), 9000);
+  assert.equal(afkCheckDue(run, 9999, 9000), false);
+  assert.equal(afkCheckDue(run, 10000, 9000), true);
+  assert.equal(afkCheckDue(run, 50000, 9000), false);
+  assert.equal(afkCredit({...run, mode: "break"}, 16000, 9000), 0);
+  assert.equal(afkCheckDue({...run, mode: "break"}, 16000, 0), false);
+  assert.equal(afkRemaining(180000, 179999), 1);
+  assert.equal(afkRemaining(180000, 180000), 0);
 });

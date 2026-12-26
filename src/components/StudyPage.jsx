@@ -113,12 +113,12 @@ export function StudyPage({ room, auth }) {
     setSkin(value);
     try { localStorage.setItem(SKIN_KEY, value); } catch { /* Storage may be blocked. */ }
   }
-  const { timer, rows, now, busy, error, notice, boardError, loading } = room;
+  const { timer, rows, now, busy, error, notice, boardError, loading, afk, confirmAfk, testAfk, notificationPermission, enableAfkNotifications } = room;
   const running = timer.status === "running";
   const ranked = rankStudyRows(rows, period, now, sort);
   const active = ranked.filter((row) => row.presence === "focus").length;
   const me = rows.find((row) => row.id === auth.user?.uid);
-  const editable = !busy && !running && timer.status === "idle";
+  const editable = !busy && !afk && !running && timer.status === "idle";
 
   if (!auth.user) {
     return (
@@ -184,15 +184,29 @@ export function StudyPage({ room, auth }) {
           </div>
 
           <div className="flex justify-center gap-2">
-            <button type="button" className="btn-primary h-11 min-w-0 flex-1 px-3" disabled={busy} onClick={running ? timer.pause : timer.start}>
+            <button type="button" className="btn-primary h-11 min-w-0 flex-1 px-3" disabled={busy || !!afk} onClick={running ? timer.pause : timer.start}>
               {running ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
               {running ? "Tạm dừng" : timer.status === "paused" ? "Tiếp tục" : "Bắt đầu"}
             </button>
-            <button type="button" className="btn h-11 px-3" disabled={busy} onClick={timer.reset}>
+            <button type="button" className="btn h-11 px-3" disabled={busy || !!afk} onClick={timer.reset}>
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Đặt lại
             </button>
           </div>
+          {afk && (
+            <div role="alert" className="mt-4 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-center">
+              <p className="font-semibold text-sm">Bạn vẫn đang học chứ?</p>
+              <p className="mt-1 text-xs">Timer tạm dừng; xác nhận để tiếp tục. Thời gian chờ không được tính.</p>
+              <p className="my-2 font-mono text-2xl font-semibold tabular-nums">{formatCountdown(afk.remaining)}</p>
+              <button type="button" className="btn-primary w-full h-10" disabled={busy} onClick={confirmAfk}>Tôi vẫn đang học</button>
+            </div>
+          )}
+          {notificationPermission === "default" && (
+            <button type="button" className="btn-ghost mt-2 w-full text-xs" onClick={enableAfkNotifications}>Bật thông báo kiểm tra AFK</button>
+          )}
+          {SKIN_TEST_ENABLED && running && timer.mode === "work" && !afk && (
+            <button type="button" className="btn-ghost mt-2 w-full text-xs" disabled={busy} onClick={testAfk}>Test kiểm tra AFK</button>
+          )}
           {error && (
             <p role="alert" className="mt-3 text-center text-sm text-rose-600 dark:text-rose-300">
               {error}

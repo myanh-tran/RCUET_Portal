@@ -1,9 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { claimStudySession, listenToStudyRoom, updateStudySession } from "../lib/studyStore.js";
-import { creditFor, syncAction } from "../lib/studyTime.js";
+import { afkCheckDue, afkCredit, afkRemaining, AFK_GRACE_MS, newAfkBudget, parseAfkBudget, syncAction } from "../lib/studyTime.js";
 import { startTicker } from "../lib/ticker.js";
 
 const RETRY_MS = 5000;
+const AFK_KEY = "rcuet.study.afk-budget.v1:";
+const AFK_TIMEOUT = "Hết thời gian xác nhận AFK. Timer đã tạm dừng; hãy xác nhận để tiếp tục học.";
+
+function loadBudget(uid, fallback) {
+  try {
+    const saved = localStorage.getItem(AFK_KEY + uid);
+    if (saved !== null) return parseAfkBudget(saved);
+  } catch { /* Use the in-memory budget when storage is unavailable. */ }
+  return fallback ?? newAfkBudget();
+}
+
+function remindAfk(sound) {
+  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+    try { new Notification("RCUET · Bạn vẫn đang học chứ?", { body: "Mở phòng học và xác nhận trong 3 phút để tiếp tục.", tag: "rcuet-afk" }); } catch { /* Some mobile browsers do not support notifications here. */ }
+  }
+  if (!sound) return;
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    const context = new Context();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.06, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.7);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.75);
+    oscillator.onended = () => { void context.close(); };
+    void context.resume().catch(() => {});
+  } catch { /* In-app confirmation still works. */ }
+}
 const OFFLINE_NOTICE = "Mất kết nối. Timer vẫn chạy và sẽ đồng bộ lại khi có mạng.";
 const LAPSE_NOTICE = "Trang vừa bị tạm ngưng (máy ngủ hoặc tab nền), phần thời gian đó không được tính. Timer vẫn chạy tiếp.";
 
@@ -28,6 +61,25 @@ export function useStudyRoom(timer, auth, visible) {
   latest.current = { timer, auth };
   const current = useRef(null);
   const writing = useRef(false);
+  const budget = useRef({ uid: null, ms: null });
+  const pending = useRef(null);
+  const [afk, setAfk] = useState(null);
+  const [notificationPermission, setNotificationPermission] = useState(() => typeof Notification !== "undefined" ? Notification.permission : "unsupported");
+
+  function persistBudget(userId, ms) {
+    budget.current = { uid: userId, ms };
+    try { localStorage.setItem(AFK_KEY + userId, String(ms)); } catch { /* Keep the in-memory value. */ }
+  }
+
+  function getBudget(userId) {
+    if (budget.current.uid !== userId || budget.current.ms == null) persistBudget(userId, loadBudget(userId));
+    return budget.current.ms;
+  }
+
+  async function enableAfkNotifications() {
+    if (typeof Notification === "undefined") return;
+    try { setNotificationPermission(await Notification.requestPermission()); } catch { /* Permission may be unavailable. */ }
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -84,7 +136,9 @@ export function useStudyRoom(timer, auth, visible) {
       writing.current = true;
       setBusy(true);
       try {
-        await updateStudySession(run.user, run.id, creditFor(run, at), stop);
+        const credit = run.mode === "work" ? afkCredit(run, at, getBudget(run.user.uid)) : 0;
+        await updateStudySession(run.user, run.id, credit, stop);
+        if (run.mode === "work" && budget.current.uid === run.user.uid) persistBudget(run.user.uid, Math.max(0, budget.current.ms - credit));
         if (current.current === run) {
           if (stop) current.current = null;
           else {
@@ -92,7 +146,7 @@ export function useStudyRoom(timer, auth, visible) {
             run.lastWall = Date.now();
             run.retryAt = 0;
           }
-          setNotice("");
+          if (!pending.current) setNotice("");
         }
       } catch (reason) {
         if (current.current !== run) return;
@@ -145,14 +199,38 @@ export function useStudyRoom(timer, auth, visible) {
     [fail],
   );
 
+  const openAfk = useCallback((run, at = performance.now()) => {
+    if (pending.current) return;
+    const deadline = Date.now() + AFK_GRACE_MS;
+    pending.current = { deadline, monotonicDeadline: performance.now() + AFK_GRACE_MS };
+    setAfk({ remaining: AFK_GRACE_MS / 1000 });
+    setNotice("");
+    if (run) {
+      latest.current.timer.pause();
+      void sync(true, at);
+      // A challenge cannot be avoided by reloading, even if the final write fails.
+      // sync computes the eligible credit before its first await.
+      persistBudget(run.user.uid, 0);
+    }
+    remindAfk(latest.current.timer.settings.sound);
+  }, [sync]);
+
   const start = useCallback(async () => {
-    if (current.current || writing.current) return;
+    if (current.current || writing.current || pending.current) return;
     const { timer: active, auth: account } = latest.current;
     if (!account.user) {
       setError("Hãy đăng nhập để bắt đầu.");
       return;
     }
     if (active.remaining <= 0) return;
+    if (active.mode === "work") {
+      // Refresh on each claim so another tab's last successful stop is respected.
+      persistBudget(account.user.uid, loadBudget(account.user.uid, budget.current.uid === account.user.uid ? budget.current.ms : undefined));
+      if (getBudget(account.user.uid) <= 0) {
+        openAfk(null);
+        return;
+      }
+    }
     writing.current = true;
     setBusy(true);
     setError("");
@@ -170,12 +248,12 @@ export function useStudyRoom(timer, auth, visible) {
       writing.current = false;
       setBusy(false);
     }
-  }, []);
+  }, [openAfk]);
 
   const stop = useCallback(
     (reset = false) => {
       const active = latest.current.timer;
-      if (writing.current) return;
+      if (writing.current || pending.current) return;
       if (reset) active.reset();
       else active.pause();
       setNotice("");
@@ -184,15 +262,53 @@ export function useStudyRoom(timer, auth, visible) {
     [sync],
   );
 
+  function checkCountdown() {
+    const challenge = pending.current;
+    if (!challenge) return 0;
+    return Math.min(afkRemaining(challenge.deadline, Date.now()), afkRemaining(challenge.monotonicDeadline, performance.now()));
+  }
+
+  const confirmAfk = useCallback(() => {
+    if (!pending.current || writing.current || current.current) return;
+    if (!checkCountdown()) {
+      pending.current = null;
+      setAfk(null);
+      setNotice(AFK_TIMEOUT);
+      return;
+    }
+    const user = latest.current.auth.user;
+    if (!user) return;
+    persistBudget(user.uid, newAfkBudget());
+    pending.current = null;
+    setAfk(null);
+    setNotice("");
+    void start();
+  }, [start]);
+
+  const testAfk = useCallback(() => {
+    const run = current.current;
+    if (run?.mode === "work" && !writing.current && !pending.current && performance.now() < run.deadline) openAfk(run);
+  }, [openAfk]);
+
   const tick = useCallback(() => {
+    if (pending.current) {
+      const remaining = checkCountdown();
+      if (!remaining) {
+        pending.current = null;
+        setAfk(null);
+        setNotice(AFK_TIMEOUT);
+      } else setAfk((previous) => previous?.remaining === remaining ? previous : { remaining });
+      return;
+    }
     const run = current.current;
     if (!run || writing.current) return;
     const at = performance.now();
     const action = syncAction(run, at, Date.now());
     if (action === "finish") void sync(true, run.deadline);
     else if (action === "renew") void renew(run);
+    else if (action !== "wait" && afkCheckDue(run, at, getBudget(run.user.uid))) openAfk(run, at);
     else if (action === "heartbeat") void sync(false, at);
-  }, [sync, renew]);
+  }, [sync, renew, openAfk]);
 
   useEffect(() => {
     const stopTicker = startTicker(tick, 500);
@@ -209,6 +325,11 @@ export function useStudyRoom(timer, auth, visible) {
   }, [tick]);
 
   useEffect(() => {
+    if (budget.current.uid && budget.current.uid !== uid) {
+      budget.current = { uid: null, ms: null };
+      pending.current = null;
+      setAfk(null);
+    }
     if (current.current && current.current.user.uid !== uid) {
       current.current = null;
       timer.reset();
@@ -231,6 +352,11 @@ export function useStudyRoom(timer, auth, visible) {
     notice,
     boardError,
     loading,
+    afk,
+    confirmAfk,
+    testAfk,
+    notificationPermission,
+    enableAfkNotifications,
   };
 }
 

@@ -68,3 +68,31 @@ export function rankStudyRows(rows, period, now = Date.now(), sort = "time") {
   }
   return ranked;
 }
+
+export const AFK_MIN_MS = 25 * 60000;
+export const AFK_MAX_MS = 45 * 60000;
+export const AFK_GRACE_MS = 3 * 60000;
+
+export function newAfkBudget(random = Math.random) {
+  return AFK_MIN_MS + Math.floor(random() * (AFK_MAX_MS - AFK_MIN_MS + 1));
+}
+
+export function parseAfkBudget(raw, random = Math.random) {
+  if (raw != null && raw !== "") {
+    const value = Number(raw);
+    if (Number.isInteger(value) && value >= 0 && value <= AFK_MAX_MS) return value;
+  }
+  return newAfkBudget(random);
+}
+
+export function afkCredit(run, at, budget) {
+  return Math.min(creditFor(run, at), Math.max(0, budget));
+}
+
+export function afkCheckDue(run, at, budget) {
+  return run?.mode === "work" && at < run.deadline && creditFor(run, at) >= budget;
+}
+
+export function afkRemaining(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
