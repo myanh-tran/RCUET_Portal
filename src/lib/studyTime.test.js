@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { skinLevel, skinPosition } from "./studySkin.js";
+import { skinLevel, skinPosition, earnedGems, gemBalance, ownedSkins, equippedSkin } from "./studySkin.js";
 import { afkCheckDue, afkCredit, afkRemaining, AFK_MIN_MS, AFK_MAX_MS, newAfkBudget, parseAfkBudget, creditFor, dayKey, rankStudyRows, HEARTBEAT_MS, LEASE_MS, RENEW_MARGIN_MS, sessionStatus, studyTotal, syncAction } from "./studyTime.js";
 
 test("focus credits partial work, but never breaks or beyond the deadline", () => {
@@ -97,4 +97,16 @@ test("AFK caps credits at the challenge boundary and excludes breaks", () => {
   assert.equal(afkCheckDue({...run, mode: "break"}, 16000, 0), false);
   assert.equal(afkRemaining(180000, 179999), 1);
   assert.equal(afkRemaining(180000, 180000), 0);
+});
+
+test("Gem balance retroactively includes all completed lifetime hours and subtracts unlocked skins", () => {
+  const h = 3600000;
+  assert.equal(earnedGems(44.9 * h), 44);
+  assert.equal(earnedGems(h - 1), 0);
+  assert.equal(earnedGems(h), 1);
+  assert.equal(gemBalance(44 * h, ["duck"]), 24);
+  assert.equal(gemBalance(44 * h, ["duck", "cat"]), 4);
+  assert.equal(gemBalance(19 * h, ["duck"]), 0);
+  assert.deepEqual(ownedSkins(["avatar", "duck", "duck", "invalid"]), ["duck"]);
+  assert.equal(equippedSkin("invalid"), "avatar");
 });

@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Clock3, LogIn, Pause, Play, RotateCcw, Timer, Trophy, Users, Volume2, VolumeX } from "lucide-react";
+import { Clock3, Gem, LogIn, Pause, Play, RotateCcw, Timer, Trophy, Users, Volume2, VolumeX } from "lucide-react";
 import { clampMinutes, formatCountdown, phaseSeconds, MAX_WORK_MINUTES } from "../lib/pomodoro.js";
 import { formatStudyTime, rankStudyRows, studyTotal } from "../lib/studyTime.js";
-import { skinLevel, skinPosition, SKIN_OPTIONS } from "../lib/studySkin.js";
+import { DEFAULT_SKIN, gemBalance, skinLevel, skinPosition, SKIN_OPTIONS } from "../lib/studySkin.js";
 import { Avatar, Card, Notice, Page, PageHeader, Segmented } from "./ui.jsx";
+import { StudySkinShop } from "./StudySkinShop.jsx";
+import { useStudySkins } from "../hooks/useStudySkins.js";
 
 const FILTERS = [
   { id: "day", label: "Hôm nay" },
@@ -23,20 +25,10 @@ const RANK_STYLE = [
   "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200",
 ];
 
-const SKIN_KEY = "rcuet.study.skin-preview.v1";
 const SKIN_TEST_ENABLED = import.meta.env.DEV || (
   typeof window !== "undefined" &&
   /^rcuet-portal-git-feature-study-lobby-grid-[a-z0-9-]+\.vercel\.app$/.test(window.location.hostname)
 );
-
-function initialSkin() {
-  try {
-    const value = localStorage.getItem(SKIN_KEY);
-    return SKIN_OPTIONS.some((option) => option.id === value) ? value : "duck";
-  } catch {
-    return "duck";
-  }
-}
 
 const RADIUS = 108;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -107,12 +99,8 @@ function MinutesField({ label, value, max, disabled, onChange }) {
 export function StudyPage({ room, auth }) {
   const [period, setPeriod] = useState("day");
   const [sort, setSort] = useState("active");
-  const [skin, setSkin] = useState(initialSkin);
-  const [testHours, setTestHours] = useState("real");
-  function changeSkin(value) {
-    setSkin(value);
-    try { localStorage.setItem(SKIN_KEY, value); } catch { /* Storage may be blocked. */ }
-  }
+  const [shopOpen, setShopOpen] = useState(false);
+  const shop = useStudySkins(auth.user?.uid);
   const { timer, rows, now, busy, error, notice, boardError, loading, afk, testAfk, notificationPermission, enableAfkNotifications } = room;
   const running = timer.status === "running";
   const ranked = rankStudyRows(rows, period, now, sort);
@@ -150,10 +138,16 @@ export function StudyPage({ room, auth }) {
         title="Phòng học Pomodoro"
         description="Học cùng các thành viên RCUET."
         actions={
-          <span className="inline-flex h-9 items-center gap-2 rounded-lg border border-surface-line bg-surface-card px-3 text-sm shadow-xs">
-            <Users className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-            <span className="font-semibold tabular-nums">{active}</span> đang học
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-9 items-center gap-2 rounded-lg border border-surface-line bg-surface-card px-3 text-sm shadow-xs">
+              <Users className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+              <span className="font-semibold tabular-nums">{active}</span> đang học
+            </span>
+            <button type="button" className="btn h-9 px-3" onClick={() => setShopOpen(true)}>
+              <Gem className="h-4 w-4 text-cyan-500" aria-hidden="true" />
+              Skin · {shop.ready ? gemBalance(me?.totalMs || 0, shop.owned) : "—"} Gem
+            </button>
+          </div>
         }
       />
 
@@ -232,28 +226,6 @@ export function StudyPage({ room, auth }) {
             <Segmented className="max-w-full flex-1" items={FILTERS} value={period} onChange={setPeriod} label="Khoảng thời gian" size="sm" />
             <Segmented className="max-w-full flex-1" items={SORTS} value={sort} onChange={setSort} label="Sắp xếp thành viên" size="sm" />
           </div>
-          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <label htmlFor="study-skin" className="text-xs font-medium text-slate-500 dark:text-slate-400">Skin hiển thị</label>
-            <select id="study-skin" value={skin} onChange={(event) => changeSkin(event.target.value)} className="h-8 rounded-lg border border-surface-line bg-surface-card px-2 text-xs font-medium">
-              {SKIN_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Lên cấp theo giờ học hôm nay · Chỉ áp dụng trên trình duyệt này</span>
-            {SKIN_TEST_ENABLED && skin !== "avatar" && (
-              <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-surface-line bg-surface-card px-3 py-2">
-                <label htmlFor="study-skin-test-hours" className="text-xs font-medium">Giờ học giả lập</label>
-                <select
-                  id="study-skin-test-hours"
-                  value={testHours}
-                  onChange={(event) => setTestHours(event.target.value)}
-                  className="h-8 rounded-lg border border-surface-line bg-surface-page px-2 text-xs font-medium"
-                >
-                  <option value="real">Thời gian thật</option>
-                  {Array.from({ length: 13 }, (_, hours) => <option key={hours} value={String(hours)}>{hours} giờ</option>)}
-                </select>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Chỉ đổi skin, không cộng giờ vào bảng xếp hạng.</span>
-              </div>
-            )}
-          </div>
           {boardError ? (
             <Card bodyClassName="p-5"><p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{boardError}</p></Card>
           ) : loading ? (
@@ -272,7 +244,8 @@ export function StudyPage({ room, auth }) {
                 const mine = row.id === auth.user.uid;
                 const focused = row.presence === "focus";
                 const resting = row.presence === "break";
-                const level = skinLevel(SKIN_TEST_ENABLED && testHours !== "real" ? Number(testHours) * 3600000 : studyTotal(row, "day", now));
+                const skin = shop.profiles[row.id] || DEFAULT_SKIN;
+                const level = skinLevel(studyTotal(row, "day", now));
                 return (
                   <li key={row.id} className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface-card text-center shadow-xs transition-colors ${focused ? "border-emerald-500/60" : resting ? "border-amber-400/50" : "border-surface-line"}`}>
                     <div className={`relative flex items-center justify-center px-2 pt-5 pb-3 ${skin === "avatar" ? "min-h-[102px]" : "min-h-[132px]"} ${focused ? "bg-emerald-500/10" : resting ? "bg-amber-500/10" : "bg-surface-page"}`}>
@@ -312,6 +285,7 @@ export function StudyPage({ room, auth }) {
           )}
         </section>
       </div>
+      {shopOpen && <StudySkinShop shop={shop} user={auth.user} totalMs={me?.totalMs || 0} onClose={() => setShopOpen(false)} />}
     </Page>
   );
 }

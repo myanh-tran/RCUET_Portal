@@ -47,6 +47,43 @@ service cloud.firestore {
       allow delete: if own();
     }
 
+    // Study skin economy: Gem = completed lifetime hours, minus 20 per paid skin.
+    // The wallet is private and append-only; profiles expose only the equipped skin.
+    match /studySkinWallets/{uid} {
+      function ownWallet() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validWallet(d) {
+        return d.keys().hasOnly(['owned']) && d.keys().hasAll(['owned'])
+          && d.owned is list && d.owned.hasOnly(['duck','cat','mage','warrior'])
+          && d.owned.toSet().size() == d.owned.size();
+      }
+      function affordable(d) {
+        let board = /databases/$(database)/documents/studyLeaderboard/$(uid);
+        return exists(board) && get(board).data.totalMs >= d.owned.size() * 72000000;
+      }
+      allow get: if ownWallet();
+      allow create: if ownWallet() && validWallet(request.resource.data)
+        && request.resource.data.owned.size() == 1 && affordable(request.resource.data);
+      allow update: if ownWallet() && validWallet(request.resource.data)
+        && request.resource.data.owned.hasAll(resource.data.owned)
+        && request.resource.data.owned.size() == resource.data.owned.size() + 1
+        && affordable(request.resource.data);
+      allow delete, list: if false;
+    }
+
+    match /studySkinProfiles/{uid} {
+      function canEquip(d) {
+        let wallet = /databases/$(database)/documents/studySkinWallets/$(uid);
+        return d.keys().hasOnly(['skin']) && d.keys().hasAll(['skin'])
+          && d.skin in ['avatar','duck','cat','mage','warrior']
+          && (d.skin == 'avatar' || d.skin in getAfter(wallet).data.owned);
+      }
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid && canEquip(request.resource.data);
+      allow delete: if false;
+    }
+
     // ---- Ban core: ai có email trong coreMembers thì là core ----
     function isCore() {
       return request.auth != null
